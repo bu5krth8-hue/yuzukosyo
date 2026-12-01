@@ -13,7 +13,8 @@ export async function onRequest({request,env}){
  if(request.method!=='GET')return json({error:'method'},405);
  if(!env.RPG_TOWN)return json({configured:false,data:null},503);
  try{const snapshot=await snapshotGet(env,'yuzu_rpg_public_v1');const data=await withPortraits(env.RPG_SUPPORT,snapshot?.newspaper,snapshot?.players);
- return json({configured:true,capturedAt:snapshot?.capturedAt||null,data,nemesis:snapshot?.nemesis||null});}catch{return json({error:'storage_unavailable'},503);}
+ const lastPublished=new URL(request.url).searchParams.get('view')==='site'?snapshot?.lastPublished:null;
+ return json({configured:true,capturedAt:snapshot?.capturedAt||null,data,nemesis:snapshot?.nemesis||null,...(lastPublished?{lastPublished}:{})});}catch{return json({error:'storage_unavailable'},503);}
 }
 
 export async function withPortraits(db,paper,players=[]){
