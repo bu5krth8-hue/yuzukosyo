@@ -159,3 +159,68 @@ body#top main .home-link-group .shop-switch-copy{flex:0 1 auto!important;text-al
 body#top main .home-link-group .shop-switch-arrow{position:absolute!important;right:18px!important;margin:0!important}
 body#top main .home-link-group .shop-switch .icon{flex:0 0 54px!important}
 @media(max-width:650px){body#top main .home-link-group .shop-switches .shop-switch{padding:18px 36px 18px 14px!important;gap:10px!important}body#top main .home-link-group .shop-switch .icon{flex-basis:42px!important;font-size:34px!important}body#top main .home-link-group .shop-switch-copy .external-link-note{font-size:13px!important}}
+
+/* Front page shortcuts and daily check-in. Leave the social switches untouched. */
+#top .base-paths {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;
+  width:min(100%,760px); margin:20px auto 0; text-align:left;
+}
+#top .base-paths a {
+  --ink:#b5dbff; --wash:#415980;
+  display:flex; align-items:center; gap:12px; min-width:0; min-height:88px; padding:14px 15px;
+  background:linear-gradient(112deg,var(--wash),#221d39 95%);
+  border:1px solid var(--ink); border-radius:16px;
+  box-shadow:inset 0 1px 0 #ffffff21,0 6px 20px #06041d38; text-decoration:none; color:#fff;
+}
+#top .base-paths a:nth-child(2) { --ink:#ffdf94; --wash:#63412d; }
+#top .base-paths a:nth-child(3) { --ink:#dabfff; --wash:#53376e; }
+#top .base-paths svg { color:var(--ink); width:32px; flex:none; }
+#top .base-paths span { display:grid; gap:2px; line-height:1.45; }
+#top .base-paths small { color:var(--ink); font-size:14px; font-weight:700; letter-spacing:.09em; }
+#top .base-paths strong { font-size:clamp(16px,1.7vw,19px); }
+#top .base-paths b { color:var(--ink); margin-left:auto; font-size:21px; }
+#top .base-paths a:hover,#top .town-choices a:hover { filter:brightness(1.18); }
+#top :is(.base-paths,.town-access,.town-choices) a:focus-visible { outline:3px solid #ffe096; outline-offset:3px; }
+#top .town-access,#top .town-choices {display:flex; flex-wrap:wrap; justify-content:center; gap:6px 24px; }
+#top .town-access a,#top .town-choices a,#top #homeRpgGo,#top #portalNewsLink {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  padding:7px 4px; color:#ead9ff; font-size:16px; line-height:1.5; text-underline-offset:4px;
+}
+#top .town-choices a { border-radius:10px; padding:12px 18px; background:#ffffff12; }
+#top #portalBeginner { padding:8px 0; margin:16px auto; border-block:1px solid #cfbcff44; max-width:580px; }
+#top #portalBeginner summary { cursor:pointer; padding:12px 0; font-weight:700; font-size:17px; }
+#top #portalBeginner ol { padding-inline-start:1.65em; text-align:left; font-size:16px; line-height:1.85; }
+#top :is(#portalBeginner,#yuzuRpg,#yuzuWorld,#yuzuNewspaper,#homeFortune,#homeStamp,#omikuji,#schedule) { scroll-margin-top:100px; }
+body#top .home-rpg-actions a { min-height:60px!important; background:linear-gradient(135deg,#503569,#282440)!important; }
+#top #todayBase { box-sizing:border-box; }
+#top #todayBaseTitle { font-size:clamp(23px,3vw,32px); }
+#top #todayBase .today-base-date { color:#f3d6a3; font-weight:700; }
+#top #todayBase .today-base-greeting { font-size:16px; }
+#top #todayBase .home-fold>summary { justify-content:space-between!important; padding:16px 54px 16px 20px!important; text-align:left!important; min-height:74px!important; }
+#top #todayBase .home-fold>summary>strong { font-size:20px; }
+#top #todayBase .home-fold>summary>span { display:block!important; font-size:16px!important; line-height:1.55!important; color:#ecdafa!important; }
+#top #todayBase .today-base-grid { margin-top:20px; }
+#top #todayBase .today-base-grid span { font-size:15px; line-height:1.55; }
+#top #todayBase .favorite-room-links a { min-height:44px; display:inline-flex; align-items:center; }
+@media(max-width:760px){
+  #top .base-paths { grid-template-columns:1fr; gap:10px; }
+  #top .base-paths a { padding:12px 20px; min-height:76px; gap:18px; }
+  #top .base-paths strong { font-size:19px; }
+  #top .base-paths svg { width:30px; }
+  #top #todayBase .home-fold>summary { flex-direction:column; align-items:flex-start!important; gap:3px!important; padding:14px 42px 14px 14px!important; }
+  #top #todayBase .home-fold>summary:after { top:50%; transform:translateY(-50%); right:14px; }
+  #top #todayBase .home-fold>summary>strong {font-size:18px;}
+  #top #todayBase .home-fold>summary>span {font-size:15px!important;}
+  #top #todayBase .home-fold-body { padding:0 8px 8px!important; }
+  #top #todayBase .home-fold .card { padding:12px 8px!important; }
+  #top #todayBase .today-base-grid { grid-template-columns:1fr; }
+  #top #todayBase .today-base-grid a { min-height:78px; }
+  #top .town-choices { display:grid; grid-template-columns:1fr; gap:12px; }
+  #top .town-access { gap:0 12px; }
+  #top .town-access a { font-size:15px; }
+}
+@media(max-width:440px){
+  body#top .home-rpg .town-home-card { padding:16px 12px!important; }
+  body#top .home-rpg-actions { grid-template-columns:1fr!important; }
+  body#top .home-rpg-actions a { min-height:54px!important; }
+}

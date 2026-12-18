@@ -94,11 +94,16 @@ function normalizeYuzuPreferenceBackup(value) {
   dateLabel.textContent = new Intl.DateTimeFormat("ja-JP",{month:"long",day:"numeric",weekday:"long"}).format(new Date());
   let canRead = true; try { localStorage.getItem("yuzukosyoVisitStampsV1"); } catch (_) { canRead = false; }
   const dates = loadVisitStampDates();
-  document.getElementById("todayStampSummary").textContent = canRead ? (dates.includes(today) ? `取得済み｜連続${getConsecutiveVisitStreak(new Set(dates),today)}日` : "今日のスタンプを確認しよう") : "このブラウザでは履歴を確認できません";
+  const stamped = dates.includes(today);
+  document.getElementById("todayStampSummary").textContent = !canRead ? "保存状態を確認できません" :
+    stamped ? '押した！ 連続' + getConsecutiveVisitStreak(new Set(dates),today) + '日・カードと履歴を見る' : "まだ記録なし・自動で付くスタンプを確認";
   let draw = getStoredDailyOmikujiIndex(today);
   if (!Number.isInteger(draw)) draw = loadOmikujiHistory().find(entry => entry.date === today)?.index;
   const item = getOmikujiItemByIndex(draw);
-  document.getElementById("todayFortuneSummary").textContent = canRead ? (document.getElementById("omikujiButton")?.textContent.includes("占い中") ? "くじを引いています…" : item ? `「${item.fortune}」取得済み` : "今日はまだ引いていません") : "このブラウザでは履歴を確認できません";
+  const drawButton = document.getElementById("omikujiButton");
+  document.getElementById("todayFortuneSummary").textContent = !canRead ? "保存状態を確認できません" :
+    drawButton?.textContent.includes("占い中") ? "くじを引いています…" :
+    item ? "引いた！ 結果と履歴を見る" : drawButton?.disabled ? "結果と保存状態を確認" : "まだ・開いてくじを引く";
   const available = YUZU_NOVEL_EPISODES.filter(e => e.date <= getNovelReleaseDateKey());
   const latest = available[available.length-1], next = YUZU_NOVEL_EPISODES[available.length];
   const novelLink = document.getElementById("todayNovelLink"); novelLink.href = `novel.html#${latest.id}`;
