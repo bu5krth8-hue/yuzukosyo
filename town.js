@@ -1,3 +1,4 @@
+import {drawTown} from './town-pixels.js?v=1218';
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat('ja-JP').format(n);
@@ -16,13 +17,9 @@
   }
   function scene(data){
     const stage=data?.town.stage||1,pop=data?.town.population||3;const phase=stage<=2?0:stage<=6?1:stage<=12?2:stage<=24?3:stage<=50?4:5;
-    const col=phase%3,row=Math.floor(phase/3),labels=['荒れた集落','復興のはじまり','街道の村','活気ある街','城壁の交易都市','柚の都'];
-    let out=`<svg width="1200" height="560" viewBox="${col*512} ${row*512} 512 512" preserveAspectRatio="xMidYMid slice"><image href="assets/town-growth-279.png" width="1536" height="1024"/></svg>`;
-    if(night)out+='<rect width="1200" height="560" fill="#152e57" opacity=".48"/>';
+    const labels=['荒れた集落','復興のはじまり','街道の村','活気ある街','城壁の交易都市','柚の都'];
     const crowd=Math.min(24,Math.max(3,Math.round(3+Math.sqrt(Math.max(0,pop-3))*.75)));
-    out+='<g class="town-crowd" aria-hidden="true">';
-    for(let i=0;i<crowd;i++){const x=125+(i%8)*130,y=355+Math.floor(i/8)*67+(i%3)*9,size=peopleFocus?95:65;out+=`<g class="town-walker" style="animation-delay:-${i%9}s;animation-duration:${8+i%5}s"><svg x="${x-size/2}" y="${y-size}" width="${size}" height="${size}" viewBox="${(i%4)*443.5} ${Math.floor((i%8)/4)*443.5} 443.5 443.5"><image href="assets/town-residents-279.png" width="1774" height="887"/></svg></g>`;}
-    out+='</g>';const svg=$('townScene');while(svg.children.length>2)svg.lastElementChild.remove();const group=document.createElementNS(svgNS,'g');group.innerHTML=out;svg.append(group);svg.dataset.visualPhase=phase+1;
+    drawTown($('townScene'),{phase,count:crowd,night,focus:peopleFocus});
     $('sceneTitle').textContent=(data?.town.tier||'柚の街')+'・'+labels[phase]+'・'+(night?'夜':'昼');
   }
   function render(d) {

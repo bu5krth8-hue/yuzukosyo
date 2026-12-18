@@ -6,3 +6,26 @@
 .town-portal{align-items:start}.portal-window{position:relative;background:linear-gradient(150deg,#28354bba,#172336cc);box-shadow:0 12px 35px #0003}.portal-scenery{height:240px;border:1px solid #c8d6ad44;background:linear-gradient(#152c49,#608b92 66%,#678b64 66%,#33513e);box-shadow:inset 0 -15px 30px #152a3a55}.portal-scenery:before{content:'';position:absolute;left:-10%;right:-10%;top:32%;height:80px;background:linear-gradient(145deg,transparent 20%,#66827b 21% 40%,transparent 41%),linear-gradient(35deg,transparent 25%,#4d6e70 26% 65%,transparent 66%);opacity:.7;z-index:-1}.portal-scenery:after{height:180px;width:70px;bottom:-20px;background:linear-gradient(90deg,#cbb78f99,#dcc9a599)}.portal-ledger{margin:1rem 0;padding:1rem;border-radius:12px;background:#08142166;border:1px solid #d2c89833}.portal-level-heading{display:flex;justify-content:space-between;gap:1rem;color:#f4e2b8}.portal-level-heading strong{font-size:1.35rem}.portal-level-heading span{font-size:1rem}.portal-ledger progress{width:100%;height:10px;accent-color:#dfc38b;margin:.8rem 0 .2rem}.portal-ledger p{font-size:1rem;line-height:1.8!important;margin:.3rem 0!important;color:#e1e6e8!important}.portal-resources{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}.portal-resources span{padding:.35rem .6rem;border:1px solid #c7c2a94d;border-radius:8px;font-size:1rem;color:#f7e6c1;background:#62736c22}.portal-people i{animation:portalStroll 5s ease-in-out infinite alternate}.portal-people i:nth-child(3n){animation-delay:-2s}.portal-people i:nth-child(2n){animation-delay:-3.5s}@keyframes portalStroll{to{transform:translateX(6px)}}@media(prefers-reduced-motion:reduce){.portal-people i{animation:none}}@media(max-width:700px){.portal-scenery{height:205px}.portal-ledger{padding:.85rem}}
 
 .portal-scenery:before{top:41%;height:75px;background:#47696c;opacity:.55;clip-path:polygon(0 100%,18% 18%,29% 54%,43% 0,60% 70%,78% 25%,100% 100%)}.portal-scenery:after{height:100px;bottom:-35px;width:50px;left:45%}
+
+
+#townScene .town-crowd { filter:none!important; }
+.villager svg image { image-rendering:auto; }
+.village-step{filter:drop-shadow(0 .9px 0 #1e122d) drop-shadow(0 -.8px 0 #ffe49764)}
+/* Keep 512px tiles square. Residents are downsampled from a detailed transparent atlas. */
+.town-map-tile {image-rendering:pixelated}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-light-mode="on"]) .village-step {animation:village-step 7s steps(3,end) infinite alternate}
+  @keyframes village-step {from{transform:translateX(-1px)}to{transform:translateX(2px)}}
+}
+@media (max-width:700px){.villager.rank1,.villager.rank2{display:none}}
+
+body#top #portalScenery[data-visual-phase] {
+  margin:0 auto; width:min(100%,756px); aspect-ratio:4/3; height:auto!important;
+  border:0; background:#294536; box-shadow:0 0 0 1px #ffd68766;
+}
+#portalScenery[data-visual-phase]::before,
+#portalScenery[data-visual-phase]::after,
+#portalScenery[data-visual-phase] .portal-sun { display:none }
+#yuzuTown #portalScenery #portalPeople {position:static;display:block;width:100%;height:100%}
+#portalPeople>svg {display:block;width:100%;height:100%;overflow:hidden}
+@media(min-width:701px){#portalPeople .villager.rank2{display:none}}
