@@ -115,7 +115,7 @@ function normalizeYuzuPreferenceBackup(value) {
   const firstDate = schedule?.querySelector(".schedule-date");
   const status = document.getElementById("scheduleStatus")?.textContent || "";
   document.getElementById("todayScheduleSummary").textContent = live?.classList.contains("is-live") ? "🔴 現在配信中・配信欄を見てね" : firstDate ? firstDate.textContent.replace(/\s+/g," ").trim() : status.includes("確認中") ? "配信予定を確認中…" : status.includes("まだありません") ? "予定未登録・お知らせはSNSで" : "配信予定・お知らせを確認";
-  const messages = ["見ているだけでも大歓迎ぽん。今日もゆっくりしていってね。","冒険の前に、ひと息。今日はどの部屋に行こう？","小説の続きも、くじの結果も、楽しみは自分のペースで。","たぬちゃんは今日も宝箱を探しているらしいぽん。","音量よし、お水よし。秘密基地でひと休みしよう。","初めてでも、いつもの人でも、いらっしゃい。","忙しい日は、スタンプだけでも。また遊びに来てね。"];
+  const messages = ["見ているだけでも大歓迎ぽん！ のんびりしてってね","冒険の前に、ひと息。今日はどの部屋に行こう？","小説の続きも、くじの結果も、自分のペースで楽しんでね","たぬちゃんは今日も宝箱を探してるらしいぽん","音量よし、お水よし！ ここでひと休みしよう🍵","はじめましての人も、いつものみんなも、いらっしゃい🍊","忙しい日はスタンプだけでもうれしいよ。また来てね！"];
   const seed = Array.from(today).reduce((n,c) => n + c.charCodeAt(0),0);
   document.getElementById("todayBaseGreeting").textContent = messages[seed % messages.length];
  }

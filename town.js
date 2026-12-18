@@ -43,8 +43,8 @@ import {drawTown} from './town-pixels.js?v=1218';
     if(busy||preview)return;busy=true;$('refreshButton').disabled=true;
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
     try{const response=await fetch('api/rpg-town',{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});const body=await response.json();
-      if(response.status===503&&!current){$('syncStatus').textContent='街データの連携準備中です。公開後の最初の同期をお待ちください。';return;}
-      if(!response.ok)throw Error('unavailable');if(!body.data){$('syncStatus').textContent='街データはまだ届いていません。最初の同期をお待ちください。';return;}
+      if(response.status===503&&!current){$('syncStatus').textContent='街の準備中だよ。最初の便りが届くまでもう少し待ってね';return;}
+      if(!response.ok)throw Error('unavailable');if(!body.data){$('syncStatus').textContent='街の様子が届いたら、ここでお知らせするよ';return;}
       if(!valid(body.data))throw Error('invalid');render(body.data);
     }catch{$('syncStatus').textContent=current?'更新を確認できませんでした。最後に取得した街を表示しています。':'街の記録を取得できませんでした。しばらくしてから更新してください。';}
     finally{clearTimeout(timeout);busy=false;$('refreshButton').disabled=false;}

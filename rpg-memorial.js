@@ -36,7 +36,7 @@ search.addEventListener('input',()=>{limit=24;render();});
 more.onclick=()=>{const previous=limit;limit+=24;render();list.children[previous]?.querySelector('summary')?.focus();};
 try{
   const [catalogue,data]=await Promise.all([read('rpg-catalogue.json?v=240'),read('api/rpg-memorial')]);
-  if(!data.kills)status.textContent='配信からの初回同期を待っています。';
+  if(!data.kills)status.textContent='配信から最初の記録が届くまで待ってね';
   else{
     exhibits=catalogue.bosses.flatMap((boss,index)=>data.kills[index]>0?
       [{name:boss.name,kills:data.kills[index],firstAt:data.firsts[boss.key],articleAt:data.newspaperFirsts[boss.key]}]:[]);

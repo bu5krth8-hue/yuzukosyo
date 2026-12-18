@@ -26,7 +26,7 @@ function news(value){
  link.href='/newspaper';
  box.replaceChildren();
  if(!latestPaper){
-   box.append(E('p',value?'発行済みの新聞を待っています。':'新聞を取得できませんでした。'));
+   box.append(E('p',value?'最初の新聞をお楽しみに':'新聞を取得できませんでした。'));
    return;
  }
  const e=leadArticle(latestPaper),time=E('time',issueDate(latestPaper.day));time.dateTime=latestPaper.day;
@@ -44,11 +44,11 @@ try{const results=await Promise.allSettled([get('rpg-town',signal),get('newspape
  else{const id=auth.value.profile?.id;if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id))throw Error('identity');const name=auth.value.profile?.name||'冒険者';const privateResults=await Promise.allSettled([get('rpg-play',signal),get('rpg-work',signal)]);if(mine!==version)return;
  // Recheck identity before displaying private data after concurrent logout/account changes.
  const check=await get('rpg-account?action=me',signal);if(mine!==version)return;if(!check.authenticated||check.profile?.id!==id){clearPrivate();$('portalIdentityStatus').textContent='ログイン状態が変わりました。入口の情報を更新してください。';return;}
- $('portalTitle').textContent=name+'さん、おかえりなさい。';$('portalGreeting').textContent='街からの便りを受け取って、今日の冒険へ。';$('portalEnter').textContent='マイページ';$('portalEnter').href='account.html';$('portalPersonal').hidden=false;
+ $('portalTitle').textContent=name+'さん、おかえりなさい！';$('portalGreeting').textContent='街からの便りを読んだら、今日の冒険に出かけよう';$('portalEnter').textContent='マイページ';$('portalEnter').href='account.html';$('portalPersonal').hidden=false;
  let failed=false;const [play,work]=privateResults;if(play.status==='fulfilled'&&play.value.me===id){const v=play.value;const letters=v.echoLetters||[];let seen=0;try{seen=Number(localStorage.getItem('yuzuEchoSeen:'+id))||0;}catch{}const unread=letters.filter(l=>l.at>seen).length;if(letters.length){const a=notice(unread?'分身の旅だよりが '+unread+'件届いています →':'これまでの分身の旅だよりを読む →','play.html#echo');a.addEventListener('click',()=>{try{localStorage.setItem('yuzuEchoSeen:'+id,String(Math.max(...letters.map(l=>l.at))));}catch{}});}
  const completed=[...(v.missions||[]),...(v.supportMissions||[])].filter(m=>m.status==='running'&&m.ends_at<=v.now);if(completed.length)notice('帰還した探索が '+new Set(completed.map(m=>m.id)).size+'件あります。結果を受け取る →','play.html#journey');}else failed=true;
  if(work.status==='fulfilled'&&work.value.me===id){const p=work.value.work?.projection;if(p?.minutes>=1)notice('仕事のお礼を回収できます：'+p.exp+' EXP・🪙'+p.coins+'枚 →','work.html');}else failed=true;
- if(!$('portalNotices').children.length)notice(failed?'個人の便りを取得できません。マイページで確認する →':'今すぐ受け取る便りはありません。探索へ出発する →',failed?'account.html':'play.html');
+ if(!$('portalNotices').children.length)notice(failed?'個人の便りを取得できません。マイページで確認する →':'今はお便りがないよ。探索へ出発する →',failed?'account.html':'play.html');
  $('portalIdentityStatus').textContent=failed?'一部の情報を確認できません。各ページで最新の状況をご確認ください。':'あなたのログイン情報で確認しました。便りの既読はこのブラウザに保存します。';}
  last=Date.now();$('portalUpdated').textContent='入口の確認：'+date(last)+'（日本時間）';
 }catch{if(mine===version){clearPrivate();$('portalIdentityStatus').textContent='通信を確認できません。入口の情報を更新してください。';}}finally{clearTimeout(timer);if(mine===version)$('portalRefresh').disabled=false;}}

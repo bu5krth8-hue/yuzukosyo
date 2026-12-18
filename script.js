@@ -211,12 +211,12 @@ function updateScheduleArea(data) {
    <li>
     <span class="schedule-title">予定取得の準備中</span>
     <span class="schedule-category">
-     Twitch側で予定を登録すると、ここに自動表示できるよ。
+     予定が決まったら、ここでもチェックしてね
     </span>
    </li>
   `;
   scheduleNote.innerText =
-   data.scheduleMessage || "予定はX・Discordでもお知らせします。";
+   data.scheduleMessage || "予定はXやDiscordでもお知らせするよ";
   return;
  }
  const segments = Array.isArray(data.schedule)
@@ -224,17 +224,17 @@ function updateScheduleArea(data) {
   : [];
  if (segments.length === 0) {
   scheduleStatus.innerText =
-   "Twitchに登録済みの予定はまだありません";
+   "Twitchの次の予定はまだありません";
   scheduleList.innerHTML = `
    <li>
-    <span class="schedule-title">予定未登録</span>
+    <span class="schedule-title">次の配信もお楽しみに</span>
     <span class="schedule-category">
-     配信予定はX・Discordでもお知らせするよ。
+     XやDiscordでもお知らせするよ
     </span>
    </li>
   `;
   scheduleNote.innerText =
-   "Twitchの配信スケジュールに予定を入れると、ここへ自動反映されます。";
+   "Twitchに予定が入ると、ここにも自動で表示されるよ";
   return;
  }
  scheduleStatus.innerText = "配信予定";
