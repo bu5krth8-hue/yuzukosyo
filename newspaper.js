@@ -61,3 +61,5 @@ setupImageExport(() => ({
 }));
 $('copy').addEventListener('click',async()=>{let text=`柚の新聞｜${selected}（日本時間）\n`;for(const e of grouped(allForDay())){const line=`\n・${e.headline}\n${e.text}\n`;if((text+line).length>1770){text+='\nほかの記事はホームページへ。\n';break;}text+=line;}text+='\nhttps://yuzukosyo.pages.dev/newspaper.html?day='+selected;try{await navigator.clipboard.writeText(text);$('copyStatus').textContent='コピーしました（2,000文字以内）。';}catch{$('copyStatus').textContent='コピーできませんでした。ブラウザの権限を確認してください。';}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden)refresh();},60000);refresh();
+
+import('./groups.js?v=120').then(api=>api.mountGallery()).catch(()=>{});
