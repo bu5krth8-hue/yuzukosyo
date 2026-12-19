@@ -1,12 +1,20 @@
 #companions{margin:1.2rem 0;padding:clamp(10px,2vw,24px);border:1px solid #ad7546;border-radius:16px;color:#412718;background:#fff6dc;overflow-wrap:anywhere}
 #companions[hidden]{display:none}
+#companions:is([data-state="empty"],[data-state="unavailable"]){text-align:center;padding:clamp(18px,3vw,30px) 14px}
+#companions:is([data-state="empty"],[data-state="unavailable"]) h2{margin:0 0 .3em;font-size:clamp(19px,3vw,24px);line-height:1.45}
+#companions>p[role="status"]{margin:0 auto;max-width:36em;font-size:16px;line-height:1.75;text-wrap:balance;color:#694524}
+#companions[data-state="unavailable"] p span{display:block}
+#companions[data-state="unavailable"]{background:#faf5eb;border-color:#c1af96}
 #companions h2{font-size:clamp(20px,3vw,26px);color:inherit;margin:.2em 0 .6em}
 #companions summary{font:bold 18px/1.4 "Yu Gothic UI",sans-serif;cursor:pointer;padding:14px 0;color:#603317}
 #companions .gp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px}
-#companions .gp-card{min-width:0;max-width:630px;display:grid;gap:8px}
+#companions .gp-card{min-width:0;width:100%;max-width:630px;justify-self:center;display:grid;gap:8px}
 #companions button,#companions select,.gp-dialog button,.gp-dialog a{box-sizing:border-box;display:block;height:auto;width:100%;min-width:0;min-height:44px;background:#fffdf3;color:#43291b;border:1px solid #aa7844;border-radius:10px;padding:8px;cursor:pointer;white-space:normal;font-size:16px;line-height:1.45;overflow-wrap:anywhere;text-align:center}
 #companions :is(button,select,summary):focus-visible,.gp-dialog :focus-visible{outline:3px solid #24755d;outline-offset:1px}
 #companions img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;margin-bottom:8px}
+#companions details [role="status"],.gp-caption{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1em}
+.gp-caption{justify-content:center}
+.gp-dialog p{overflow-wrap:anywhere;font-size:16px}
 #companions strong{display:block;font-size:18px}
 #companions .gp-read,#companions button:hover,.gp-dialog button,.gp-dialog a{background:#184d42;color:#fff7df}
 #companions .gp-tools{display:flex;gap:10px;flex-wrap:wrap}
@@ -15,4 +23,4 @@
 .gp-dialog::backdrop{background:#111420d9}
 .gp-dialog img{display:block;margin:10px auto;max-width:100%;max-height:68vh}
 .gp-dialog button,.gp-dialog a{width:fit-content;margin-left:auto;min-width:100px}
-@media print{#companions details,.gp-dialog{display:none}}
+@media print{#companions:not([data-state="ready"]),#companions details,.gp-dialog{display:none}}
