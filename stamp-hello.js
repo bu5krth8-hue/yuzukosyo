@@ -3,19 +3,20 @@
   if (!greeting) return;
 
   const friends = [
-    ['tanu', 'たぬちゃん', 'ここでひと休みだぽん。'],
-    ['kon', 'こんちゃん', 'こっちにみんながいるよ！'],
-    ['komechi', 'こめち', 'いっしょに星を探そっ。'],
-    ['mofune', 'もふね', '毛布、かけてあげよっか？'],
-    ['pukari', 'ぷかり', 'ぷかぷか、寄り道しよ。'],
-    ['harimochi', 'はりもち', 'えへへ、会えてうれしいな。'],
-    ['yukipon', 'ゆきぽん', 'ぴっ！ きみもおいでよ♪'],
-    ['pyokomame', 'ぴょこまめ', '傘の下、空いてるよ。'],
-    ['kururin', 'くるりん', 'ゆっくり行こ。'],
-    ['upachi', 'ウパち', 'ぷくっ、目が合ったね！'],
-    ['mogurin', 'もぐりん', 'ひょこっ。ぼく、見える？'],
-    ['kumakomugi', 'くまこむぎ', 'おやつ、はんぶんこしよ。'],
-    ['gorimaru', 'ごりまる', 'あの……来てくれて、ありがと。']
+    ["honori", "ほのり", "あかり、つけとくね"],
+    ["tanu", "たぬちゃん", "ひと休みするぽん"],
+    ["kon", "こんちゃん", "いいもの見つけたよ"],
+    ["komechi", "こめち", "今日も一粒ぶん、元気！"],
+    ["mofune", "もふね", "毛布、半分どうぞ"],
+    ["pukari", "ぷかり", "波の音、聞いてみる？"],
+    ["mogurin", "もぐりん", "ひょこっ。ただいま！"],
+    ["kumakomugi", "くまこむぎ", "おやつ、一緒に食べよ"],
+    ["gorimaru", "ごりまる", "まかせて。そーっとね"],
+    ["harimochi", "はりもち", "そばにいてもいい？"],
+    ["yukipon", "ゆきぽん", "ぽんっ、来たよ！"],
+    ["pyokomame", "ぴょこまめ", "傘に入ってく？"],
+    ["kururin", "くるりん", "ゆっくり行こ。"],
+    ["upachi", "ウパち", "ぷか〜。聞いてるよ"]
   ];
   // 日本時間で1日1組。開いたままのページでは切り替えない。
   const day = Math.floor((Date.now() + 9 * 3600000) / 86400000);
@@ -26,8 +27,9 @@
   portrait.decoding = 'async';
   const label = greeting.querySelector('strong');
   portrait.src = 'assets/stamp-friends/' + id + '.webp';
+  greeting.href = 'mascots.html#friend-' + id;
   greeting.prepend(portrait);
   label.textContent = name;
   label.nextElementSibling.textContent = words;
-  greeting.setAttribute('aria-label', name + '「' + words + '」スタンプの仲間たちの紹介へ');
+  greeting.setAttribute('aria-label', name + '「' + words + '」紹介へ');
 })();

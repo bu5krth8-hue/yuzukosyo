@@ -347,25 +347,25 @@ const ghostBubble = document.getElementById("ghostBubble");
 const tanuBubble = document.getElementById("tanuBubble");
 const ghostFaces = [
  {
-  src: "assets/ghost.webp",
+  src: "assets/stamp-friends/honori.webp",
   text: "Xでお知らせ出すから見てね！"
  },
  {
-  src: "assets/ghost-wink.webp",
+  src: "assets/stamp-friends/honori.webp",
   text: "コメントくれるとめっちゃ嬉しいよ〜！"
  }
 ];
 const tanuFaces = [
  {
-  src: "assets/tanuchan.webp",
+  src: "assets/stamp-friends/tanu.webp",
   text: "Discordでも待ってるよ〜！"
  },
  {
-  src: "assets/tanuchan-wink.webp",
+  src: "assets/stamp-friends/tanu.webp",
   text: "応援ほんとにありがとうぽん！"
  },
  {
-  src: "assets/tanuchan-happy.webp",
+  src: "assets/stamp-friends/tanu.webp",
   text: "秘密基地でのんびりしてってね！"
  }
 ];
@@ -1762,7 +1762,7 @@ function loadImageAsset(src) {
 let stampShareTanukiAssetPromise = null;
 function getStampShareTanukiAsset() {
  if (!stampShareTanukiAssetPromise) {
-  stampShareTanukiAssetPromise = loadImageAsset("assets/tanuchan-stamp-head.webp");
+  stampShareTanukiAssetPromise = loadImageAsset("assets/stamp-friends/tanu.webp");
  }
  return stampShareTanukiAssetPromise;
 }
@@ -1993,7 +1993,7 @@ function setupSecretInteractions() {
   const speak = () => {
    const line = tanuLines[Math.floor(Math.random() * tanuLines.length)];
    if (tanuBubble) tanuBubble.textContent = line;
-   tanuMascot.src = "assets/tanuchan-happy.webp";
+   tanuMascot.src = "assets/stamp-friends/tanu.webp";
    showSecretToast("たぬちゃんのひとこと", line);
   };
   tanuMascot.addEventListener("click", speak);
@@ -2007,23 +2007,23 @@ function setupSecretInteractions() {
  if (ghostMascot) {
   ghostMascot.setAttribute("tabindex", "0");
   ghostMascot.setAttribute("role", "button");
-  ghostMascot.setAttribute("aria-label", "幽霊ちゃんの小ネタを見る");
+  ghostMascot.setAttribute("aria-label", "ほのりの小ネタを見る");
   const speak = () => {
    const rare = Math.random() < 0.08;
    if (rare) {
-    const line = "レア演出発生。幽霊ちゃんが今日は少し本気です。";
+    const line = "レア演出発生。ほのりが今日は少し本気です。";
     if (ghostBubble) ghostBubble.textContent = line;
-    ghostMascot.src = "assets/ghost-wink.webp";
+    ghostMascot.src = "assets/stamp-friends/honori.webp";
     document.body.classList.remove("ghost-rare-mode");
     void document.body.offsetWidth;
     document.body.classList.add("ghost-rare-mode");
     window.setTimeout(() => document.body.classList.remove("ghost-rare-mode"), 1500);
-    showSecretToast("幽霊ちゃんレア演出", line, true);
+    showSecretToast("ほのりレア演出", line, true);
     return;
    }
    const line = ghostLines[Math.floor(Math.random() * ghostLines.length)];
    if (ghostBubble) ghostBubble.textContent = line;
-   showSecretToast("幽霊ちゃんの小ネタ", line);
+   showSecretToast("ほのりの小ネタ", line);
   };
   ghostMascot.addEventListener("click", speak);
   ghostMascot.addEventListener("keydown", (event) => {
