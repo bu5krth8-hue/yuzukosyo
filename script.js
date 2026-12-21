@@ -412,6 +412,7 @@ function scheduleTwitchStatusPolling() {
 }
 scheduleTwitchStatusPolling();
 function scheduleMascotRotation() {
+ if (!ghostMascot || !tanuMascot || !ghostBubble || !tanuBubble) return;
  let timerId = null;
  const start = () => {
   if (timerId) return;
