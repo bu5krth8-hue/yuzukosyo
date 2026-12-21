@@ -1,0 +1,147 @@
+.stamp-hello,
+#stampFriends .stamp-friend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  min-width: 0;
+  color: #fff7ec;
+}
+
+.stamp-hello {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 18px;
+  padding: 3px 6px;
+  border-radius: 18px;
+  text-decoration: none;
+}
+
+.stamp-hello img,
+#stampFriends img {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+.stamp-hello img {
+  width: 64px;
+  height: 64px;
+}
+
+.stamp-hello strong,
+#stampFriends h3 {
+  display: block;
+  margin: 0 0 5px 5px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #ffdfaa;
+}
+
+.stamp-hello strong + span,
+#stampFriends p {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 8px 13px;
+  background: #fff6e9;
+  color: #442745;
+  border-radius: 5px 17px 17px 17px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-shadow: none;
+  overflow-wrap: anywhere;
+  line-break: strict;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+.stamp-hello strong + span::before,
+#stampFriends p::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: -7px;
+  border-top: 8px solid #fff6e9;
+  border-left: 9px solid transparent;
+}
+
+.stamp-hello > span:last-child {
+  font-size: 26px;
+  color: #ffe2b1;
+}
+
+.stamp-hello:hover strong,
+.stamp-jump {
+  color: #ffe0af;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.stamp-hello:focus-visible,
+.stamp-jump:focus-visible {
+  outline: 3px solid #ffe096;
+  outline-offset: 4px;
+}
+
+#stampFriends {
+  margin: clamp(32px, 5vw, 60px) auto;
+  scroll-margin-top: 110px;
+}
+
+#stampFriends h2 {
+  margin: 0 auto 24px;
+  font-size: clamp(22px, 3vw, 30px);
+  text-align: center;
+  line-height: 1.5;
+}
+
+#stampFriends ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#stampFriends .stamp-friend:first-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+@media (max-width: 1020px) {
+  #stampFriends ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  #stampFriends ul {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 390px;
+    margin-inline: auto;
+    gap: 20px;
+  }
+
+  #stampFriends .stamp-friend:first-child { justify-self: stretch; }
+  #stampFriends .stamp-friend:nth-child(even) {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  #stampFriends .stamp-friend:nth-child(even) h3 { margin-inline: 0 5px; }
+  #stampFriends .stamp-friend:nth-child(even) p {
+    border-radius: 17px 5px 17px 17px;
+    text-align: left;
+  }
+  #stampFriends .stamp-friend:nth-child(even) p::before {
+    left: auto;
+    right: -7px;
+    border-left: 0;
+    border-right: 9px solid transparent;
+  }
+  #stampFriends img { width: 72px; height: 72px; }
+  .stamp-hello { gap: 9px; padding-inline: 0; }
+  .stamp-hello img { width: 54px; height: 54px; }
+}
