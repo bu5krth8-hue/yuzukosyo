@@ -16,13 +16,15 @@
     ["yukipon", "ゆきぽん", "ぽんっ、来たよ！"],
     ["pyokomame", "ぴょこまめ", "傘に入ってく？"],
     ["kururin", "くるりん", "ゆっくり行こ。"],
-    ["upachi", "ウパち", "ぷか〜。聞いてるよ"]
+    ["upachi", "ウパち", "ぷか〜。聞いてるよ"],
+    ["dakkomachi", "だっこまち", "へへっ、だっこはあとでいいよ。今はおさんぽ！"]
   ];
   // 日本時間で1日1組。開いたままのページでは切り替えない。
   const day = Math.floor((Date.now() + 9 * 3600000) / 86400000);
   const [id, name, words] = friends[day % friends.length];
   const portrait = new Image(64, 64);
   portrait.alt = '';
+  if (id === 'dakkomachi') portrait.style.borderRadius = '50%';
   portrait.loading = 'lazy';
   portrait.decoding = 'async';
   const label = greeting.querySelector('strong');
