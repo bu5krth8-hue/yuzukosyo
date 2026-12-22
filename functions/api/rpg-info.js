@@ -1,3 +1,4 @@
+import {reserveStage,syncStage} from './stage-core.js';
 import {validateBonds} from './rpg-bonds.js';
 import {snapshotGet,storeSnapshot} from './rpg-snapshot.js';
 import {validateNemesis} from './nemesis.js';
@@ -59,7 +60,14 @@ export async function onRequest({request,env}){
       records.push(['yuzu_rpg_bonds_private_v307',{capturedAt:d.capturedAt,pairs}]);
   }
   if(!env.RPG_SUPPORT)return json({error:'storage_not_configured'},503);
+  let ticket=null;
+  if(env.RPG_STAGE_ENABLED==='1'){
+    try{ticket=await reserveStage(env.RPG_SUPPORT,Date.parse(d.capturedAt))}catch{/* game upload remains independent */}
+  }
   if(!await storeSnapshot(env.RPG_SUPPORT,records,Date.parse(d.capturedAt),d.newspaper?.events))return json({error:'older_snapshot'},409);
+  if(env.RPG_STAGE_ENABLED==='1'&&input.privateBonds!==undefined){
+    try{await syncStage(env.RPG_SUPPORT,Date.parse(d.capturedAt),validateBonds(input.privateBonds),ticket)}catch{/* missing heartbeat disables only stage effects */}
+  }
   return json({ok:true});}
  catch(e){return json({error:e.message==='large'?'too_large':'invalid_or_unavailable'},e.message==='large'?413:503);}
 }

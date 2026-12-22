@@ -1,0 +1,11 @@
+#stageSettings #stageChoices fieldset label{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:12px}
+#stageSettings{overflow-wrap:anywhere}
+#stageChoices{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+#stageChoices fieldset{min-width:0;margin:0;border:1px solid #aabda9;border-radius:16px;padding:16px;color:#1d443c;background:#fffdf5}
+#stageChoices legend{font-weight:700;font-size:1.1rem;max-width:100%;padding:0 8px}
+#stageChoices label{display:flex;gap:9px;align-items:center;cursor:pointer;line-height:1.55;min-height:46px;padding:6px 0}
+#stageChoices input[type=checkbox]{appearance:auto;accent-color:#146446;flex:0 0 21px;height:21px;width:21px;padding:0;margin:0}
+#stageChoices p{font-size:.96rem;color:#315346;line-height:1.6}
+#stageChoices button{width:100%;margin:4px 0;min-height:46px;white-space:normal}
+#stageChoices button:last-child{border-color:#ad716a;color:#79392c;background:#fff3e8}
+#stageChoices :focus-visible,#stageRefresh:focus-visible{outline:3px solid #b46127;outline-offset:3px}
