@@ -24,11 +24,10 @@
   const [id, name, words] = friends[day % friends.length];
   const portrait = new Image(64, 64);
   portrait.alt = '';
-  if (id === 'dakkomachi') portrait.style.borderRadius = '50%';
   portrait.loading = 'lazy';
   portrait.decoding = 'async';
   const label = greeting.querySelector('strong');
-  portrait.src = 'assets/stamp-friends/' + id + '.webp';
+  portrait.src = 'assets/stamp-friends/' + id + '.webp' + (id === 'dakkomachi' ? '?v=2' : '');
   greeting.href = 'mascots.html#friend-' + id;
   greeting.prepend(portrait);
   label.textContent = name;
