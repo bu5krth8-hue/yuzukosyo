@@ -4,7 +4,7 @@ function createHistoryBackupFile() {
   format: "yuzukosyo-history-backup",
   version: 1,
   createdAt: new Date().toISOString(),
-  payload: encodeVisitStampBackupPayload(loadVisitStampDates(), loadOmikujiHistory()),
+  payload: encodeVisitStampBackupPayload(deviceVisitDays(), loadOmikujiHistory()),
   preferences: typeof getYuzuPreferenceBackup === "function" ? getYuzuPreferenceBackup() : {}
  }, null, 2);
 }
@@ -19,7 +19,7 @@ function prepareHistoryFileRestore(text) {
  if (!bundle.dates.length && !bundle.omikujiEntries.length && !Object.keys(preferences).length) {
   throw new Error("復元できる履歴がありません。保存期間外、またはファイルが壊れている可能性があります。");
  }
- const currentDates = loadVisitStampDates();
+ const currentDates = deviceVisitDays();
  const currentEntries = loadOmikujiHistory();
  const currentDays = new Set(currentEntries.map(entry => entry.date));
  const extraEntries = bundle.omikujiEntries.filter(entry => !currentDays.has(entry.date));
@@ -85,7 +85,7 @@ function setupHistoryFileBackup() {
     applyHistoryFileRestore(plan);
     document.dispatchEvent(new CustomEvent("yuzu:preferences-restored"));
     refreshDailyOmikujiStateFromHistory();
-    refreshVisitStampViewsForCurrentDay({force:true});
+    refreshVisitStampViewsForCurrentDay({force:true});document.dispatchEvent(new Event("yuzu:local-restored"));
     setupOmikujiHistoryPage();
     if (status) status.textContent = `復元しました。スタンプ${plan.dates.length}日分・くじ${plan.entries.length}件。現在の履歴と合体して保存しました。`;
    } catch (error) {

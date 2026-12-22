@@ -1,7 +1,7 @@
 import {snapshotGet} from './rpg-snapshot.js';
 import {json,cookie,cookies,sameOrigin,botAuth} from './town-support.js';
 import {readBody} from './rpg-info.js';
-const COOKIE='__Host-yuzu-rpg-session',AGE=604800,KEY='yuzu_rpg_public_v1';
+const COOKIE='__Host-yuzu-rpg-session',AGE=2592000,KEY='yuzu_rpg_public_v1';
 export function randomToken(){const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');}
 export async function hash(text){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),n=>n.toString(16).padStart(2,'0')).join('');}
 const validToken=t=>typeof t==='string'&&/^[A-Za-z0-9_-]{43}$/.test(t);
@@ -11,6 +11,7 @@ export async function onRequest({request,env}){
  const db=env.RPG_SUPPORT;if(!db||!env.RPG_TOWN)return json({error:'not_configured'},503);
  const action=new URL(request.url).searchParams.get('action')||'me';
  try{
+  if(['badge','renew','visit','visit-history','visit-import'].includes(action))return await visits(request,db,action);
   if(action==='me'&&request.method==='GET'){
    const s=await currentSession(request,db);if(!s)return response({authenticated:false},200,'');
    const data=await snapshotGet(env,KEY),profile=data?.players?.find(p=>p.id===s.public_id)||null;
@@ -46,3 +47,73 @@ export async function onRequest({request,env}){
 }
 // Separate authority from the Streamer.bot public-snapshot token.
 export async function adminAuth(request,env){return botAuth(request,{RPG_TOWN_TOKEN:env.RPG_ACCOUNT_ADMIN_TOKEN});}
+
+// Visit records never participate in inventory, permissions, or the public snapshot.
+const DAY=86400000;
+function windowJST(ms){
+ const d=new Date(ms+9*3600000);
+ return [new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-23,1)).toISOString().slice(0,10),d.toISOString().slice(0,10)];
+}
+function validDay(day,lo,hi){
+ if(typeof day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(day)||day<lo||day>hi)return false;
+ const d=new Date(day+'T00:00:00Z');
+ return !isNaN(+d)&&d.toISOString().slice(0,10)===day;
+}
+async function visits(request,db,action){
+ const me=await currentSession(request,db),now=Date.now(),[lo,today]=windowJST(now);
+ const due=me&&me.expires_at<now+AGE*1000-DAY;
+ if(action==='badge'&&request.method==='GET')
+  return json(me?{authenticated:true,csrf:me.csrf,renew:due,expiresAt:me.expires_at}:{authenticated:false});
+ if(request.method!=='POST')return json({error:'method'},405);
+ if(!sameOrigin(request))return json({error:'origin'},403);
+ if(!me)return json({error:'login'},401);
+ if(request.headers.get('X-RPG-CSRF')!==me.csrf)return json({error:'csrf'},403);
+ let body;
+ try{body=await readBody(request,11000)}catch{return json({error:'body'},400)}
+ const importing=action==='visit-import';
+ if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!importing||k!=='days'))return json({error:'input'},400);
+ let days=[];
+ if(importing){
+  if(!Array.isArray(body.days)||!body.days.length||body.days.length>732||!body.days.every(d=>validDay(d,lo,today)))return json({error:'dates'},400);
+  days=[...new Set(body.days)].sort();
+ }
+ const q=(sql,...a)=>db.prepare(sql).bind(...a);
+ const bucket=Math.floor(now/60000),id=me.public_id;
+ const quota=await q('INSERT INTO rpg_login_limits(bucket_key,attempts,expires_at) VALUES(?,1,?) ON CONFLICT(bucket_key) DO UPDATE SET attempts=attempts+1 WHERE attempts<20 RETURNING attempts',await hash('visit:'+id+':'+bucket),(bucket+2)*60000).first();
+ if(!quota)return json({error:'rate'},429);
+ const sql='SELECT s.public_id FROM rpg_account_sessions s JOIN rpg_accounts a ON a.public_id=s.public_id WHERE s.token_hash=? AND s.expires_at>? AND s.csrf=? AND a.active=1 AND a.version=s.version';
+ const auth=[me.token_hash,Date.now(),me.csrf],ops=[q(sql,...auth)];
+ if(quota.attempts===1){
+  ops.push(q('DELETE FROM rpg_login_limits WHERE expires_at<?',now),
+    q('DELETE FROM rpg_visit_ceiling WHERE until_ms<=?',now),
+    q('DELETE FROM rpg_visit_days WHERE (public_id,day) IN (SELECT public_id,day FROM rpg_visit_days WHERE day<? LIMIT 500)',lo));
+ }
+ let renewal=-1,claim=-1;
+ if(due){
+  ops.push(q('INSERT OR IGNORE INTO rpg_visit_ceiling(token_hash,until_ms) SELECT ?,? WHERE EXISTS ('+sql+')',me.token_hash,me.expires_at+60*DAY,...auth));
+  renewal=ops.length;
+  ops.push(q('UPDATE rpg_account_sessions SET expires_at=min(?,(SELECT until_ms FROM rpg_visit_ceiling WHERE token_hash=?)) WHERE token_hash=? AND expires_at=? AND public_id=('+sql+') RETURNING expires_at',now+AGE*1000,me.token_hash,me.token_hash,me.expires_at,...auth));
+ }
+ if(importing){
+  const ticket=randomToken();
+  claim=ops.length;
+  ops.push(q('INSERT OR IGNORE INTO rpg_visit_claim(public_id,claim) SELECT public_id,? FROM ('+sql+')',ticket,...auth),
+    q("INSERT OR IGNORE INTO rpg_visit_days(public_id,day,origin) SELECT c.public_id,j.value,'local' FROM rpg_visit_claim c,json_each(?) j WHERE c.claim=? AND c.public_id=?",JSON.stringify(days),ticket,id));
+ }
+ if(action==='visit')
+  ops.push(q("INSERT INTO rpg_visit_days(public_id,day,origin) SELECT public_id,?,'visit' FROM ("+sql+") WHERE 1 ON CONFLICT(public_id,day) DO UPDATE SET origin='visit' WHERE origin='local'",today,...auth));
+ if(action!=='renew'){
+  ops.push(q("SELECT 1 AS done FROM rpg_visit_claim WHERE public_id=("+sql+")",...auth),
+   q("SELECT day FROM rpg_visit_days WHERE public_id=("+sql+") AND day BETWEEN ? AND ? ORDER BY day",...auth,lo,today));
+ }
+ const result=await db.batch(ops);
+ if(!result[0].results.length)return json({error:'login'},401);
+ const renewed=renewal<0?null:result[renewal].results[0]?.expires_at;
+ const out={today,expiresAt:renewed||me.expires_at};
+ if(action==='visit')out.added=result.at(-3).meta.changes===1;
+ if(action!=='renew')Object.assign(out,{days:result.at(-1).results.map(r=>r.day),claimed:!!result.at(-2).results.length});
+ if(importing)out.accepted=result[claim].meta.changes===1;
+ const r=json(out);
+ if(renewed>me.expires_at)r.headers.set('Set-Cookie',cookie(COOKIE,cookies(request)[COOKIE],Math.floor((renewed-now)/1000)));
+ return r;
+}

@@ -89,19 +89,19 @@ function normalizeYuzuPreferenceBackup(value) {
  if (edit) edit.addEventListener("click", event => { event.stopPropagation(); const actions = nav.closest(".topbar-actions"); actions.classList.add("is-open"); actions.querySelector(".mobile-shortcut-toggle").setAttribute("aria-expanded","true"); picker.open = true; summary.focus(); });
  function updateToday() {
   const root = document.getElementById("todayBase"); if (!root) return;
-  const today = getTodayKey();
+  const today = window.yuzuRecord?.today || getTodayKey();
   const dateLabel = document.getElementById("todayBaseDate");
   dateLabel.textContent = new Intl.DateTimeFormat("ja-JP",{month:"long",day:"numeric",weekday:"long"}).format(new Date());
   let canRead = true; try { localStorage.getItem("yuzukosyoVisitStampsV1"); } catch (_) { canRead = false; }
   const dates = loadVisitStampDates();
   const stamped = dates.includes(today);
-  document.getElementById("todayStampSummary").textContent = !canRead ? "保存状態を確認できません" :
+  document.getElementById("todayStampSummary").textContent = !canRead && !window.yuzuRecord ? "保存状態を確認できません" :
     stamped ? '押した！ 連続' + getConsecutiveVisitStreak(new Set(dates),today) + '日・カードと履歴を見る' : "まだ記録なし・自動で付くスタンプを確認";
-  let draw = getStoredDailyOmikujiIndex(today);
-  if (!Number.isInteger(draw)) draw = loadOmikujiHistory().find(entry => entry.date === today)?.index;
+  let draw = getStoredDailyOmikujiIndex(getTodayKey());
+  if (!Number.isInteger(draw)) draw = loadOmikujiHistory().find(entry => entry.date === getTodayKey())?.index;
   const item = getOmikujiItemByIndex(draw);
   const drawButton = document.getElementById("omikujiButton");
-  document.getElementById("todayFortuneSummary").textContent = !canRead ? "保存状態を確認できません" :
+  document.getElementById("todayFortuneSummary").textContent = !canRead && !window.yuzuRecord ? "保存状態を確認できません" :
     drawButton?.textContent.includes("占い中") ? "くじを引いています…" :
     item ? "引いた！ 結果と履歴を見る" : drawButton?.disabled ? "結果と保存状態を確認" : "まだ・開いてくじを引く";
   const available = YUZU_NOVEL_EPISODES.filter(e => e.date <= getNovelReleaseDateKey());
@@ -131,5 +131,5 @@ function normalizeYuzuPreferenceBackup(value) {
  document.addEventListener("yuzu:reader-saved",queueToday);
  window.addEventListener("storage",event => { if (["yuzuLightModeV1","yuzuFavoriteRoomsV1"].includes(event.key)) refreshPreferences(); queueToday(); });
  window.addEventListener("pageshow",() => { refreshPreferences(); queueToday(); });
- refreshPreferences(); updateToday();
+ document.addEventListener("yuzu:visit",updateToday); refreshPreferences(); updateToday();
 })();

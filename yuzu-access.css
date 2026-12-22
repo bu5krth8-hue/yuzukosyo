@@ -1,0 +1,44 @@
+#yuzuMember,#yuzuQuick,#yuzuReceipt,#yuzuMusicSeat{font:600 15px/1.55 system-ui,"Yu Gothic",sans-serif;text-align:left;letter-spacing:.015em;overflow-wrap:anywhere;color:#fff7ee}
+#yuzuMember *,#yuzuQuick *,#yuzuMusicSeat *,#yuzuReceipt *{box-sizing:border-box;text-shadow:none}
+#yuzuMember,#yuzuQuick{position:fixed;z-index:14000;top:calc(10px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));height:44px}
+#yuzuQuick{right:auto;left:max(12px,env(safe-area-inset-left))}
+html.yuzu-bar-page body{padding-top:calc(64px + env(safe-area-inset-top))}
+html body#top .topbar:has(.mobile-shortcut-toggle){top:calc(10px + env(safe-area-inset-top))!important}
+html body#top .topbar .topbar-actions{margin-top:0!important}
+html body .secret-room-page.secret-room-page-deluxe{padding-top:76px!important}
+html body #products .product p{color:#534760}
+html body:has(#arrivalStampOverlay:not([hidden])) #arrivalStampOverlay{z-index:18000}
+@media(min-width:761px){
+ html body .topbar:has(.mobile-shortcut-toggle),html body#top .topbar:has(.mobile-shortcut-toggle){left:12px!important;right:auto!important;top:10px!important;justify-content:flex-start!important;transform:none!important;width:auto!important}
+ html body .topbar:has(.mobile-shortcut-toggle) .topbar-actions{left:0!important;right:auto!important;align-items:flex-start!important}
+ html body .topbar:has(.mobile-shortcut-toggle) #shortcutMenuLinks{left:0!important;right:auto!important}
+}
+@media(max-width:370px){
+ html body#top #liveBadge.live-badge{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;gap:8px!important;padding-inline:8px!important}
+ html body#top #liveBadge.live-badge,html body#top #liveBadgeText{font-size:clamp(18px,6.2vw,23px)!important;white-space:normal!important}
+}
+body:has(#arrivalStampOverlay:not([hidden])) #yuzuMember{visibility:hidden}
+body:has(dialog[open]) :is(#yuzuMember,#yuzuQuick){visibility:hidden}
+html{scroll-padding-top:76px}
+#yuzuMember button,#yuzuQuick button,#yuzuMember a,#yuzuQuick a,#yuzuReceipt button,#yuzuMusicSeat button,#yuzuMusicSeat select{display:flex;align-items:center;justify-content:center;position:static;min-height:44px;font:inherit;letter-spacing:inherit;padding:8px 14px;text-decoration:none;cursor:pointer;background:#352948;border:1px solid #aa83aa;border-radius:14px;color:#fff9ec;margin:0;max-width:100%;white-space:normal;line-height:1.5}
+#yuzuMember #yuzuToggle,#yuzuQuick #yuzuOpen{background:linear-gradient(138deg,#443056,#231934);border-color:#d9a5cc;border-radius:24px;box-shadow:0 4px 12px #150b3026;font-size:14px}
+#yuzuMember #yuzuToggle[aria-expanded=true],#yuzuQuick #yuzuOpen[aria-expanded=true]{color:#35233a;background:#ffdf9b}
+#yuzuPanel,#yuzuPlaces,#yuzuMusicSeat .yuzu-bgm-panel{position:absolute;display:grid;gap:8px;right:0;top:52px;bottom:auto;left:auto;padding:12px;border:1px solid #a17d9f;background:#241c35;color:#fff8ed;border-radius:20px;box-shadow:0 14px 40px #1d102c50;width:min(256px,calc(100vw - 26px));max-height:calc(100dvh - 78px - env(safe-area-inset-top));overflow:auto}
+#yuzuPlaces{right:auto;left:0;width:min(328px,calc(100vw - 26px))}
+#yuzuPanel a,#yuzuPanel button,#yuzuPlaces a{justify-content:flex-start}
+#yuzuMember :is(a,button):hover,#yuzuPlaces a:hover,#yuzuReceipt button:hover,#yuzuMusicSeat button:hover{background:#564067}
+#yuzuPanel #yuzuExit{background:transparent;color:#ffcabf}
+#yuzuNote:empty{display:none}
+#yuzuMusicSeat .yuzu-bgm-player,#yuzuMusicSeat .yuzu-bgm-panel{display:grid!important;position:static!important;inset:auto!important;width:100%!important;gap:8px;max-width:100%!important;max-height:none;transform:none!important;pointer-events:auto}
+#yuzuMusicSeat .yuzu-bgm-panel{padding:10px!important}
+#yuzuMusicSeat .yuzu-bgm-panel p,#yuzuMusicSeat .yuzu-bgm-panel span,#yuzuMusicSeat .yuzu-bgm-panel strong{color:#fff8ec;font-size:14px;line-height:1.6;margin:0}
+#yuzuMusicSeat .yuzu-bgm-fab{width:100%;height:auto;border-radius:14px;background:#463660}
+#yuzuMusicSeat .yuzu-bgm-player :is(.yuzu-bgm-main-row,.yuzu-bgm-panel-head){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#yuzuMusicSeat :is(input,select){width:100%;max-width:100%;min-width:0;min-height:38px}
+#yuzuMusicSeat :is(div,label){min-width:0}
+#yuzuMusicSeat{width:100%;grid-column:1/-1}
+#yuzuReceipt{padding:12px 14px;border-radius:14px;background:#f8eedc;color:#463249;margin:12px auto;max-width:min(100%,700px);box-sizing:border-box}
+#yuzuReceipt button{margin-top:8px;font-size:14px}
+#yuzuMember [hidden],#yuzuQuick [hidden],#yuzuMusicSeat .yuzu-bgm-player [hidden],#yuzuReceipt [hidden]{display:none!important}
+#yuzuMember :focus-visible,#yuzuQuick :focus-visible,#yuzuMusicSeat :focus-visible,#yuzuReceipt :focus-visible{outline:3px solid #ffbf52;outline-offset:2px}
+@media(max-width:360px){#yuzuMember #yuzuToggle,#yuzuQuick #yuzuOpen{font-size:13px;padding:8px 12px}}

@@ -1150,6 +1150,10 @@ function formatDateJa(date) {
  return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
 }
 function loadVisitStampDates() {
+ if(window.yuzuRecord)return window.yuzuRecord.days.slice();
+ return deviceVisitDays();
+}
+function deviceVisitDays() {
  try {
   const raw = JSON.parse(localStorage.getItem(VISIT_STAMP_STORAGE_KEY) || "[]");
   if (!Array.isArray(raw)) return [];
@@ -1233,7 +1237,7 @@ function decodeVisitStampBackupPayload(payload) {
  return decodeVisitStampBackupBundle(payload).dates;
 }
 function buildVisitStampBackupUrl() {
- const payload = encodeVisitStampBackupPayload(loadVisitStampDates(), loadOmikujiHistory());
+ const payload = encodeVisitStampBackupPayload(deviceVisitDays(), loadOmikujiHistory());
  if (!payload) return "";
  const url = new URL(window.location.href);
  url.searchParams.delete(VISIT_STAMP_BACKUP_PARAM);
@@ -1291,7 +1295,7 @@ function processVisitStampBackupFromLocation() {
   clearVisitStampBackupFromUrl();
   return false;
  }
- const currentDates = loadVisitStampDates();
+ const currentDates = deviceVisitDays();
  const mergedDates = pruneVisitStampDatesToRetention([...currentDates, ...backupDates]);
  const addedStampCount = Math.max(0, mergedDates.length - currentDates.length);
  const currentOmikujiEntries = loadOmikujiHistory();
@@ -1556,13 +1560,14 @@ function setupVisitStampCard() {
  const unlockProgressBar = document.getElementById("secretUnlockProgressBar");
  const unlockProgressText = document.getElementById("secretUnlockProgressText");
  if (!root || !months) return;
- const today = new Date();
- const todayKey = getTodayKey();
+ const today = window.yuzuRecord ? parseDateKeyToLocalDate(window.yuzuRecord.today) : new Date();
+ const todayKey = window.yuzuRecord?.today || getTodayKey();
  const dates = loadVisitStampDates();
- const hadTodayStamp = dates.includes(todayKey);
- if (!hadTodayStamp) {
+ const hadTodayStamp = dates.includes(todayKey)&&!window.yuzuRecord?.added;
+ if(window.yuzuRecord)window.yuzuRecord.added=false;
+ if (!dates.includes(todayKey)) {
   dates.push(todayKey);
-  saveVisitStampDates(dates);
+  if(!window.yuzuRecord)saveVisitStampDates(dates);
  }
  const stampedSet = new Set(dates);
  const streak = getConsecutiveVisitStreak(stampedSet, todayKey);
@@ -1622,6 +1627,8 @@ function setupVisitStampCard() {
 }
 let visitStampLastRefreshKey = "";
 function refreshVisitStampViewsForCurrentDay(options = {}) {
+ if(!window.yuzuStampReady)return;
+ if(window.yuzuRecord&&!options.force)return;
  const hasVisitStampCard = Boolean(document.getElementById("visitStamp"));
  const hasStampHistoryPage = Boolean(document.getElementById("stampHistoryPage"));
  if (!hasVisitStampCard && !hasStampHistoryPage) return;
@@ -1914,12 +1921,12 @@ function setupStampHistoryPage() {
  const root = document.getElementById("stampHistoryPage");
  const monthsRoot = document.getElementById("stampHistoryMonths");
  if (!root || !monthsRoot) return;
- const today = new Date();
- const todayKey = getTodayKey();
+ const today = window.yuzuRecord ? parseDateKeyToLocalDate(window.yuzuRecord.today) : new Date();
+ const todayKey = window.yuzuRecord?.today || getTodayKey();
  const dates = loadVisitStampDates();
  if (!dates.includes(todayKey)) {
   dates.push(todayKey);
-  saveVisitStampDates(dates);
+  if(!window.yuzuRecord)saveVisitStampDates(dates);
  }
  const stampedSet = new Set(loadVisitStampDates());
  const range = getVisitStampRetentionRange(today);
@@ -1948,6 +1955,8 @@ function setupStampHistoryPage() {
    return `<article class="stamp-history-month-card"><div class="stamp-history-month-actions"><div><strong>${year}年${monthNumber}月</strong><span>${count}日 来場</span></div></div>${buildStampMonth(monthDate, stampedSet, todayKey, false, { showYear: true })}</article>`;
   }).join("");
  }
+ if(monthsRoot.dataset.saveReady)return;
+ monthsRoot.dataset.saveReady="1";
  monthsRoot.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target.closest("[data-save-stamp-month]") : null;
   if (!target) return;
@@ -1955,7 +1964,7 @@ function setupStampHistoryPage() {
   const match = /^(\d{4})-(\d{2})$/.exec(monthKey || "");
   if (!match) return;
   const monthDate = new Date(Number(match[1]), Number(match[2]) - 1, 1);
-  downloadStampMonthImage(monthDate, stampedSet, todayKey);
+  downloadStampMonthImage(monthDate, new Set(loadVisitStampDates()), window.yuzuRecord?.today || getTodayKey());
  });
 }
 let secretToastTimer = null;
@@ -2052,6 +2061,7 @@ setupOmikujiHistoryPage();
 refreshVisitStampViewsForCurrentDay({ force: true });
 setupStampBackupButtons();
 setupVisitStampResumeChecks();
+document.addEventListener("yuzu:visit",()=>refreshVisitStampViewsForCurrentDay({force:true}));
 setupSecretInteractions();
 function setupCursorParticles() {
  const cursorLight = document.getElementById("cursorLight");
@@ -2368,261 +2378,9 @@ function getNovelReleaseDateKey(date = new Date()) {
 })();
 
 
-/* === v227 秘密基地BGM：曲名表示を調整 === */
-(function () {
-  'use strict';
 
-  var BGM_TRACKS = [
-    {
-      id: 'himitsukichi-main',
-      title: '秘密基地メイン',
-      src: 'assets/bgm/01_himitsukichi_main.mp3?v=235'
-    },
-    {
-      id: 'yuurei-light',
-      title: '幽霊と小さな灯り',
-      src: 'assets/bgm/02_yuurei_to_chiisai_akari.mp3?v=235'
-    },
-    {
-      id: 'tanuchan-meeting',
-      title: 'たぬちゃんの作戦会議',
-      src: 'assets/bgm/03_tanuchan_no_sakusenkaigi.mp3?v=235'
-    },
-    {
-      id: 'omikuji-time',
-      title: '今日のおみくじタイム',
-      src: 'assets/bgm/04_kyou_no_omikuji_time.mp3?v=235'
-    },
-    {
-      id: 'secret-room-key',
-      title: '秘密の部屋と月の鍵',
-      src: 'assets/bgm/05_secret_room_moon_key.mp3?v=235'
-    }
-  ];
-
-  var STORAGE_VOLUME = 'yuzuSecretBaseBgmVolume';
-  var STORAGE_TRACK = 'yuzuSecretBaseBgmTrack';
-  var LEGACY_STORAGE_ENABLED = 'yuzuSecretBaseBgmEnabled';
-  var DEFAULT_VOLUME = 0.20;
-
-  function clampVolume(value) {
-    var number = Number(value);
-    if (!Number.isFinite(number)) return DEFAULT_VOLUME;
-    return Math.min(0.8, Math.max(0, number));
-  }
-
-  function getSavedVolume() {
-    try {
-      var saved = localStorage.getItem(STORAGE_VOLUME);
-      return saved === null ? DEFAULT_VOLUME : clampVolume(saved);
-    } catch (error) {
-      return DEFAULT_VOLUME;
-    }
-  }
-
-  function getTrackById(id) {
-    for (var i = 0; i < BGM_TRACKS.length; i += 1) {
-      if (BGM_TRACKS[i].id === id) return BGM_TRACKS[i];
-    }
-    return BGM_TRACKS[0];
-  }
-
-  function getSavedTrack() {
-    try {
-      return getTrackById(localStorage.getItem(STORAGE_TRACK));
-    } catch (error) {
-      return BGM_TRACKS[0];
-    }
-  }
-
-  function setStatus(statusNode, text) {
-    if (statusNode) statusNode.textContent = text;
-  }
-
-  function clearLegacyAutoPlaySetting() {
-    try {
-      localStorage.removeItem(LEGACY_STORAGE_ENABLED);
-    } catch (error) {}
-  }
-
-  function escapeHtml(text) {
-    return String(text).replace(/[&<>"]/g, function (ch) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] || ch;
-    });
-  }
-
-  function initSecretBaseBgm() {
-    if (document.querySelector('[data-yuzu-bgm-player]')) return;
-    if (!document.body) return;
-
-    clearLegacyAutoPlaySetting();
-
-    var savedTrack = getSavedTrack();
-    var trackOptions = BGM_TRACKS.map(function (track) {
-      return '<option value="' + escapeHtml(track.id) + '">' + escapeHtml(track.title) + '</option>';
-    }).join('');
-
-    var player = document.createElement('section');
-    player.className = 'yuzu-bgm-player is-collapsed';
-    player.setAttribute('data-yuzu-bgm-player', 'true');
-    player.setAttribute('aria-label', '秘密基地BGM');
-    player.innerHTML = [
-      '<button class="yuzu-bgm-fab" type="button" aria-expanded="false" aria-controls="yuzuBgmPanel">♪BGM♪</button>',
-      '<div class="yuzu-bgm-panel" id="yuzuBgmPanel" hidden>',
-      '  <div class="yuzu-bgm-panel-head">',
-      '    <strong>♪ 秘密基地BGM</strong>',
-      '    <button class="yuzu-bgm-close" type="button" aria-label="BGM設定を閉じる">閉じる</button>',
-      '  </div>',
-      '  <p class="yuzu-bgm-note">好きな曲を選んで再生できます。音量と選曲はこの端末に保存されます。</p>',
-      '  <label class="yuzu-bgm-track-row">',
-      '    <span>曲</span>',
-      '    <select class="yuzu-bgm-track-select" aria-label="BGMの曲を選ぶ">' + trackOptions + '</select>',
-      '  </label>',
-      '  <div class="yuzu-bgm-main-row">',
-      '    <button class="yuzu-bgm-toggle" type="button" aria-pressed="false">再生する</button>',
-      '    <button class="yuzu-bgm-stop" type="button" hidden>停止</button>',
-      '  </div>',
-      '  <label class="yuzu-bgm-volume-row">',
-      '    <span>音量</span>',
-      '    <input class="yuzu-bgm-volume" type="range" min="0" max="0.8" step="0.01" aria-label="BGMの音量">',
-      '  </label>',
-      '  <p class="yuzu-bgm-status" aria-live="polite"></p>',
-      '</div>'
-    ].join('');
-
-    document.body.appendChild(player);
-
-    var fabButton = player.querySelector('.yuzu-bgm-fab');
-    var panel = player.querySelector('.yuzu-bgm-panel');
-    var closeButton = player.querySelector('.yuzu-bgm-close');
-    var toggleButton = player.querySelector('.yuzu-bgm-toggle');
-    var stopButton = player.querySelector('.yuzu-bgm-stop');
-    var volumeInput = player.querySelector('.yuzu-bgm-volume');
-    var trackSelect = player.querySelector('.yuzu-bgm-track-select');
-    var statusNode = player.querySelector('.yuzu-bgm-status');
-
-    var currentTrack = savedTrack;
-    var audio = new Audio(currentTrack.src);
-    audio.loop = true;
-    audio.preload = 'none';
-    audio.volume = getSavedVolume();
-    volumeInput.value = String(audio.volume);
-    trackSelect.value = currentTrack.id;
-
-    function setExpanded(expanded) {
-      panel.hidden = !expanded;
-      player.classList.toggle('is-expanded', expanded);
-      player.classList.toggle('is-collapsed', !expanded);
-      fabButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    }
-
-    function updatePlayingView(isPlaying) {
-      toggleButton.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
-      toggleButton.textContent = isPlaying ? '一時停止' : '再生する';
-      stopButton.hidden = !isPlaying;
-      player.classList.toggle('is-playing', isPlaying);
-      fabButton.textContent = '♪BGM♪';
-    }
-
-    function playBgm() {
-      audio.volume = clampVolume(volumeInput.value);
-      var playPromise = audio.play();
-      if (!playPromise || typeof playPromise.then !== 'function') {
-        updatePlayingView(true);
-        setStatus(statusNode, 'BGM再生中：' + currentTrack.title);
-        return;
-      }
-
-      playPromise.then(function () {
-        updatePlayingView(true);
-        setStatus(statusNode, 'BGM再生中：' + currentTrack.title);
-      }).catch(function () {
-        updatePlayingView(false);
-        setStatus(statusNode, '再生できませんでした。もう一度押してください。');
-      });
-    }
-
-    function changeTrack(trackId, shouldKeepPlaying) {
-      var nextTrack = getTrackById(trackId);
-      currentTrack = nextTrack;
-      try {
-        localStorage.setItem(STORAGE_TRACK, currentTrack.id);
-      } catch (error) {}
-
-      var wasPlaying = shouldKeepPlaying && !audio.paused;
-      audio.pause();
-      audio.src = currentTrack.src;
-      audio.loop = true;
-      audio.preload = 'none';
-      audio.volume = clampVolume(volumeInput.value);
-      updatePlayingView(false);
-
-      if (wasPlaying) {
-        playBgm();
-      } else {
-        setStatus(statusNode, '選択中：' + currentTrack.title);
-      }
-    }
-
-    fabButton.addEventListener('click', function () {
-      setExpanded(panel.hidden);
-    });
-
-    closeButton.addEventListener('click', function () {
-      setExpanded(false);
-    });
-
-    document.addEventListener('click', function (event) {
-      if (panel.hidden) return;
-      if (player.contains(event.target)) return;
-      setExpanded(false);
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !panel.hidden) {
-        setExpanded(false);
-      }
-    });
-
-    toggleButton.addEventListener('click', function () {
-      if (audio.paused) {
-        playBgm();
-      } else {
-        audio.pause();
-        updatePlayingView(false);
-        setStatus(statusNode, 'BGMを一時停止しました。');
-      }
-    });
-
-    stopButton.addEventListener('click', function () {
-      audio.pause();
-      try { audio.currentTime = 0; } catch (error) {}
-      updatePlayingView(false);
-      setStatus(statusNode, 'BGMを停止しました。');
-    });
-
-    trackSelect.addEventListener('change', function () {
-      changeTrack(trackSelect.value, true);
-    });
-
-    volumeInput.addEventListener('input', function () {
-      audio.volume = clampVolume(volumeInput.value);
-      try {
-        localStorage.setItem(STORAGE_VOLUME, String(audio.volume));
-      } catch (error) {}
-    });
-
-    audio.addEventListener('play', function () { updatePlayingView(true); });
-    audio.addEventListener('pause', function () { updatePlayingView(false); });
-
-    setExpanded(false);
-    updatePlayingView(false);
-    setStatus(statusNode, '選択中：' + currentTrack.title);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSecretBaseBgm);
-  } else {
-    initSecretBaseBgm();
-  }
+(function(){
+ const s=document.createElement('script'); s.src='/yuzu-access.js?v=1';
+ s.onerror=()=>{window.yuzuStampReady=true;document.dispatchEvent(new Event('yuzu:visit'))};
+ document.head.append(s);
 })();
