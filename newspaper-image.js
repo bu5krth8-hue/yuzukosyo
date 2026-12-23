@@ -5,6 +5,40 @@ const lastLine = 1760;
 const bodyFont = 'system-ui, "Hiragino Sans", "Yu Gothic", sans-serif';
 const titleFont = '"Hiragino Mincho ProN", "Yu Mincho", serif';
 
+function loadArt(src) {
+  if (!src) return Promise.resolve(null);
+  const img = new Image();
+  return new Promise(resolve => {
+    const timer = setTimeout(() => finish(null), 8000);
+    function finish(value) {
+      clearTimeout(timer);
+      img.onload = img.onerror = null;
+      resolve(value);
+    }
+    img.onload = () => finish(img);
+    img.onerror = () => finish(null);
+    img.src = src;
+  });
+}
+
+function paintArt(context, row, images) {
+  const {art, y, height} = row;
+  const [land, subject] = images;
+  const w = width - margin * 2, h = height - 46;
+  context.save();
+  if (land) context.drawImage(land, margin, y, w, h);
+  if (subject) {
+    const size = h - 8;
+    context.drawImage(subject, (width - size) / 2, y + 4, size, size);
+  }
+  context.fillStyle = '#665338';
+  context.font = '22px '+bodyFont;
+  context.textAlign = 'right';
+  context.fillText(subject ? art.caption : art.plain, width - margin, y + h + 6, w);
+  context.restore();
+}
+
+
 function wrap(context, text) {
   const lines = [];
   for (const paragraph of text.split(/\r?\n/)) {
@@ -32,6 +66,7 @@ function paginate(context, articles) {
       for (const line of wrap(context, text)) rows.push({line, font, color, height});
     }
     add(article.label, `bold 23px ${bodyFont}`, '#76522e', 36);
+    if (article.art) rows.push({art:article.art, height:article.art.arena?250:134});
     add(article.headline, `bold 34px ${titleFont}`, '#282621', 50);
     add(article.text, `28px ${bodyFont}`, '#282621', 46);
     if (article.people) add(article.people, `23px ${bodyFont}`, '#605b51', 39);
@@ -97,7 +132,18 @@ export function setupImageExport(getIssue) {
       context.font = `bold 63px ${titleFont}`;
       context.fillText('柚の新聞', margin, 111);
       context.fillRect(margin, 204, width - 2 * margin, 2);
-      for (const {line, font, color, y} of rows) {
+      const assets = new Map();
+      for (const {art} of rows) if (art) {
+        for (const url of [art.scene,art.subject]) if (url && !assets.has(url)) assets.set(url,loadArt(url));
+      }
+      const missing = (await Promise.all(assets.values())).some(img=>!img);
+      if (current !== revision) return;
+      for (const row of rows) {
+        const {art,line,font,color,y} = row;
+        if (art) {
+          paintArt(context, row, [await assets.get(art.scene),await assets.get(art.subject)]);
+          continue;
+        }
         context.font = font;
         context.fillStyle = color;
         context.fillText(line, margin, y);
@@ -113,7 +159,7 @@ export function setupImageExport(getIssue) {
       download.hidden = false;
       photo = new File([blob], download.download, {type: blob.type});
       share.hidden = !navigator.canShare?.({files: [photo]});
-      status.textContent = '';
+      status.textContent = missing ? '一部の挿絵を読み込めませんでした。必要に応じて開き直してください。' : '';
     } catch {
       if (current === revision) status.textContent = '画像を作成できませんでした。閉じてからもう一度お試しください。';
     } finally {
