@@ -1516,6 +1516,11 @@ function showArrivalStampOverlay(streak, monthDate, stampedSet, todayKey, option
  clearTimeout(arrivalStampHideTimer);
  clearTimeout(arrivalStampRemoveTimer);
  if (streakEl) streakEl.textContent = String(streak);
+ const sourceLink=document.getElementById("stampSourceLink");
+ if(sourceLink){
+  sourceLink.href=window.yuzuRecord?"/stamp-history":"/account";
+  sourceLink.textContent=window.yuzuRecord?"アカウントに保存済み・出席表へ":"端末分のみ・ログインして記録を戻す";
+ }
  overlay.querySelectorAll("img[data-src]").forEach((img) => {
   if (!img.getAttribute("src")) {
    img.setAttribute("src", img.dataset.src);
@@ -1563,18 +1568,15 @@ function setupVisitStampCard() {
  const today = window.yuzuRecord ? parseDateKeyToLocalDate(window.yuzuRecord.today) : new Date();
  const todayKey = window.yuzuRecord?.today || getTodayKey();
  const dates = loadVisitStampDates();
- const hadTodayStamp = dates.includes(todayKey)&&!window.yuzuRecord?.added;
+ const hadTodayStamp = dates.includes(todayKey)&&!window.yuzuRecord?.added&&!window.yuzuLocalAdded;
+ window.yuzuLocalAdded=false;
  if(window.yuzuRecord)window.yuzuRecord.added=false;
- if (!dates.includes(todayKey)) {
-  dates.push(todayKey);
-  if(!window.yuzuRecord)saveVisitStampDates(dates);
- }
  const stampedSet = new Set(dates);
  const streak = getConsecutiveVisitStreak(stampedSet, todayKey);
  const retentionVisits = countVisitsInRetentionMonths(dates, today);
  const { currentMonth } = getTwoMonthRangeKeys(today);
  if (todayStatus) {
-  todayStatus.textContent = hadTodayStamp ? "今日の来場スタンプ：済" : "今日の来場スタンプ：済（今日分を押しました）";
+  todayStatus.textContent = window.yuzuStorageFailed ? "この端末に保存できませんでした" : hadTodayStamp ? "今日の来場スタンプ：済" : "今日の来場スタンプ：済（今日分を押しました）";
   todayStatus.classList.toggle("is-new-stamp-status", !hadTodayStamp);
  }
  if (streakCount) {
@@ -1585,6 +1587,7 @@ function setupVisitStampCard() {
  if (twoMonthCount) twoMonthCount.textContent = String(retentionVisits);
  months.innerHTML = buildStampMonth(currentMonth, stampedSet, todayKey, !hadTodayStamp, { showYear: true });
  if (replayButton) {
+  replayButton.disabled=!!window.yuzuStorageFailed;
   replayButton.onclick = () => {
    showArrivalStampOverlay(streak, currentMonth, stampedSet, todayKey, { autoHide: false });
    triggerVisitStampAnimation(root, streak);
@@ -1596,7 +1599,7 @@ function setupVisitStampCard() {
  if (stampSaveButton) {
   stampSaveButton.onclick = () => downloadStampMonthImage(currentMonth, stampedSet, todayKey);
  }
- if (!hadTodayStamp) {
+ if (!hadTodayStamp && !window.yuzuStorageFailed) {
   showArrivalStampOverlay(streak, currentMonth, stampedSet, todayKey, { autoHide: true, hideDelay: 7000 });
   triggerVisitStampAnimation(root, streak);
  }
@@ -1628,7 +1631,7 @@ function setupVisitStampCard() {
 let visitStampLastRefreshKey = "";
 function refreshVisitStampViewsForCurrentDay(options = {}) {
  if(!window.yuzuStampReady)return;
- if(window.yuzuRecord&&!options.force)return;
+ if(window.yuzuStampState&&!options.force)return;
  const hasVisitStampCard = Boolean(document.getElementById("visitStamp"));
  const hasStampHistoryPage = Boolean(document.getElementById("stampHistoryPage"));
  if (!hasVisitStampCard && !hasStampHistoryPage) return;
@@ -1924,11 +1927,7 @@ function setupStampHistoryPage() {
  const today = window.yuzuRecord ? parseDateKeyToLocalDate(window.yuzuRecord.today) : new Date();
  const todayKey = window.yuzuRecord?.today || getTodayKey();
  const dates = loadVisitStampDates();
- if (!dates.includes(todayKey)) {
-  dates.push(todayKey);
-  if(!window.yuzuRecord)saveVisitStampDates(dates);
- }
- const stampedSet = new Set(loadVisitStampDates());
+ const stampedSet = new Set(dates);
  const range = getVisitStampRetentionRange(today);
  const months = getStampHistoryMonths(today);
  const total = countVisitsInRetentionMonths(Array.from(stampedSet), today);
@@ -2380,7 +2379,14 @@ function getNovelReleaseDateKey(date = new Date()) {
 
 
 (function(){
- const s=document.createElement('script'); s.src='/yuzu-access.js?v=1';
- s.onerror=()=>{window.yuzuStampReady=true;document.dispatchEvent(new Event('yuzu:visit'))};
+ const s=document.createElement('script'); s.src='/yuzu-access.js?v=visit2';
+ s.onerror=()=>{
+  const target=document.getElementById('visitStamp')||document.getElementById('stampHistoryPage')||document.getElementById('secretRoomLocked');
+  if(!target)return;
+  const note=document.createElement('p'),retry=document.createElement('button');
+  note.setAttribute('role','alert');note.textContent='スタンプを読み込めません。通信状態を確認してください。';
+  retry.type='button';retry.className='mini-btn';retry.textContent='再読み込み';retry.onclick=()=>location.reload();
+  note.append(retry);target.before(note);window.yuzuStampState='error';document.dispatchEvent(new Event('yuzu:visit'));
+ };
  document.head.append(s);
 })();

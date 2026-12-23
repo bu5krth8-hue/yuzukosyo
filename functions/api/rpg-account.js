@@ -1,5 +1,5 @@
 import {snapshotGet} from './rpg-snapshot.js';
-import {json,cookie,cookies,sameOrigin,botAuth} from './town-support.js';
+import {json,cookie,cookies,sameOrigin,botAuth,sign,verify} from './town-support.js';
 import {readBody} from './rpg-info.js';
 const COOKIE='__Host-yuzu-rpg-session',AGE=2592000,KEY='yuzu_rpg_public_v1';
 export function randomToken(){const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');}
@@ -11,7 +11,7 @@ export async function onRequest({request,env}){
  const db=env.RPG_SUPPORT;if(!db||!env.RPG_TOWN)return json({error:'not_configured'},503);
  const action=new URL(request.url).searchParams.get('action')||'me';
  try{
-  if(['badge','renew','visit','visit-history','visit-import'].includes(action))return await visits(request,db,action);
+  if(['badge','renew','visit','visit-history','visit-import'].includes(action))return await visits(request,db,action,env);
   if(action==='me'&&request.method==='GET'){
    const s=await currentSession(request,db);if(!s)return response({authenticated:false},200,'');
    const data=await snapshotGet(env,KEY),profile=data?.players?.find(p=>p.id===s.public_id)||null;
@@ -59,19 +59,41 @@ function validDay(day,lo,hi){
  const d=new Date(day+'T00:00:00Z');
  return !isNaN(+d)&&d.toISOString().slice(0,10)===day;
 }
-async function visits(request,db,action){
+// Legacy devices had no receipts. Preserve the existing one-time, untrusted import
+// only through rollout day. Never promote these dates to RPG records.
+async function validTransfer(env,body,days,today){
+ if(!/^[a-f0-9]{64}$/.test(body.source||'')||typeof body.source!=='string')return false;
+ const tickets=body.receipts??{};
+ if(typeof tickets!=='object'||Array.isArray(tickets)||Object.keys(tickets).length>732)return false;
+ for(const d of days){
+  if(d<'2026-12-25'||d===today)continue;
+  const tag=await hash('visit-day-v1:'+body.source+':'+d);
+  const verified=await verify(env,tickets[d],'visit-day-v1:'+tag);
+  if(verified?.day!==d)return false;
+ }
+ return true;
+}
+async function visits(request,db,action,env){
  const me=await currentSession(request,db),now=Date.now(),[lo,today]=windowJST(now);
  const due=me&&me.expires_at<now+AGE*1000-DAY;
- if(action==='badge'&&request.method==='GET')
-  return json(me?{authenticated:true,csrf:me.csrf,renew:due,expiresAt:me.expires_at}:{authenticated:false});
+ if(action==='badge'&&request.method==='GET'){
+  if(me)return json({authenticated:true,csrf:me.csrf,renew:due,expiresAt:me.expires_at});
+  const tag=request.headers.get('X-Visit-Day');
+  const out={authenticated:false,today};
+  // Only sign the server's current day. No guest history or permanent identifier is sent.
+  if(/^[a-f0-9]{64}$/.test(tag||'')){
+   try{out.receipt=await sign(env,{day:today,exp:now+737*DAY},'visit-day-v1:'+tag)}catch{/* Guest stamps still work locally. */}
+  }
+  return json(out);
+ }
  if(request.method!=='POST')return json({error:'method'},405);
  if(!sameOrigin(request))return json({error:'origin'},403);
  if(!me)return json({error:'login'},401);
  if(request.headers.get('X-RPG-CSRF')!==me.csrf)return json({error:'csrf'},403);
  let body;
- try{body=await readBody(request,11000)}catch{return json({error:'body'},400)}
+ try{body=await readBody(request,action==='visit-import'?142000:11000)}catch{return json({error:'body'},400)}
  const importing=action==='visit-import';
- if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!importing||k!=='days'))return json({error:'input'},400);
+ if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!importing||!['days','source','receipts'].includes(k)))return json({error:'input'},400);
  let days=[];
  if(importing){
   if(!Array.isArray(body.days)||!body.days.length||body.days.length>732||!body.days.every(d=>validDay(d,lo,today)))return json({error:'dates'},400);
@@ -81,6 +103,7 @@ async function visits(request,db,action){
  const bucket=Math.floor(now/60000),id=me.public_id;
  const quota=await q('INSERT INTO rpg_login_limits(bucket_key,attempts,expires_at) VALUES(?,1,?) ON CONFLICT(bucket_key) DO UPDATE SET attempts=attempts+1 WHERE attempts<20 RETURNING attempts',await hash('visit:'+id+':'+bucket),(bucket+2)*60000).first();
  if(!quota)return json({error:'rate'},429);
+ if(importing&&!await validTransfer(env,body,days,today))return json({error:'unverified_dates'},400);
  const sql='SELECT s.public_id FROM rpg_account_sessions s JOIN rpg_accounts a ON a.public_id=s.public_id WHERE s.token_hash=? AND s.expires_at>? AND s.csrf=? AND a.active=1 AND a.version=s.version';
  const auth=[me.token_hash,Date.now(),me.csrf],ops=[q(sql,...auth)];
  if(quota.attempts===1){
@@ -95,10 +118,11 @@ async function visits(request,db,action){
   ops.push(q('UPDATE rpg_account_sessions SET expires_at=min(?,(SELECT until_ms FROM rpg_visit_ceiling WHERE token_hash=?)) WHERE token_hash=? AND expires_at=? AND public_id=('+sql+') RETURNING expires_at',now+AGE*1000,me.token_hash,me.token_hash,me.expires_at,...auth));
  }
  if(importing){
-  const ticket=randomToken();
+  // One atomic batch, one import per account AND per local book. A replay cannot add dates.
+  const ticket=await hash('visit-book-v1:'+body.source);
+  ops.push(q("INSERT OR IGNORE INTO rpg_visit_days(public_id,day,origin) SELECT s.public_id,j.value,'local' FROM ("+sql+") s,json_each(?) j WHERE NOT EXISTS(SELECT 1 FROM rpg_visit_claim c WHERE c.public_id=s.public_id OR c.claim=?)",...auth,JSON.stringify(days),ticket));
   claim=ops.length;
-  ops.push(q('INSERT OR IGNORE INTO rpg_visit_claim(public_id,claim) SELECT public_id,? FROM ('+sql+')',ticket,...auth),
-    q("INSERT OR IGNORE INTO rpg_visit_days(public_id,day,origin) SELECT c.public_id,j.value,'local' FROM rpg_visit_claim c,json_each(?) j WHERE c.claim=? AND c.public_id=?",JSON.stringify(days),ticket,id));
+  ops.push(q('INSERT OR IGNORE INTO rpg_visit_claim(public_id,claim) SELECT public_id,? FROM ('+sql+')',ticket,...auth));
  }
  if(action==='visit')
   ops.push(q("INSERT INTO rpg_visit_days(public_id,day,origin) SELECT public_id,?,'visit' FROM ("+sql+") WHERE 1 ON CONFLICT(public_id,day) DO UPDATE SET origin='visit' WHERE origin='local'",today,...auth));

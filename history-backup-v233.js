@@ -1,9 +1,22 @@
 /* Keep a downloadable copy outside browser site data. No account or server upload. */
+function copyDeviceBook(dates, candidate) {
+ try {
+  const book = candidate === undefined ? JSON.parse(localStorage.getItem("yuzuDeviceBookV2")) : candidate;
+  if (!book || typeof book.source !== "string" || !/^[a-f0-9]{64}$/.test(book.source) || !book.receipts) return;
+  const receipts = {};
+  for (const d of dates) {
+   const ticket = book.receipts[d];
+   if (typeof ticket === "string" && /^[A-Za-z0-9_-]{1,130}\.[A-Za-z0-9_-]{43}$/.test(ticket)) receipts[d] = ticket;
+  }
+  if (Object.keys(receipts).length) return {source: book.source, receipts};
+ } catch (_) {}
+}
 function createHistoryBackupFile() {
  return JSON.stringify({
   format: "yuzukosyo-history-backup",
   version: 1,
   createdAt: new Date().toISOString(),
+  deviceBook: copyDeviceBook(deviceVisitDays()),
   payload: encodeVisitStampBackupPayload(deviceVisitDays(), loadOmikujiHistory()),
   preferences: typeof getYuzuPreferenceBackup === "function" ? getYuzuPreferenceBackup() : {}
  }, null, 2);
@@ -25,13 +38,21 @@ function prepareHistoryFileRestore(text) {
  const extraEntries = bundle.omikujiEntries.filter(entry => !currentDays.has(entry.date));
  const dates = pruneVisitStampDatesToRetention([...currentDates, ...bundle.dates]);
  const entries = mergeOmikujiHistoryEntries([...currentEntries, ...extraEntries]);
- return { dates, entries, addedStamps: dates.length - currentDates.length, addedDraws: extraEntries.length, preferences };
+ return { book: copyDeviceBook(bundle.dates, data.deviceBook || null), dates, entries, addedStamps: dates.length - currentDates.length, addedDraws: extraEntries.length, preferences };
 }
 function applyHistoryFileRestore(plan) {
  const writes = [
   [VISIT_STAMP_STORAGE_KEY, JSON.stringify(plan.dates)],
   [OMIKUJI_HISTORY_STORAGE_KEY, JSON.stringify(plan.entries)]
  ];
+ if (plan.book) {
+  // A fresh browser may already have its first local stamp. Never mix two books.
+  const current = copyDeviceBook(deviceVisitDays());
+  if (!current || current.source === plan.book.source || Object.keys(current.receipts).every(d => d === getTodayKey())) {
+   const receipts = current?.source === plan.book.source ? {...plan.book.receipts,...current.receipts} : plan.book.receipts;
+   writes.push(["yuzuDeviceBookV2", JSON.stringify({source:plan.book.source, receipts})]);
+  }
+ }
  const today = plan.entries.find(entry => entry.date === getTodayKey());
  if (today && !Number.isInteger(getStoredDailyOmikujiIndex(getTodayKey()))) {
   writes.push([OMIKUJI_DAILY_STORAGE_KEY, JSON.stringify({ date:today.date, index:today.index })]);
@@ -55,7 +76,7 @@ function setupHistoryFileBackup() {
   const status = panel.querySelector(".stamp-backup-status");
   const help = document.createElement("p");
   help.className = "history-backup-help";
-  help.textContent = "サイトデータを消す前に「履歴をファイルに保存」。消えたら「保存した履歴を戻す」で、そのファイルを選んでね。新しいファイルには、お気に入り・読書しおり・軽量表示の設定も含みます。復元リンクはスタンプとくじのみです。";
+  help.textContent = "サイトデータを消す前に「履歴をファイルに保存」。消えたら「保存した履歴を戻す」で、そのファイルを選んでね。新しいファイルには、お気に入り・読書しおり・軽量表示の設定も含みます。引き継ぎ用の来場確認はファイルにのみ含まれます。復元リンクは端末分のスタンプとくじ用です。";
   const actions = document.createElement("div");
   actions.className = "history-file-actions";
   const save = document.createElement("button");

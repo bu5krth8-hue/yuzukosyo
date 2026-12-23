@@ -42,3 +42,16 @@ html{scroll-padding-top:76px}
 #yuzuMember [hidden],#yuzuQuick [hidden],#yuzuMusicSeat .yuzu-bgm-player [hidden],#yuzuReceipt [hidden]{display:none!important}
 #yuzuMember :focus-visible,#yuzuQuick :focus-visible,#yuzuMusicSeat :focus-visible,#yuzuReceipt :focus-visible{outline:3px solid #ffbf52;outline-offset:2px}
 @media(max-width:360px){#yuzuMember #yuzuToggle,#yuzuQuick #yuzuOpen{font-size:13px;padding:8px 12px}}
+
+#yuzuReceipt{border:1px solid #d3bca7;line-height:1.65;letter-spacing:normal}
+#yuzuReceipt[data-state="error"]{background:#fff1e2;border-color:#c67545;color:#752b1c}
+#yuzuReceipt[data-state="saved"]{background:#edf7ed;border-color:#b0ccae;color:#204a38}
+#yuzuReceipt .visitActions{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
+#yuzuReceipt #yuzuWhere{display:inline-flex;align-items:center;min-height:44px;color:#4d316c;font:inherit;text-decoration:underline;text-underline-offset:3px;margin:4px 0 0;position:static}
+#yuzuReceipt #yuzuMove,#yuzuReceipt #yuzuTry{background:#492e61;color:#fff;border:0}
+#yuzuReceipt :is(button,a):focus-visible{outline:3px solid #8450a3;outline-offset:2px}
+#yuzuReceipt[hidden]{display:none!important}
+html[data-visit-busy] :is(#stampMonths,#stampHistoryMonths,#secretUnlockCard,.stamp-replay-row,.stamp-share-row,#secretRoomUnlocked,#secretRoomLocked){display:none!important}
+
+#arrivalStampOverlay #stampSourceLink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;line-height:1.4;border:1px solid #fff7cb;border-radius:16px;color:#fff6ca;background:#382442;text-decoration:underline;text-underline-offset:3px;padding:4px 10px;font-size:14px;font-weight:700}
+#arrivalStampOverlay #stampSourceLink:focus-visible{outline:3px solid #fff7cb;outline-offset:2px}

@@ -95,8 +95,11 @@ function normalizeYuzuPreferenceBackup(value) {
   let canRead = true; try { localStorage.getItem("yuzukosyoVisitStampsV1"); } catch (_) { canRead = false; }
   const dates = loadVisitStampDates();
   const stamped = dates.includes(today);
-  document.getElementById("todayStampSummary").textContent = !canRead && !window.yuzuRecord ? "保存状態を確認できません" :
-    stamped ? '押した！ 連続' + getConsecutiveVisitStreak(new Set(dates),today) + '日・カードと履歴を見る' : "まだ記録なし・自動で付くスタンプを確認";
+  document.getElementById("todayStampSummary").textContent = window.yuzuStampState==="error" ? "同期できません・開いて再確認" :
+    !window.yuzuStampReady ? "保存先を確認中…" : (window.yuzuStorageFailed||!canRead) && !window.yuzuRecord ? "保存状態を確認できません" :
+    window.yuzuPendingDays ? "端末の未引き継ぎ分あり・開いて確認" :
+    window.yuzuRecord ? "アカウント保存済み・連続" + getConsecutiveVisitStreak(new Set(dates),today) + "日" :
+    stamped ? '端末のみ・連続' + getConsecutiveVisitStreak(new Set(dates),today) + '日・カードと履歴を見る' : "まだ記録なし・自動で付くスタンプを確認";
   let draw = getStoredDailyOmikujiIndex(getTodayKey());
   if (!Number.isInteger(draw)) draw = loadOmikujiHistory().find(entry => entry.date === getTodayKey())?.index;
   const item = getOmikujiItemByIndex(draw);
