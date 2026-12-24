@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="daily-v235.css?v=237">
 <script>try{document.documentElement.dataset.lightMode=localStorage.getItem("yuzuLightModeV1")==="true"?"on":"off"}catch(e){}</script>
 <link rel="stylesheet" href="town-home.css?v=265"><link rel="stylesheet" href="stamp-friends.css?v=15">
+<link rel="stylesheet" href="/history-fold.css?v=1">
 </head>
 <body>
 <div class="cursor-light" id="cursorLight">
@@ -49,17 +50,17 @@
 <p class="section-kicker">STORAGE INFO</p>
 <h2>📌 保存について</h2>
 <p>この端末・このブラウザ・同じURLで引いた「今日の柚胡椒くじ」を、自動で履歴に保存します。保存期間は出席表と同じく、約24ヶ月分です。</p>
-<p class="omikuji-history-note">サイトデータまで消すと、来場スタンプと柚胡椒くじ履歴はリセットされます。下の復元リンクを削除前に保存してください。</p>
-</article>
-</section>
-<section class="cards omikuji-history-info-section" aria-label="柚胡椒くじ履歴の復元リンク">
-<article class="card omikuji-history-info-card">
-<p class="section-kicker">BACKUP</p>
-<h2>🔐 スタンプ・くじ履歴の保存と復元</h2>
-<p>ブラウザのサイトデータまで削除すると、来場スタンプと柚胡椒くじ履歴はリセットされます。削除前に復元リンクをコピーして、メモ・LINE・自分宛メールなどへ保存してください。</p>
-<div class="stamp-backup-panel stamp-backup-history" aria-label="来場スタンプと柚胡椒くじの復元リンクをコピー"><button class="mini-btn stamp-backup-copy-btn" type="button" data-stamp-backup-copy>復元リンクをコピー →</button>
+<div class="history-save">
+<p>くじ履歴はこの端末だけに保存されます。</p>
+<details class="history-fold">
+<summary>端末の履歴を保存・復元する</summary>
+<div class="stamp-backup-panel stamp-backup-history">
+<p>サイトデータを消す前に、端末分のスタンプとくじ履歴を保存できます。復元リンクは自分だけが見られる場所に控え、戻すときに開いてください。今の履歴に追加されます。</p>
+<button class="mini-btn stamp-backup-copy-btn" type="button" data-stamp-backup-copy>復元リンクをコピー →</button>
 <p class="stamp-backup-status" aria-live="polite">
 </p>
+</div>
+</details>
 </div>
 </article>
 </section>

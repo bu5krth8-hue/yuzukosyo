@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="town-home.css?v=286"><link rel="stylesheet" href="town-portal.css?v=1218"/><link rel="stylesheet" href="home-simple.css?v=home1218">
 <link rel="stylesheet" href="stamp-friends.css?v=15">
 <style>@media(max-width:760px){#livePanel #liveDetail{min-height:2lh}}</style>
+<link rel="stylesheet" href="/history-fold.css?v=1">
 </head>
 <body id="top">
 <div class="cursor-light" id="cursorLight">
@@ -49,7 +50,7 @@
 <p class="arrival-stamp-streak">連続来場 <strong id="arrivalStampStreak">0</strong> 日</p>
 <p class="arrival-stamp-note">たぬちゃんのスタンプが付いたよ！ また明日も遊びに来てね</p>
 <div aria-label="来場スタンプ・柚胡椒くじ復元リンク" class="stamp-backup-panel arrival-stamp-backup"><button class="mini-btn stamp-backup-copy-btn" data-stamp-backup-copy="" type="button">復元リンクをコピー</button>
-<p>復元リンクは端末分専用です。ログイン中に記録したスタンプは再ログインで戻ります。</p>
+<p>復元リンクに含まれるのは端末分だけです。</p>
 <p aria-live="polite" class="stamp-backup-status">
 </p>
 </div>
@@ -143,11 +144,18 @@
 </div>
 <div aria-label="今月のスタンプカード" class="stamp-months stamp-current-month-only" id="stampMonths">
 </div>
-<p class="stamp-browser-note">「アカウントに保存済み」の日付は端末間で共有されます。<br/>ログイン前の分は、消去前にご自分の記録だけを引き継いでください。</p>
-<div aria-label="来場スタンプ・柚胡椒くじ復元リンク" class="stamp-backup-panel stamp-backup-main"><strong>🔐 スタンプ・くじ履歴の保存と復元</strong>
-<p>アカウントに保存済みの来場スタンプは、同じアカウントで再ログインすると戻ります。未引き継ぎのスタンプ・くじ履歴はこの端末に保存されるため、サイトデータを消す前に復元リンクを控えてください。</p><button class="mini-btn stamp-backup-copy-btn" data-stamp-backup-copy="" type="button">復元リンクをコピー →</button>
+<div class="history-save">
+<a class="history-login" href="/account">ログインしてスタンプを保存 →</a>
+<p>履歴を消しても、同じアカウントで再ログインすると同期済みのスタンプは戻ります。<br>未同期分とくじ履歴は端末保存のみです。</p>
+<details class="history-fold">
+<summary>端末の履歴を保存・復元する</summary>
+<div class="stamp-backup-panel stamp-backup-history">
+<p>サイトデータを消す前に、端末分のスタンプとくじ履歴を保存できます。復元リンクは自分だけが見られる場所に控え、戻すときに開いてください。今の履歴に追加されます。</p>
+<button class="mini-btn stamp-backup-copy-btn" data-stamp-backup-copy="" type="button">復元リンクをコピー →</button>
 <p aria-live="polite" class="stamp-backup-status">
 </p>
+</div>
+</details>
 </div>
 <div class="stamp-share-row"><button class="mini-btn sns-share-btn stamp-share-btn" id="stampShareButton" type="button">今月のスタンプカードをSNSに投稿 →</button><button class="mini-btn stamp-save-btn" id="stampSaveButton" type="button">今月のスタンプカード画像を保存 →</button>
 <p>SNS投稿は共有画面を開きます。画像保存は保存ボタンを使ってください。</p>

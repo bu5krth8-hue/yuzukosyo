@@ -1,0 +1,68 @@
+/* Keep the backup tools next to the calendar without a second full card. */
+body .history-save {
+  margin: 1rem auto;
+  width: min(100%, 40rem);
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+body .history-save > p, body .history-fold .stamp-backup-panel p {
+  font-size: .94rem;
+  line-height: 1.7;
+  text-align: left;
+  margin: .5rem 0;
+  color: inherit;
+}
+body .history-fold {
+  margin: .65rem 0 0;
+  padding: 0;
+  border: 1px solid rgba(239,199,120,.37);
+  border-radius: 14px;
+  background: rgba(24,19,37,.6);
+  color: #fff3d9;
+}
+body .history-fold > summary {
+  display: list-item;
+  list-style: disclosure-closed inside;
+  cursor: pointer;
+  padding: 12px 16px;
+  min-height: 44px;
+  font-size: .98rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #ffe2a4;
+}
+body .history-fold[open] > summary { list-style-type: disclosure-open }
+body .history-fold > summary:focus-visible { outline: 3px solid #ffc971; outline-offset: 3px; border-radius: 12px }
+body .history-fold .stamp-backup-panel {
+  width: auto;
+  margin: 0;
+  padding: 0 14px 14px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.history-fold .history-file-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center }
+.history-fold .stamp-backup-panel button { max-width: 100%; min-height: 44px; white-space: normal; line-height: 1.5 }
+@media(max-width: 540px) {
+  body .history-fold .stamp-backup-panel button { width: 100%; min-width: 0; font-size: .91rem; padding: 10px 5px }
+}
+
+/* Login option follows the existing verified device status. */
+body .history-save .history-login { display: none }
+html:not([data-visit-busy]) body:has(#yuzuReceipt[data-state="device"]) .history-save .history-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  color: #ffe2a4;
+  font-size: .98rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.history-login:focus-visible { outline: 3px solid #ffc971; outline-offset: 3px }
+/* Decorative overlays must not cover the copy button. */
+#arrivalStampOverlay .arrival-stamp-card::before, #arrivalStampOverlay .arrival-stamp-card::after { pointer-events: none }
+#arrivalStampOverlay .arrival-stamp-backup { position: relative; z-index: 1 }
+#arrivalStampOverlay .arrival-stamp-backup button { min-height:44px }

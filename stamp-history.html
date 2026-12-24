@@ -26,6 +26,7 @@
  contain-intrinsic-size: none;
 }
 </style>
+<link rel="stylesheet" href="/history-fold.css?v=1">
 </head>
 <body>
 <div class="cursor-light" id="cursorLight">
@@ -58,19 +59,19 @@
 <p>来場スタンプを<strong>過去24ヶ月分</strong>保存します。</p>
 <p id="stampHistoryRangeText">保存期間を確認中…</p>
 <p id="stampHistoryExpiryText">次に保存期間が切れる月を確認中…</p>
-<p class="stamp-history-note">ログイン中に保存した出席は、機種変更やサイトデータの削除後も同じアカウントで再ログインすると戻ります。ログイン前の記録は端末ごとです。サイトデータを消すとログインも解除されることがあります。</p>
-</article>
-</section>
-<section class="cards stamp-history-info-section" aria-label="来場スタンプ・柚胡椒くじ復元リンク">
-<article class="card stamp-history-info-card">
-<p class="section-kicker">BACKUP</p>
-<h2>🔐 スタンプ・くじ履歴の保存と復元</h2>
-<p>バックアップと復元の対象は端末分です。サイトデータを消すと、未引き継ぎの来場スタンプと柚胡椒くじ履歴は消えます。削除前に復元リンクをコピーして、メモ・LINE・自分宛メールなどへ保存してください。</p>
-<div class="stamp-backup-panel stamp-backup-history" aria-label="来場スタンプ・柚胡椒くじ復元リンクをコピー"><button class="mini-btn stamp-backup-copy-btn" type="button" data-stamp-backup-copy>復元リンクをコピー →</button>
+<div class="history-save">
+<a class="history-login" href="/account">ログインしてスタンプを保存 →</a>
+<p>履歴を消しても、同じアカウントで再ログインすると同期済みのスタンプは戻ります。<br>未同期分とくじ履歴は端末保存のみです。</p>
+<details class="history-fold">
+<summary>端末の履歴を保存・復元する</summary>
+<div class="stamp-backup-panel stamp-backup-history">
+<p>サイトデータを消す前に、端末分のスタンプとくじ履歴を保存できます。復元リンクは自分だけが見られる場所に控え、戻すときに開いてください。今の履歴に追加されます。</p>
+<button class="mini-btn stamp-backup-copy-btn" type="button" data-stamp-backup-copy>復元リンクをコピー →</button>
 <p class="stamp-backup-status" aria-live="polite">
 </p>
 </div>
-<p class="stamp-history-note">戻す時は、保存した復元リンクを開いてOKしてください。今あるデータと合体して戻します。</p>
+</details>
+</div>
 </article>
 </section>
 <section class="cards stamp-history-info-section" aria-label="出席状況">
