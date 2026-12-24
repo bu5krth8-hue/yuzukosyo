@@ -19,6 +19,13 @@
 <link rel="stylesheet" href="daily-v235.css?v=237">
 <script>try{document.documentElement.dataset.lightMode=localStorage.getItem("yuzuLightModeV1")==="true"?"on":"off"}catch(e){}</script>
 <link rel="stylesheet" href="town-home.css?v=265"><link rel="stylesheet" href="stamp-friends.css?v=15">
+<style>
+/* Keep the real height of the sections above and below the 24-month list. */
+#stampHistoryPage > .cards, #stampHistoryPage .stamp-history-month-card, #stampHistoryPage ~ footer {
+ content-visibility: visible;
+ contain-intrinsic-size: none;
+}
+</style>
 </head>
 <body>
 <div class="cursor-light" id="cursorLight">
