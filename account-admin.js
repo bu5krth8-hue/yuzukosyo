@@ -11,7 +11,16 @@
    who.append(node('h3',p.name),node('p',p.orphan?'現在の配信同期一覧にはいません':('Lv.'+p.level+' / '+p.job)),node('p',p.login?'Twitch英語ID：@'+p.login:'英語ID未同期（発行・再発行は保留）'),node('small',!p.issued?'未発行':p.active?'利用可能':'利用停止中'));
    const specs=p.issued?[...(!p.orphan?[['rotate','パス再発行']]:[]),['logout_all','全端末ログアウト'],[p.active?'disable':'enable',p.active?'利用停止':'利用再開']]:[['issue','パス発行']];
    for(const [action,label] of specs){const b=node('button',label);b.disabled=busy||(credentials.length>0&&!emergency(action))||((action==='issue'||action==='rotate')&&!p.login);b.onclick=async()=>{if(action!=='issue'&&!confirm(p.name+'：'+label+'を実行しますか？'+(action==='rotate'?'古いパスと全端末のログインが無効になります。':'')))return;await mutate({action,id:p.id,...(p.issued?{version:p.version}:{})});};actions.append(b);}
-   row.append(who,actions);$('accountList').append(row);
+   row.append(who,actions);
+   if(window.mikanCall&&p.active&&!p.orphan&&!busy&&p.issued){
+    const place=node('div');place.className='admin-call';row.append(place);
+    const ticket=epoch;
+    window.mikanCall.mount(place,p.id,async d=>{
+     if(!key||ticket!==epoch||busy)throw Error('closed');
+     return window.mikanCall.request(d,{Authorization:'Bearer '+key});
+    },true);
+   }
+   $('accountList').append(row);
   }
   $('pendingNotice').textContent=credentials.length?'発行したパスの保存待ちです。上の「今回発行した秘密のパス」を保存し、確認チェック→「パスの表示を消す」で次の発行へ進めます。利用停止・全端末ログアウトは保存待ちでも操作できます。':'';
   $('issueMissing').disabled=busy||credentials.length>0;$('reload').disabled=busy;$('disconnect').disabled=busy||credentials.length>0;$('accountPager').replaceChildren();const max=Math.ceil(list.length/30);

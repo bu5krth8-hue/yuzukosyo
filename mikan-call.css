@@ -1,0 +1,15 @@
+.mikan-call{min-width:0;max-width:100%;margin-block:.8rem;padding:.65rem 1rem;background:#fff7e4;color:#482d1e;border:1px solid #d9b982;border-radius:16px;overflow-wrap:anywhere;text-align:left;grid-column:1/-1}
+.mikan-call summary{cursor:pointer;min-height:44px;line-height:1.55;padding-block:10px;font-weight:700}
+.mikan-call :is(summary,input,select,button):focus-visible{outline:3px solid #12615c;outline-offset:2px}
+.mikan-call p{color:#533b27;margin:8px 0;font-size:.94rem;line-height:1.6}
+.mikan-call form:not([hidden]){display:block;min-width:0}
+.mikan-call .call-fields{display:grid;grid-template-columns: minmax(0,2fr) minmax(6.25rem,1fr);gap:.6rem}
+.mikan-call label{display:block;min-width:0;font-weight:700}
+.mikan-call :is(input[type=text],select){display:block;font:inherit;font-size:16px;box-sizing:border-box;background:white;color:#35291b;min-height:44px;width:100%;min-width:0;border-radius:8px;border:1px solid #92734a;padding:.45rem}
+.mikan-call input[type=checkbox]{width:21px;height:21px;vertical-align:middle;margin:.65rem}
+.mikan-call button{max-width:100%;margin:4px 5px 4px 0;min-height:44px;white-space:normal}
+.mikan-call [hidden]{display:none!important}
+.mikan-call [role=status]:empty{display:none}
+@media(max-width:540px){.mikan-call{padding:.55rem .65rem}.mikan-call .call-fields{grid-template-columns:minmax(0,1fr)}}
+
+.account-row>.admin-call{grid-column:1/-1;min-width:0;width:100%}
