@@ -1,3 +1,4 @@
+import {additional} from '../../bestiary-plates.js';
 import {snapshotGet} from './rpg-snapshot.js';
 import {json} from './town-support.js';
 export function validateNewspaper(v){
@@ -17,7 +18,7 @@ export async function onRequest({request,env}){
  const lastPublished=previous?.events?{schema:1,startedAt:previous.startedAt,events:previous.events.map(
    ({id,kind,at,day,headline,text,names,bossKey,firstKill,party,hasParty})=>
    ({id,kind,at,day,headline,text,names:hasParty||party?[]:names,bossKey,firstKill}))}:null;
- return json({configured:true,capturedAt:snapshot?.capturedAt||null,data,nemesis:snapshot?.nemesis||null,...(lastPublished?{lastPublished}:{})});}catch{return json({error:'storage_unavailable'},503);}
+ return json({configured:true,capturedAt:snapshot?.capturedAt||null,data,plates:additional(snapshot),nemesis:snapshot?.nemesis||null,...(lastPublished?{lastPublished}:{})});}catch{return json({error:'storage_unavailable'},503);}
 }
 
 // Private companion to the authenticated snapshot. No roster identifiers in either public response.

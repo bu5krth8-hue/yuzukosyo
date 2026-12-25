@@ -1,3 +1,4 @@
+import {requestArt} from './bestiary-art.js';
 import {callSnapshot} from './mikan-call.js';
 import {reserveStage,syncStage} from './stage-core.js';
 import {validateBonds} from './rpg-bonds.js';
@@ -87,9 +88,12 @@ export async function onRequest({request,env}){
   if(env.RPG_STAGE_ENABLED==='1'&&input.privateBonds!==undefined){
     try{await syncStage(env.RPG_SUPPORT,Date.parse(d.capturedAt),validateBonds(input.privateBonds),ticket)}catch{/* missing heartbeat disables only stage effects */}
   }
+  let result={ok:true};
   if(request.headers.get('X-Yuzu-Calls')==='1'&&!request.headers.has('Origin')&&!request.headers.has('Cookie')&&identities){
-   try{return json({ok:true,calls:await callSnapshot(env.RPG_SUPPORT,d)})}catch{/* optional call list unavailable, keep last good copy */}
+   try{result.calls=await callSnapshot(env.RPG_SUPPORT,d)}catch{/* optional call list unavailable, keep last good copy */}
   }
-  return json({ok:true});}
+  const response=json(result);
+  try{await requestArt(request,env.RPG_SUPPORT,d,response)}catch{/* 画像は次回同期で再確認 */}
+  return response;}
  catch(e){return json({error:e.message==='large'?'too_large':'invalid_or_unavailable'},e.message==='large'?413:503);}
 }

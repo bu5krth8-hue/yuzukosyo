@@ -143,7 +143,13 @@ export function setupImageExport(getIssue) {
       for (const row of rows) {
         const {art,line,font,color,y} = row;
         if (art) {
-          paintArt(context, row, [await assets.get(art.scene),await assets.get(art.subject),await assets.get(art.team?.atlas)]);
+          let subject=await assets.get(art.subject),currentRow=row;
+          if(!subject&&art.shade&&art.subject!==art.shade){
+            if(!assets.has(art.shade))assets.set(art.shade,loadArt(art.shade));
+            subject=await assets.get(art.shade);
+            currentRow={...row,art:{...art,caption:art.fallback}};
+          }
+          paintArt(context,currentRow,[await assets.get(art.scene),subject,await assets.get(art.team?.atlas)]);
           continue;
         }
         context.font = font;

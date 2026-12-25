@@ -1,7 +1,7 @@
 import {roster,byline,namesFor} from './news-party.js?v=251';
 import {portrait} from './rpg-portrait.js?v=295';
-import {setupImageExport} from './newspaper-image.js?v=251';
-import {illustration, pictureFor, preparePrint} from './news-art.js?v=251';
+import {setupImageExport} from './newspaper-image.js?v=261';
+import {setPlates,illustration, pictureFor, preparePrint} from './news-art.js?v=261';
 import {readIssues, cachedLatest, saveLatest, validDay, issueDate} from './newspaper-issues.js?v=323';
 
 const $=id=>document.getElementById(id),LABEL={boss:'討伐の知らせ',rescue:'救出の知らせ',town:'街の発展',adventure:'冒険の記録',pvp:'対人戦',ranking:'活躍ランキング',attendance:'参加者'};
@@ -50,7 +50,7 @@ async function refresh(force=false){if(busy||document.hidden||(!force&&Date.now(
  const wait=Number.isFinite(seconds)?seconds*1000:Date.parse(retry)-Date.now();
  delay=Math.max(120000,Math.min(900000,wait||delay*2));throw Error('rate_limit');
  }if([401,403,404,410].includes(r.status)){archive.clear();latest=null;saveLatest(null);}
- if(!r.ok)throw Error('network');const body=await r.json();const issues=readIssues(body);archive=issues.archive;latest=issues.latest;saveLatest(latest&&{...latest,events:latest.events.map(e=>Array.isArray(e.party)?{...e,names:[]}:e)});nemesis=body.nemesis||null;captured=Date.parse(body.capturedAt)||0;failed=false;delay=60000;}catch{
+ if(!r.ok)throw Error('network');const body=await r.json();const issues=readIssues(body);setPlates(body.plates);archive=issues.archive;latest=issues.latest;saveLatest(latest&&{...latest,events:latest.events.map(e=>Array.isArray(e.party)?{...e,names:[]}:e)});nemesis=body.nemesis||null;captured=Date.parse(body.capturedAt)||0;failed=false;delay=60000;}catch{
  // A previous successful roster is not evidence of continuing consent.
  for(const entries of archive.values())for(const e of entries){
    if(Array.isArray(e.party)){e.party=[];e.names=[]}
