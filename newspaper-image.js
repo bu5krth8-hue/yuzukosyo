@@ -1,3 +1,4 @@
+import {battle} from './news-party.js?v=251';
 const width = 900;
 const margin = 54;
 const firstLine = 250;
@@ -28,8 +29,9 @@ function paintArt(context, row, images) {
   context.save();
   if (land) context.drawImage(land, margin, y, w, h);
   if (subject) {
-    const size = h - 8;
-    context.drawImage(subject, (width - size) / 2, y + 4, size, size);
+    const size = art.team?.atlas ? w*.33 : h - 8;
+    context.drawImage(subject, (width - size) / 2, y + (h-size)/2, size, size);
+    battle(context,art.team,images[2],margin,y,w,h);
   }
   context.fillStyle = '#665338';
   context.font = '22px '+bodyFont;
@@ -66,7 +68,7 @@ function paginate(context, articles) {
       for (const line of wrap(context, text)) rows.push({line, font, color, height});
     }
     add(article.label, `bold 23px ${bodyFont}`, '#76522e', 36);
-    if (article.art) rows.push({art:article.art, height:article.art.arena?250:134});
+    if (article.art) rows.push({art:article.art, height:article.art.team?.atlas?402:article.art.arena?250:134});
     add(article.headline, `bold 34px ${titleFont}`, '#282621', 50);
     add(article.text, `28px ${bodyFont}`, '#282621', 46);
     if (article.people) add(article.people, `23px ${bodyFont}`, '#605b51', 39);
@@ -134,14 +136,14 @@ export function setupImageExport(getIssue) {
       context.fillRect(margin, 204, width - 2 * margin, 2);
       const assets = new Map();
       for (const {art} of rows) if (art) {
-        for (const url of [art.scene,art.subject]) if (url && !assets.has(url)) assets.set(url,loadArt(url));
+        for (const url of [art.scene,art.subject,art.team?.atlas]) if (url && !assets.has(url)) assets.set(url,loadArt(url));
       }
       const missing = (await Promise.all(assets.values())).some(img=>!img);
       if (current !== revision) return;
       for (const row of rows) {
         const {art,line,font,color,y} = row;
         if (art) {
-          paintArt(context, row, [await assets.get(art.scene),await assets.get(art.subject)]);
+          paintArt(context, row, [await assets.get(art.scene),await assets.get(art.subject),await assets.get(art.team?.atlas)]);
           continue;
         }
         context.font = font;

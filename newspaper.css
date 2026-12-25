@@ -60,3 +60,20 @@ small{font-size:16px;line-height:1.85}
   .news-art .news-subject {filter:none}
 }
 
+
+/* 討伐記事。印刷と保存版の比率を揃える。 */
+.news-art.arena.raid>div{aspect-ratio:20/9;height:auto;background:#302639}
+.news-art.raid .news-subject{inset:6% 33.5%;width:33%;height:88%}
+.raid-scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#articles .raid-list{display:block;min-width:0;margin:1em 0 .25em;padding:12px 0;border-block:1px solid #baa776}
+#articles .raid-list h3{font-size:16px;letter-spacing:.08em;margin:0 0 6px;color:#62401c;line-height:1.6}
+#articles .raid-list ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:7px 14px;list-style:none;padding:0;margin:0}
+#articles .raid-list li{display:flex;align-items:baseline;gap:7px;font-size:16px;line-height:1.55;min-width:0}
+.raid-list bdi{min-width:0;overflow-wrap:anywhere}
+.raid-list li span{flex:none;text-align:center;min-width:1.65em;background:#30273a;color:#fff2c8;padding:0 .3em;border-radius:12px;font:bold 13px/1.65 system-ui}
+#articles .raid-list p{font-size:14px;margin:.5em 0 0;line-height:1.55}
+@media print{
+ #articles .raid-list li,#articles .raid-list h3{font-size:10pt}
+ .raid-list li span{color:#292036;border:1px solid currentColor;background:none}
+ .news-art.arena.raid>div{height:auto;max-width:136mm;margin:auto}
+}

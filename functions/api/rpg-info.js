@@ -3,7 +3,7 @@ import {reserveStage,syncStage} from './stage-core.js';
 import {validateBonds} from './rpg-bonds.js';
 import {snapshotGet,storeSnapshot} from './rpg-snapshot.js';
 import {validateNemesis} from './nemesis.js';
-import {validateNewspaper} from './newspaper.js';
+import {validateNewspaper,battleIndex} from './newspaper.js';
 import {readIssues} from '../../newspaper-issues.js';
 import {PLAY} from '../../rpg-play-data.js';
 import {json,botAuth} from './town-support.js';
@@ -32,7 +32,7 @@ export function keepPublishedIssue(next, previous){
   if(latest(next.newspaper))return;
   const prior=latest(previous?.newspaper)||latest(previous?.lastPublished);
   if(!prior)return;
-  const events=prior.events.map(({id,kind,at,day,headline,text,names,bossKey,firstKill})=>({id,kind,at,day,headline,text,names,bossKey,firstKill}));
+  const events=prior.events.map(({id,kind,at,day,headline,text,names,bossKey,firstKill,hasParty})=>({id,kind,at,day,headline,text,names:hasParty?[]:names,bossKey,firstKill}));
   next.lastPublished={schema:1,startedAt:prior.issuedAt,events};
  }catch{/* A legacy article with invalid data must not stop the existing upload. */}
 }
@@ -43,7 +43,7 @@ export async function onRequest({request,env}){
   const snapshot=await snapshotGet(env,KEY);
   if(!snapshot)return json({configured:true,data:snapshot});
   const {lastPublished,...d}=snapshot;
-  return json({configured:true,data:d.newspaper?{...d,newspaper:{...d.newspaper,events:d.newspaper.events.map(({featured,...event})=>event)}}:d});
+  return json({configured:true,data:d.newspaper?{...d,newspaper:{...d.newspaper,events:d.newspaper.events.map(({featured,hasParty,...event})=>hasParty?{...event,names:[]}:event)}}:d});
  }catch{return json({error:'storage_unavailable'},503);}}
  if(request.method!=='POST')return json({error:'method'},405);
  if(!await botAuth(request,env))return json({error:'unauthorized'},401);
@@ -53,7 +53,25 @@ export async function onRequest({request,env}){
   const old=await snapshotGet(env,KEY);if(old&&Date.parse(old.capturedAt)>Date.parse(d.capturedAt))return json({error:'older_snapshot'},409);if(input.nemesis===undefined&&old?.nemesis)d.nemesis=old.nemesis;if(input.newspaper===undefined&&old?.newspaper)d.newspaper=old.newspaper;
   keepPublishedIssue(d,old);const records=[[KEY,d]];
   if(identities!==null)records.push(['yuzu_rpg_identity_private_v1',{capturedAt:d.capturedAt,identities}]);
-  if(game!==null)records.push(['yuzu_rpg_game_private_v1',{capturedAt:d.capturedAt,players:game}]);
+  // Only the exact roster of a previously published battle can use legacy names.
+  // Even an omitted private bundle on the first sync must require consent.
+  const previousBattles=new Map((old?.newspaper?.events||[])
+    .filter(e=>e.kind==='boss'&&!e.hasParty&&!e.party&&Array.isArray(e.names))
+    .map(e=>[e.id,e]));
+  for(const e of d.newspaper?.events||[]){
+    if(e.kind!=='boss')continue;
+    const prior=previousBattles.get(e.id);
+    if(!prior||e.at!==prior.at||e.bossKey!==prior.bossKey||
+      JSON.stringify(e.names)!==JSON.stringify(prior.names)||
+      Object.hasOwn(input.privateNewsParty||{},e.id)){
+      e.hasParty=true;
+      e.names=[];
+    }
+  }
+  if(game!==null){
+    const newsParty=battleIndex(input.privateNewsParty,d.newspaper,d.players,new Set(PLAY.jobs.map(j=>j.id)));
+    records.push(['yuzu_rpg_game_private_v1',{capturedAt:d.capturedAt,players:game,newsParty}]);
+  }
   if(input.privateBonds!==undefined){
     const pairs=validateBonds(input.privateBonds);
     const previous=await snapshotGet(env,'yuzu_rpg_bonds_private_v307');
