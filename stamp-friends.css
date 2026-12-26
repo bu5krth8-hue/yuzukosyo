@@ -160,3 +160,20 @@ html:has(link[href*="rpg-world-theme"],link[href*="expedition-vote"],link[href*=
   animation: stampTodayMarkPop .9s cubic-bezier(.16,.92,.26,1.22) both;
  }
 }
+
+/* Profile notes stay separate from the story and its links. */
+#stampFriends .friend-facts {
+  grid-column:1/-1; align-self:start; display:grid; gap:8px; margin:0;
+  font-size:15px; line-height:1.65; text-align:left; color:#fff6ff;
+}
+#stampFriends .friend-facts div {display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:12px;align-items:start;}
+#stampFriends .friend-facts dt {
+  font-weight:700; color:#ffe2a6; background:#ffcf7417;
+  border-radius:8px; text-align:center; white-space:nowrap;
+}
+#stampFriends .friend-facts div:nth-child(2) dt {color:#adf5db;background:#74eec417;}
+#stampFriends .friend-facts div:last-child dt {color:#e6caff;background:#c79aff1c;}
+#stampFriends .friend-facts dd {margin:0;overflow-wrap:anywhere;text-wrap:pretty;}
+@media(max-width:375px){
+  #stampFriends .friend-facts div {grid-template-columns:5.5em minmax(0,1fr);gap:8px;}
+}
