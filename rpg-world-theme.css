@@ -1,5 +1,5 @@
-:root{color-scheme:light;--bg:#f3f2e8;--panel:#fffdf6;--text:#193c35;--ink:#193c35;--muted:#60736a;--line:#d7dfd0;--accent:#28654d;--gold:#8d672d}
-body{background:#f3f2e8!important;color:#193c35!important}.ambient{display:none}header,.town-header{background:#193e36!important;color:#fff!important}header a,.town-header nav{color:#fff!important}.hero,.town-intro,.heading{background:transparent!important}.panel,.card,.panorama-section,.facility,.quest-panel,.resources-panel,.support-card,.subcard,.resident,.account-links a,.activity-status-card,.scene-top,.support-counts>div{background:#fffdf6!important;color:#193c35!important;border-color:#d7dfd0!important}.subcard,dl>div,.town-summary,.summary span{background:#eaf0e1!important;color:#193c35!important}h1,h2,h3,strong,dt,dd{color:inherit}.muted,.small-copy,.overline,.eyebrow{color:#60736a!important}a{color:#246548}button,.mini-btn,.tabs a{background:#e5ebda;color:#246548;border-color:#b9c8b5}button.primary,.tabs a[aria-current=page],button[aria-pressed=true]{background:#28654d!important;color:#fffdf6!important}input,select,textarea{background:#fffdf6!important;color:#193c35!important;border-color:#b9c8b5!important}progress{accent-color:#5c9770;background:#dfe5d6}progress::-webkit-progress-bar{background:#dfe5d6}progress::-webkit-progress-value{background:linear-gradient(90deg,#397958,#91b765)}.activity-status-card{display:block;border:1px solid #b9c8b5!important}.activity-status-card:focus-visible{outline:3px solid #28654d}.town-summary strong,.quest-name{color:#28654d!important}button:disabled{opacity:.65}.scene-caption{background:#193e36dd!important;color:#fffdf6!important;padding:6px 10px;border-radius:6px}.landscape{background:#193e36}.activity-status-card p{font-size:17px}.town-crowd{filter:drop-shadow(0 2px 1px #183b3655)}
+:root{color-scheme:light;--bg:#f3f2e8;--panel:#fffdf6;--text:#193c35;--ink:#193c35;--muted:#485f55;--line:#d7dfd0;--accent:#28654d;--gold:#8d672d}
+body{background:#f3f2e8!important;color:#193c35!important}.ambient{display:none}header,.town-header{background:#193e36!important;color:#fff!important}header a,.town-header nav{color:#fff!important}.hero,.town-intro,.heading{background:transparent!important}.panel,.card,.panorama-section,.facility,.quest-panel,.resources-panel,.support-card,.subcard,.resident,.account-links a,.activity-status-card,.scene-top,.support-counts>div{background:#fffdf6!important;color:#193c35!important;border-color:#d7dfd0!important}.subcard,dl>div,.town-summary,.summary span{background:#eaf0e1!important;color:#193c35!important}h1,h2,h3,strong,dt,dd{color:inherit}.muted,.small-copy,.overline,.eyebrow{color:#485f55!important}a{color:#246548}button,.mini-btn,.tabs a{background:#e5ebda;color:#246548;border-color:#b9c8b5}button.primary,.tabs a[aria-current=page],button[aria-pressed=true]{background:#28654d!important;color:#fffdf6!important}input,select,textarea{background:#fffdf6!important;color:#193c35!important;border-color:#b9c8b5!important}progress{accent-color:#5c9770;background:#dfe5d6}progress::-webkit-progress-bar{background:#dfe5d6}progress::-webkit-progress-value{background:linear-gradient(90deg,#397958,#91b765)}.activity-status-card{display:block;border:1px solid #b9c8b5!important}.activity-status-card:focus-visible{outline:3px solid #28654d}.town-summary strong,.quest-name{color:#28654d!important}button:disabled{opacity:.65}.scene-caption{background:#193e36dd!important;color:#fffdf6!important;padding:6px 10px;border-radius:6px}.landscape{background:#193e36}.activity-status-card p{font-size:17px}.town-crowd{filter:drop-shadow(0 2px 1px #183b3655)}
 
 .account-links .auto-adventure-primary{display:grid;gap:3px;flex:1 0 100%;padding:22px 26px;border:2px solid #d8b65f!important;background:linear-gradient(120deg,#193e36,#2e7554)!important;color:#fff8dc!important;box-shadow:0 8px 25px #28654d33;text-decoration:none;position:relative;overflow:hidden}.auto-adventure-primary span{font-size:12px;letter-spacing:.2em;color:#efd18e}.auto-adventure-primary strong{font-size:27px}.auto-adventure-primary small{font-size:15px;color:#f7edcc}.auto-adventure-primary:hover{filter:brightness(1.12);transform:translateY(-2px)}.auto-adventure-primary:focus-visible{outline:3px solid #b58b30;outline-offset:4px}@media(max-width:600px){.account-links .auto-adventure-primary{padding:18px}.auto-adventure-primary strong{font-size:24px}.auto-adventure-primary small{font-size:14px}}
 
@@ -7,3 +7,39 @@ body{background:#f3f2e8!important;color:#193c35!important}.ambient{display:none}
 .world-grid .region{background:#fffdf6!important;color:#193c35!important;border:2px solid #aac3a1!important;opacity:1!important;min-height:180px;padding:20px;box-shadow:0 3px 12px #193e3609}.world-grid .region strong{font-size:20px;font-weight:750;line-height:1.6;color:#193c35!important}.world-grid .region small{color:#425b4c!important;font-size:15px}.world-grid .region span{display:inline-block;color:#255a3b!important;background:#dfebd5;padding:4px 10px;border-radius:8px;font-weight:700;margin-bottom:12px}.world-grid .region.locked{background:#f1f0e7!important;border-color:#ccc9b6!important}.world-grid .region.locked span{background:#e4e0d0!important;color:#4e4a38!important}.world-grid .region:focus-visible{outline:3px solid #28654d;outline-offset:3px}.world-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.world-grid progress{display:block;height:12px;margin-top:14px}.tag{color:#684d1d!important;background:#f2e5c4;padding:3px 7px;border-radius:5px}dialog{background:#fffdf6!important;color:#193c35!important;border:2px solid #aabd9c!important}dialog::backdrop{background:#122e26aa}.notice{color:#425b4c!important;border-color:#aabd9c!important}.rank-list span,.rank-list b{color:#425b4c!important}.facility-symbol,.intro-seal{color:#193c35!important;background:#e5ebda!important}.scene-empty{background:#edf0e3!important;color:#193c35!important}.world-grid .region:hover{box-shadow:0 6px 20px #28654d22;border-color:#28654d!important}@media(max-width:800px){.world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.world-grid{grid-template-columns:1fr}.world-grid .region{min-height:150px}.world-grid .region strong{font-size:20px}} 
 
 .resource-panel{background:#fffdf6!important;color:#193c35!important;border-color:#bdcdb4!important}.resource-panel h2,.resource-panel dt,.resource-panel dd,.resource-panel .small-copy,.resource-panel .eyebrow{color:#193c35!important}.resource-list{display:block!important}.resource-list>div{background:#edf2e3!important;padding:14px 16px!important;border-color:#c6d5be!important}.resource-list dt{font-size:18px!important;font-weight:600}.resource-list dd{font-size:21px!important;font-weight:700}.reward-near-action{border:1px solid #b9c8b5;border-radius:12px;padding:16px;background:#edf2e3;margin:14px 0}.reward-near-action p{white-space:pre-line;font-variant-numeric:tabular-nums}.reward-near-action progress{height:13px}
+
+/* Paper panels must keep their own foreground when rendered in the hub or a dialog. */
+.play-row,.viewer-card,#legacyStatus{background:#f0f4e9;color:#193c35;border:1px solid #aec4b0;border-radius:16px;padding:16px;overflow-wrap:anywhere}
+#legacyStatus[hidden],#skillsArchive[hidden]{display:none!important}
+#legacyStatus{margin-block:16px;scroll-margin-top:5.25rem}
+#legacyStatus h3{margin-top:0}
+#legacyStatus .activity:last-child{border-bottom:0;padding-bottom:0}
+#legacyStatus .activity button{min-height:44px;max-width:100%;white-space:normal}
+#pastProgress{max-height:20rem;overflow:auto}
+#pastProgress p{padding:.6em 0;margin:0;border-bottom:1px solid #c9d8c7}
+#pastProgress p:last-child{border:0}
+.play-row small,.play-row p,.viewer-card small,.product p,.panel .activity-rule,.panel .activity-reason{color:#364f46}
+.play-row a,.viewer-card a,.panel .activity-rule a{color:#175638!important;text-decoration:underline}
+.panel .activity-reason,.card .activity-reason,.activity-timer p,.activity-overview a{color:#364f46!important}
+.viewer-avatar{color:#fff}
+.play-nav a:hover,.play-nav a:focus-visible{background:#214b3c;color:white}
+.view-switch{background:#e2ebdd}
+.view-switch button:not([aria-pressed=true]),.scene-top #peopleButton:not([aria-pressed=true]){background:#e2ebdd;color:#234c3b}
+.facility strong,.facility .facility-effect{color:#28533c}
+.facility .level-dots span{background:#cbd9ca}
+.facility .level-dots span.on{background:#28654d}
+.resource-panel .resource-icon{color:#775020!important}
+main :is(input,textarea)::placeholder{color:#55665e;opacity:1}
+main :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid #186249;outline-offset:3px}
+
+.town-page .resident .portrait{color:#fff;text-shadow:0 1px 2px #14291c}
+.town-page .portrait.yuzu{background:linear-gradient(140deg,#935844,#463044)}
+.town-page .portrait.iron{background:linear-gradient(140deg,#48655e,#263844)}
+.town-page .portrait.luna{background:linear-gradient(140deg,#645288,#332442)}
+.town-page .resident.absent .portrait{opacity:1}
+/* Compact headings on the narrowest phones, with normal text scaling. */
+@media(max-width:430px){
+  #stageTitle{font-size:clamp(1.12rem,5.3vw,1.4rem);line-height:1.5;letter-spacing:normal}
+  #stageSettings>p{font-size:1rem;line-height:1.75}
+  #legacyStatus .activity strong{display:block;line-height:1.55}
+}

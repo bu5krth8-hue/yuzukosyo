@@ -48,7 +48,7 @@ function card(d,csrf,epoch,ready){
   if(generation!==epoch||!viewer||box.disabled)return;
   const selected={peer:d.peer,rev:d.rev,version:d.version,play:play?.checked?d.edge:'',pair:pair?.checked?d.family:'',little:!!little?.checked};
   off=off||!(selected.pair||selected.play);
-  if(!off&&!confirm(d.name+'さんと選んだしぐさを配信画面に表示することを30日間許可しますか？'))return;
+  if(!off&&!confirm(d.name+'さんと選んだ交流演出を配信画面に表示することを30日間許可しますか？'))return;
   box.disabled=true;note.textContent='保存結果を確認しています…';
   try{
    await call(off?{peer:d.peer,off:true}:selected,csrf);
@@ -68,7 +68,7 @@ async function load(message){
   if(d.viewer!==viewer){clear();return}
   for(const x of d.choices)card(x,d.csrf,n,d.ready===true);
   status.textContent=d.ready?(message||(d.choices.length?'ご自分の記録を確認しました。':'現在、選択できる相手はいません。')):
-   message+'最新の関係を確認できないため、しぐさは停止中です。取り消しはできます。';
+   message+'最新の関係を確認できないため、交流演出は停止中です。取り消しはできます。';
  }catch{if(generation===n)status.textContent='設定を読み込めません。ログイン状態を確認してください。'}
  finally{if(generation===n)refresh.disabled=false}
 }

@@ -1,4 +1,4 @@
-import {activityCards} from './activity-status-model.js?v=278';
+import {activityCards} from './activity-status-model.js?v=310';
 import {timerRow,updateTimer} from './activity-ui.js?v=280';
 const box=document.getElementById('activityStatus');let epoch=0,anchor=0,server=0,active=null;
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};

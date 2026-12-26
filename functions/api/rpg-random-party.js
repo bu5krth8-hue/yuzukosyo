@@ -20,6 +20,6 @@ export async function supportState(c,now){
  const settings=await db.prepare('SELECT enabled FROM web_random_support_settings WHERE public_id=?').bind(id).first();
  const count=await db.prepare('SELECT COUNT(*) n FROM web_mission_supporters WHERE public_id=? AND day_key=?').bind(id,dayKey).first();
  const departures=await db.prepare('SELECT COUNT(*) n FROM web_mission_members WHERE public_id=? AND day_key=?').bind(id,dayKey).first();
- const records=await db.prepare(`SELECT m.id,m.owner,m.kind,m.region,m.status,m.started_at,m.ends_at,m.result_json,m.plan_json FROM web_missions m JOIN web_mission_supporters x ON x.mission_id=m.id WHERE x.public_id=? ORDER BY m.started_at DESC LIMIT 12`).bind(id).all();
+ const records=await db.prepare(`SELECT m.id,m.owner,m.kind,m.region,m.status,m.started_at,m.ends_at,m.result_json,m.plan_json FROM web_missions m JOIN web_mission_supporters x ON x.mission_id=m.id WHERE x.public_id=? ORDER BY (m.status='running') DESC,m.started_at DESC LIMIT 12`).bind(id).all();
  return {supportEnabled:settings?.enabled!==0,supportToday:count.n,departuresToday:departures.n,supportMissions:records.results.map(m=>({...m,result:m.result_json?JSON.parse(m.result_json):null,loadout:JSON.parse(m.plan_json).loadout,result_json:undefined,plan_json:undefined}))};
 }

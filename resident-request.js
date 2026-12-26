@@ -1,5 +1,5 @@
-import {activityCards} from './activity-status-model.js?v=278';
-import {journeyLoot} from './idle-release.js?v=309';
+import {activityCards} from './activity-status-model.js?v=310';
+import {journeyLoot} from './idle-release.js?v=310';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
@@ -7,7 +7,7 @@ let epoch=0, request=null, ready=false, initial=true;
 const day=t=>new Date(t+32400000).toISOString().slice(0,10);
 const clock=t=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t));
 const panes=['activities','home','journal','shop','services'];
-const links={journeyPanel:'departure',party:'journeyMembers',living:'home',work:'legacyStatus',legacyActivities:'legacyStatus',town:'residentRequest',paper:'paper'};
+const links={journeyPanel:'departure',party:'journeyMembers',living:'home',work:'legacyStatus',legacyActivities:'legacyStatus',job:'legacyStatus',region:'legacyStatus',legacyActivities:'legacyStatus',town:'residentRequest',paper:'paper'};
 
 export function routeJourney(scroll){
  const key=location.hash.slice(1), alias=Object.hasOwn(links,key)?links[key]:key;
@@ -16,7 +16,7 @@ export function routeJourney(scroll){
  if(!panes.includes(pane)){pane='activities';target=$('activities');}
  document.querySelectorAll('[data-pane]').forEach(e=>e.hidden=e.dataset.pane!==pane);
  for(const a of document.querySelectorAll('.paths a,.path-links[aria-label="冒険のメニュー"] a')){
-  const active=key==='legacyStatus'?'legacyStatus':pane;
+  const active=pane;
   if(a.hash==='#'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
  $('game').dataset.current=pane;
@@ -66,6 +66,7 @@ function alerts(data,pending){
  const box=$('activityStatus');box.replaceChildren();
  if(!data.state)return;
  for(const c of activityCards({...data,syncPending:pending})){
+  if(c.kind==='work'||c.kind==='mission')continue;
   if(c.href.endsWith('#activities')&&!c.start&&!c.title.includes('確認')&&!c.title.includes('待ち'))continue;
   const link=node('a');link.className='alert-link'+(c.kind==='journey'?' is-journey':'');link.href=c.href;
   link.append(node('strong',c.title+' ›'),node('span',c.text));box.append(link);

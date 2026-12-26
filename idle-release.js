@@ -67,24 +67,29 @@ function clearHub(){hubFrame?.remove();hubFrame=null;$('hubFrameHost')?.replaceC
 function renderHub(d,b){
  const p=d.services.find(x=>x.name==='explore'&&x.ok)?.data;if(!p){clearHub();return;}
  if(hubIdentity&&hubIdentity!==p.me){hubQuery='';hubKind='all';hubPage=0;clearHub();}hubIdentity=p.me;
- const {button,change}=b,send=body=>change('activity',{service:'explore',body:{requestId:crypto.randomUUID(),...body}}),box=$('hubShop'),search=el('input');search.type='search';search.id='hubShopSearch';search.maxLength=80;search.placeholder='職業・称号・仕事番号で検索';search.value=hubQuery;
+ const {button,change}=b,send=body=>change('activity',{service:'explore',body:{requestId:crypto.randomUUID(),...body}}),box=$('hubShop'),search=el('input');search.type='search';search.id='hubShopSearch';search.maxLength=80;search.placeholder='職業・称号・番号で検索';search.value=hubQuery;
  const kind=select([['all','すべて'],['owned','解放済み・無料'],['locked','未解放'],['titles','称号'],['jobs','職業']],hubKind),balance=el('p','残高 🪙'+new Intl.NumberFormat('ja-JP').format(p.player.coin)+' / 現在の職業：'+(p.player.job||'未設定'));
  search.onchange=()=>{if(hubQuery===search.value.trim())return;hubQuery=search.value.trim();hubPage=0;queueMicrotask(()=>{if(current)renderHub(current,bridge);});};kind.onchange=()=>{if(hubKind===kind.value)return;hubKind=kind.value;hubPage=0;queueMicrotask(()=>{if(current)renderHub(current,bridge);});};box.replaceChildren(balance,field('探す',search),field('表示する種類',kind));
  const pending=p.commands.find(c=>c.kind==='shop'&&c.status==='pending'),owned=item=>item.price===0||p.owned?.ownedJobs?.includes(item.id)||p.owned?.ownedTitles?.includes(item.id),titles=new Set(SHOP.titles.map(t=>t.id)),all=[...SHOP.jobs,...SHOP.titles,{id:'random_owned',name:'おまかせ転職',price:0,description:'基本職＋解放済み職から、冒険のたびに職業を抽選します。'}],filtered=all.filter(item=>(!hubQuery||[item.name,item.number,item.category,item.description].filter(Boolean).join(' ').includes(hubQuery))&&(hubKind==='all'||hubKind==='owned'&&owned(item)||hubKind==='locked'&&!owned(item)||hubKind==='titles'&&titles.has(item.id)||hubKind==='jobs'&&!titles.has(item.id)));
  const pages=Math.max(1,Math.ceil(filtered.length/12));hubPage=Math.min(hubPage,pages-1);box.append(el('p',filtered.length+'件 / '+SHOP.jobs.length+'職・'+SHOP.titles.length+'称号・おまかせ'));
- if(p.working)box.append(el('p','活動中のため転職できません。冒険から帰還、または「いまの活動」で仕事を終了・回収してください。称号は購入できます。','mood-line'));
- if(pending)box.append(el('p','「'+(all.find(i=>i.id===pending.p1)?.name||'申込み')+'」の反映待ちです。'+(p.working?'いまの活動を終了すると処理を再開します。':'配信側で処理し、同期が完了すると次の変更ができます。'),'mood-line'));
+ if(p.working)box.append(el('p','活動中のため転職できません。冒険から帰還するか、以前の活動を精算してください。称号は購入できます。','mood-line'));
+ if(pending)box.append(el('p','「'+(all.find(i=>i.id===pending.p1)?.name||'申込み')+'」の反映待ちです。'+(p.working?'帰還・精算後に処理を再開します。':'配信側で処理し、同期が完了すると次の変更ができます。'),'mood-line'));
  const list=el('div',undefined,'two');for(const item of filtered.slice(hubPage*12,hubPage*12+12)){const card=el('article',undefined,'subcard'),price=owned(item)?0:item.price,why=pending?'前の申込みが配信への反映待ちです。':p.working&&!titles.has(item.id)?'活動中は転職できません。':!p.owned&&item.price>0?'所有状況の同期を待っています。':'';card.append(el('small',(item.number?'No.'+item.number+' / ':'')+(item.category||'称号・設定')),el('h3',item.name),el('p',item.description||'購入後にこの称号へ変更します。'),el('strong',price?'🪙'+price:'無料（解放済み）'),button(price?'解放・変更を申し込む':'変更を申し込む',async()=>{if(!confirm(item.name+'を申し込みますか？\n'+(price?'表示価格：🪙'+price:'解放済み・無料')+'\n最終価格・残高は配信側で確認し、同期後に確定します。'))return;await send({action:'shop',item:item.id});},why));if(why)card.append(el('p',why,'muted'));list.append(card);}box.append(list);if(!filtered.length)box.append(el('p','条件に合う商品がありません。'));
  const nav=(label,delta,disabled)=>{const n=el('button',label);n.disabled=disabled;n.onclick=()=>{hubPage+=delta;renderHub(current,bridge);};return n;};box.append(nav('前の商品',-1,hubPage===0),el('span',' '+(hubPage+1)+' / '+pages+' '),nav('次の商品',1,hubPage===pages-1));
  const receipts=el('details');receipts.append(el('summary','購入・転職の反映状況'));for(const c of p.commands.filter(c=>c.kind==='shop').slice(0,10)){const item=all.find(i=>i.id===c.p1);receipts.append(el('p',(item?.name||'申込み')+' / '+({pending:'配信への反映待ち',applied:'反映済み',rejected:'受付できませんでした'})[c.status]+(c.last_error?'（'+(shopReason[c.last_error]||'配信側の処理状況を確認してください')+'）':'')));}box.append(receipts);
- const settings=$('hubSettings');settings.replaceChildren(el('h3','配信外の冒険への参加設定'),button('ランダム同行：'+(p.supportEnabled?'ON':'OFF'),()=>send({action:'support_setting',enabled:!p.supportEnabled})),button('分身の手助け：'+(p.echoEnabled?'ON':'OFF'),()=>send({action:'echo_setting',enabled:!p.echoEnabled})),el('p','変更は次の抽選から反映します。出発済みの旅や勤務は変更しません。','muted'));
+ const settings=$('hubSettings');settings.replaceChildren(el('h3','配信外の冒険への参加設定'),button('ランダム同行：'+(p.supportEnabled?'ON':'OFF'),()=>send({action:'support_setting',enabled:!p.supportEnabled})),button('分身の保存設定：'+(p.echoEnabled?'ON':'OFF'),()=>send({action:'echo_setting',enabled:!p.echoEnabled})),el('p','同行の選択は仲間の抽選に使います。分身は以前の探索用です。保存設定を変更しても、オート冒険の同行には影響しません。','muted'));
  $('hubOpen').onclick=()=>openHubFrame($('hubService').value);
 }
-const hubPages=new Set(['life.html','town.html','rpg.html','newspaper.html','play.html','work.html']);
+const hubPages=new Set(['life.html','town.html','rpg.html','newspaper.html','play.html']);
 function openHubFrame(destination){
  const url=new URL(destination,location.href);if(url.origin!==location.origin||!hubPages.has(url.pathname.split('/').pop()))return;
  if(location.protocol==='file:'){$('hubFrameStatus').textContent='このサンプルは本番へ接続しません。家族・支援などの既存画面は、本人限定の実データ版でこの中に開きます。';return;}
- if(hubFrame&&!confirm('開く項目を変更しますか？ 表示中の画面で保存していない入力は取り消されます。'))return;hubFrame?.remove();url.searchParams.set('idleEmbed','1');hubFrame=el('iframe');hubFrame.id='hubFrame';hubFrame.title=$('hubService').selectedOptions[0]?.textContent||'既存のRPG機能';hubFrame.referrerPolicy='same-origin';hubFrame.src=url.href;hubFrame.onload=()=>{$('hubFrameStatus').textContent='既存の機能を表示しています。ログイン期限切れの場合はマイページから再ログインしてください。';};$('hubFrameHost').replaceChildren(hubFrame);$('hubFrameStatus').textContent='読み込み中…';
+ if(hubFrame&&!confirm('開く項目を変更しますか？ 表示中の画面で保存していない入力は取り消されます。'))return;// /play denies embedding. Open its public route without forwarding query data.
+ if(url.pathname==='/play.html'){
+  const hash=['#home','#collection','#journey','#echo','#shop'].includes(url.hash)?url.hash:'';
+  location.assign('/play'+hash);return;
+ }
+ hubFrame?.remove();url.searchParams.set('idleEmbed','1');hubFrame=el('iframe');hubFrame.id='hubFrame';hubFrame.title=$('hubService').selectedOptions[0]?.textContent||'既存のRPG機能';hubFrame.referrerPolicy='same-origin';hubFrame.src=url.href;hubFrame.onload=()=>{$('hubFrameStatus').textContent='既存の機能を表示しています。ログイン期限切れの場合はマイページから再ログインしてください。';};$('hubFrameHost').replaceChildren(hubFrame);$('hubFrameStatus').textContent='読み込み中…';
 }
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==hubFrame?.contentWindow||e.data?.type!=='yuzu-idle-navigation'||typeof e.data.path!=='string')return;openHubFrame(e.data.path);});
 
@@ -146,7 +151,10 @@ function renderJourney(d,b){const s=d.state,j=s.journey,box=$('journeyPanel');if
  const extra=el('details');extra.append(el('summary','5分ごとの成果と受け取り方'),el('p','どの目的でも5分で木材1・鉱石1、30分で結晶1。冒険は薬草、街への貢献は木材を5分でさらに1個。お金稼ぎは5分で柚コイン1枚、30分で1 EXP。最大24時間分です。'));
  box.append(extra);
  box.append(scoutList());
- const p=d.services.find(x=>x.name==='explore')?.data,w=d.services.find(x=>x.name==='work')?.data,pending=w?.jobPending,blocked=!w||!p||pending||w?.work||p?.missions?.some(m=>m.status==='running');box.append(b.button('仲間と出発する',()=>b.change('journey_start',{mode:mode.value,partyMode:party.value,members:(partyDraft||s.party).filter(id=>!id.startsWith('viewer_'))}),!w||!p?'活動と転職の状態を確認できません。再読み込みしてください。':pending?'転職の反映待ちです。配信側で確定し、同期が完了すると出発できます。':blocked?'以前の仕事・探索の結果を受け取り、仕事を終了すると出発できます。':''));if(pending){const order=p?.commands?.find(c=>c.kind==='shop'&&c.status==='pending'&&!/^title[1-6]$/.test(c.p1)),job=SHOP.jobs.find(j=>j.id===order?.p1)?.name||'転職';box.append(el('p','「'+job+'」の反映待ちです。'+(w?.work?'進行中の仕事を終了・回収すると処理を再開します。':'同期後、自動で出発できる状態に戻ります。'),'mood-line'));if(w?.work){const a=el('a','仕事の終了・回収へ →');a.href='work.html';box.append(a);}}else if(blocked){box.append(el('p','以前の活動が残っています。下の「仕事・探索の詳細と受け取り」を開いてください。','mood-line'));}
+ const p=d.services.find(x=>x.name==='explore'&&x.ok)?.data,w=d.services.find(x=>x.name==='work'&&x.ok)?.data,pending=w?.jobPending,blocked=!w||!p||pending||w?.work||p?.missions?.some(m=>m.status==='running');box.append(b.button('仲間と出発する',()=>b.change('journey_start',{mode:mode.value,partyMode:party.value,members:(partyDraft||s.party).filter(id=>!id.startsWith('viewer_'))}),!w||!p?'活動と転職の状態を確認できません。再読み込みしてください。':pending?'転職の反映待ちです。配信側で確定し、同期が完了すると出発できます。':blocked?'以前の活動を精算すると出発できます。':''));if(pending){const order=p?.commands?.find(c=>c.kind==='shop'&&c.status==='pending'&&!/^title[1-6]$/.test(c.p1)),job=SHOP.jobs.find(j=>j.id===order?.p1)?.name||'転職';box.append(el('p','「'+job+'」の反映待ちです。'+(w?.work?'以前の活動を精算してください。':'同期後、自動で出発できる状態に戻ります。'),'mood-line'));if(w?.work){const a=el('a','精算へ →');a.href='#legacyStatus';box.append(a);}}else if(blocked){
+  if(!w||!p)box.append(el('p','「最新の状態にする」で出発できるか確認してください。','mood-line'));
+  else {const link=el('a','以前の活動を精算する ↑');link.href='#legacyStatus';box.append(link);}
+ }
  // The receipt and daily town status are rendered from the same saved snapshot as this panel.
 }
 

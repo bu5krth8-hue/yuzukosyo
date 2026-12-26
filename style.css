@@ -683,3 +683,15 @@ body#top .mini-btn,.sub-page .mini-btn{font-size:16px!important;min-height:48px;
 @media(max-width:760px){body#top .update-history-list li{padding:18px!important}.update-history-list time{display:block;margin-bottom:8px}input,select,textarea{font-size:16px}}
 
 body#top #shortcutMenuLinks a,.sub-page #shortcutMenuLinks a{font-size:15px!important;min-height:48px!important;line-height:1.5!important;white-space:normal!important}
+
+/* Darker endpoints keep white button labels legible on each daily palette. */
+html[data-yuzu-theme="sunday"]{--theme-button1:#ad225f;--theme-button2:#ab3a4b}
+html[data-yuzu-theme="tuesday"]{--theme-button1:#b12843;--theme-button2:#a23c23}
+html[data-yuzu-theme="wednesday"]{--theme-button1:#006b84;--theme-button2:#164ac4}
+html[data-yuzu-theme="thursday"]{--theme-button1:#006a38;--theme-button2:#3d6716}
+html[data-yuzu-theme="friday"]{--theme-button1:#875300;--theme-button2:#ae3609}
+html[data-yuzu-theme="saturday"]{--theme-button1:#1245bb;--theme-button2:#00627d}
+html[data-yuzu-theme] .theme-control-grid .theme-pick-btn span{color:#fff!important}
+.footer-links a,.footer-links a:visited{color:var(--text,#f7ecff);text-underline-offset:.2em}
+
+.updates-page .topbar a,.updates-page .topbar a:visited{color:var(--text,#f7ecff);text-underline-offset:.2em}

@@ -81,7 +81,10 @@ export async function onRequest({request,env}){try{
  const snapshot=await snapshotGet(env,'yuzu_rpg_public_v1'),player=snapshot?.players?.find(p=>p.id===id);
  if(request.method==='POST'){
   const d=await readBody(request,8192);
-  if(d.action==='activity'){const b=d.body;if(durableJourney&&!durableJourney.claimed&&['start','select'].includes(b?.action))throw Error('journey_active');if(!b||!['explore','work'].includes(d.service))throw Error('invalid');if(d.service==='explore'&&!['start','claim','shop','support_setting','echo_setting','residence'].includes(b.action)||d.service==='work'&&!['select','claim','end'].includes(b.action))throw Error('invalid');return synced(d.service==='explore'?play:work,request,env,b);}
+  if(d.action==='activity'){const b=d.body;if(!b||!['explore','work'].includes(d.service))throw Error('invalid');
+   if(d.service==='explore'&&['start','party_create','party_accept'].includes(b.action)||d.service==='work'&&['select','claim'].includes(b.action))return json({error:'legacy_closed'},410);
+   if(d.service==='explore'&&!['claim','shop','support_setting','echo_setting','residence'].includes(b.action)||d.service==='work'&&b.action!=='end')throw Error('invalid');
+   return synced(d.service==='explore'?play:work,request,env,b);}
   if(!allowed.includes(d.action))throw Error('invalid');if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(d.requestId||''))throw Error('client_version');
   const payloadHash=await hash(JSON.stringify(d)),receipt=await db.prepare('SELECT payload_hash FROM idle271_receipts WHERE public_id=? AND request_id=?').bind(id,d.requestId).first();if(receipt&&receipt.payload_hash!==payloadHash)throw Error('request_conflict');
   if(!row){if(d.action!=='begin')throw Error('begin_first');await db.prepare('INSERT OR IGNORE INTO idle270_state(public_id,cursor_ms,state_json) VALUES(?,?,?)').bind(id,now,JSON.stringify(fresh(parseInt(id.slice(0,8),16)))).run();row=await getRow(db,id);}
