@@ -1,16 +1,53 @@
 /* v308: lightweight local composition, no image/state polling. */
-.estate-art{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;background:#a3b665 url('assets/idle-lawn-308.webp') center/cover;overflow:hidden;border-radius:16px;box-shadow:inset 0 0 0 1px #44644355}
+.estate-art{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;background:#a3b665 url('assets/hill311/ridge.webp') center/cover;overflow:hidden;border-radius:16px;box-shadow:inset 0 0 0 1px #44644355}
 .estate-title{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 12px}.estate-title strong{font-size:22px}.estate-title span{padding:5px 12px;background:#e5ecdb;border-radius:20px}.estate-next{border-left:4px solid #b88a35;padding:10px 16px;background:#f3edda}
-.estate-house{position:absolute;width:53%;aspect-ratio:1;left:27%;top:0%;z-index:60;filter:drop-shadow(0 7px 3px #18382b35)}
+.estate-house{position:absolute;width:43%;aspect-ratio:1;left:28.5%;top:8%;z-index:59;filter:drop-shadow(0 7px 3px #18382b35)}
 .estate-house-tile{position:absolute;inset:0;background-image:url('assets/idle-houses-308.webp');background-size:300% 200%;background-repeat:no-repeat;display:block}
 .estate-house-tile.roof{clip-path:polygon(0 0,100% 0,100% 45%,0 45%)}.estate-house-tile.wall{clip-path:polygon(10% 46%,90% 46%,90% 82%,10% 82%);opacity:.42}.estate-house-tile.door{clip-path:polygon(38% 54%,57% 54%,57% 88%,38% 88%)}
 .estate-house[data-style="stone"] .wall{filter:grayscale(.8) brightness(1.15)!important;opacity:.65}.estate-house[data-style="town"]{filter:drop-shadow(0 7px 3px #18382b35) saturate(1.12)}
-.estate-tile{display:block;aspect-ratio:3/2;background-image:url('assets/idle-garden-308.webp');background-size:400% 400%;background-repeat:no-repeat;width:100px;max-width:100%}.estate-object{position:absolute;width:16%;transform:translate(-25%,-20%);filter:drop-shadow(0 4px 2px #1b422935)}
+.estate-tile{display:block;aspect-ratio:3/2;background-image:url('assets/idle-garden-308.webp');background-size:400% 400%;background-repeat:no-repeat;width:100px;max-width:100%}.estate-object{position:absolute;width:17%;transform:translate(-50%,-100%);filter:drop-shadow(0 4px 2px #1b422935)}
 .estate-art[data-season="冬"]{box-shadow:inset 0 0 80px 25px #e6f2ff66}.estate-art[data-season="秋"] [data-item="tree"]{filter:hue-rotate(300deg) saturate(1.2)}.estate-art[data-season="春"] [data-item="flower"]{filter:hue-rotate(310deg)}
 #estatePreview{scroll-margin-top:20px;margin:18px 0;padding:16px;border:1px solid #c8d3bb;border-radius:14px}#estatePreviewArt{margin-top:15px}#estatePreview label{max-width:520px}#estateView .timer{margin-top:12px}
 #homeView.home-view{height:auto!important;aspect-ratio:3/2;background-size:100% 100%;background-position:center;overflow:hidden;border-radius:16px}#homeView .house{display:none}#homeView #furniture{display:block!important;inset:45% 8% 4%!important}#homeView .furniture-sprite{width:13%;height:auto;aspect-ratio:1;image-rendering:auto}.room-cast{max-width:36%;left:52%;top:45%}
 .estate-tile+ h4{margin-top:8px}#livingBuilding .subcard{min-width:0}#livingBuilding .subcard .estate-tile{width:112px;margin:auto}#livingBuilding .subcard button{max-width:100%;white-space:normal}
-@media(max-width:600px){.estate-art{aspect-ratio:1.18;background-size:auto 100%}.estate-house{width:60%;left:24%;top:5%}.estate-object{width:18%}.estate-title{gap:7px}.estate-title strong{font-size:20px}.estate-title span{font-size:14px}#home.card{padding:20px 12px}.material-table{width:100%;font-size:14px}.material-table th,.material-table td{padding:8px 5px}#homeView.home-view{aspect-ratio:1.3;background-size:auto 100%;background-position:center}#homeView .furniture-sprite{width:16%}#livingBuilding .two{grid-template-columns:1fr}.tabs a{min-height:44px;display:inline-flex;align-items:center}}
+@media(max-width:600px){.estate-art{aspect-ratio:3/2}.estate-title{gap:7px}.estate-title strong{font-size:20px}.estate-title span{font-size:14px}#home.card{padding:20px 12px}.material-table{width:100%;font-size:14px}.material-table th,.material-table td{padding:8px 5px}#homeView.home-view{aspect-ratio:1.3;background-size:auto 100%;background-position:center}#homeView .furniture-sprite{width:16%}#livingBuilding .two{grid-template-columns:1fr}.tabs a{min-height:44px;display:inline-flex;align-items:center}}
 @media(prefers-reduced-motion:reduce){.estate-art *{animation:none!important}}
 
 #activityStatus:empty{display:none}.layout-preview{background-image:url(assets/idle-room-308.webp)}
+
+.estate-house[data-stage="1"]{width:39%;left:30.5%;top:13.6%}
+.estate-house[data-stage="4"],.estate-house[data-stage="5"]{width:45%;left:27.5%;top:5.3%}
+.estate-art[data-night="yes"]::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:150;background:linear-gradient(#1824606b,#30267121)}
+.estate-object[data-item="pond"]{width:19%}.estate-object[data-item="path"]{z-index:1!important;width:21%}
+.home-past{margin:1rem auto}.home-past summary{padding:12px 0;cursor:pointer;font-weight:700;min-height:44px}
+.home-past>div{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr))}
+.home-past figure{margin:0}.home-past figcaption{color:#214637;padding:.25rem;font-size:1rem}
+#homeView .furniture-sprite{filter:drop-shadow(1px 4px 2px #44210655)}
+
+#visitors{scroll-margin-top:90px;min-width:0;margin:1rem auto 1.5rem;background:#fffdf6;border:1px solid #cec1a2;border-radius:16px;padding:clamp(.8rem,3vw,1.4rem);overflow-wrap:anywhere}
+#visitors :is(h3,h4,p,summary,span,strong),#welcomeSeat{color:#1f4134;line-height:1.65}
+#visitors h3{margin:0}#visitors h4{margin:1rem 0 .2rem}#visitors p{margin:.45rem 0 .8rem}
+#visitors summary{cursor:pointer;font-weight:700;min-height:46px;padding:10px 0}
+#visitors details{border-top:1px solid #d9d6bc;margin:.7rem 0 0}
+#visitors button{min-height:44px;line-height:1.45;color:#fcfff9;background:#245d49;border:1px solid #245d49;border-radius:12px;max-width:100%;white-space:normal;cursor:pointer;padding:.64rem .9rem;font-size:1rem}
+#visitors button.soft{background:#f5f0e1;color:#423d2f;border-color:#aa9974}
+#visitors button:disabled{opacity:.65;cursor:wait}
+#visitors :is(summary,button,a):focus-visible{outline:3px solid #8b4a06;outline-offset:2px}
+.visit-controls,.visit-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.visit-row{padding:.75rem 0;border-top:1px dotted #c8bd9e} .visit-row span,.visit-controls span{flex:1 1 150px}
+#visitChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:.6rem;margin:.6rem 0}
+#visitChoices img,#welcomeSeat img{display:block;object-fit:contain;margin:auto;max-width:100%}
+#visitors #visitChoices button{display:grid;place-items:center;padding:.4rem;color:#214331;background:#fcf9eb;border-color:#dfd3b6}
+#visitors #visitChoices [aria-pressed=true]{border:2px solid #28785e;background:#e2f1dc}
+#homeView .house-visits{pointer-events:none;position:absolute;inset:45% 8% 4%;z-index:4}
+#homeView .house-visits>*,#homeView .room-cast{position:absolute;width:16.5%;height:auto;top:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(1px 3px 2px #2c0f0044);transform:none}
+#homeView .room-cast{max-width:none;left:var(--seat-x0,43%);bottom:var(--seat-y0,6%)}
+#homeView .room-cast>.rpg-portrait,#homeView .room-cast>.atlas{display:block;width:100%;height:100%;flex:none}
+#homeView .house-visits>img{left:var(--seat-x1,25%);bottom:var(--seat-y1,6%)}
+#homeView .house-visits>.rpg-portrait{left:var(--seat-x2,65%);bottom:var(--seat-y2,6%)}
+#homeView .rpg-portrait img,#welcomeSeat .rpg-portrait img{object-fit:contain}
+#welcomeSeat:not([hidden]){display:flex;gap:1rem;flex-wrap:wrap;background:#faf2d9;border-radius:14px;padding:12px;margin-top:.6rem}
+#welcomeSeat figure{min-width:0;flex:1 1 135px;display:flex;align-items:center;gap:10px;margin:0;overflow-wrap:anywhere}
+#welcomeSeat .rpg-portrait{width:60px;height:60px;flex:none}#welcomeSeat figcaption{color:#1b463a;line-height:1.5}
+#homeView .rpg-portrait .rpg-portrait-charm,#welcomeSeat .rpg-portrait-charm{font-size:clamp(8px,1vw,12px);width:auto;height:auto;line-height:1.05;padding:1px;right:0;bottom:0}
+@media(max-width:480px){#welcomeSeat figure{flex-basis:100%}#welcomeSeat figure>img{margin:0}#welcomeSeat figure>figcaption{flex:1}}

@@ -56,3 +56,9 @@ body.town-page #landscape {aspect-ratio:auto;position:relative;overflow:hidden;b
 body.town-page #townScene {width:min(100%,756px);height:auto;aspect-ratio:1;margin:0 auto;overflow:hidden}
 body.town-page #townScene svg {margin:0}
 body.town-page #landscape .scene-caption {position:static;line-height:1.5;flex-wrap:wrap;padding:10px 16px}
+
+#townViews{background:#fcf6e8;color:#2c3926;padding:.75rem 1rem}#townViews summary{cursor:pointer;min-height:44px;line-height:1.6;padding:.6rem 0;font-weight:700}
+#townPast{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+#townViews figure{margin:0}#townViews img,.facility img.venue-art{width:100%;height:auto;display:block;border-radius:12px}
+#townViews figcaption,#townViews p{color:#293e31;line-height:1.6;margin:.4rem auto}
+body.town-page #townScene .town-map-tile{image-rendering:auto} .facility img.venue-art{margin:1rem 0 .8rem}

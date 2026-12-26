@@ -33,14 +33,14 @@ function node(tag,attrs={},children=[]) {
 }
 export function drawTown(svg,{phase,count,night=false,focus=false,compact=false}) {
   // A single square unit scale applies to the map, feet and portraits. No inherited SVG sizes.
-  const x=phase%3*512,y=Math.floor(phase/3)*512;
+
   const top=compact?[51,51,51,38,27,4][phase]:4, height=compact?378:504;
   svg.setAttribute('viewBox',[4,top,504,height].join(' '));
   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
   svg.dataset.visualPhase=phase+1;
   const world=node('g',{'aria-hidden':'true','data-town-art':''});
-  const image=(src,attrs)=>node('image',{href:'assets/'+src+'-279.png',...attrs});
-  world.append(image('town-growth',{x:-x,y:-y,width:1536,height:1024,class:'town-map-tile'}));
+  const image=(src,attrs)=>node('image',{href:'assets/hill311/'+src+'.webp',...attrs});
+  world.append(image('valley'+phase,{x:0,y:0,width:512,height:512,class:'town-map-tile'}));
   if (night) {
     const stop=(offset,color,opacity)=>node('stop',{offset,'stop-color':color,'stop-opacity':opacity});
     const sky=node('linearGradient',{id:'town-blue',x1:0,y1:0,x2:0,y2:1},[stop(0,'#061937',.59),stop(.65,'#1d2455',.45),stop(1,'#08132b',.53)]);
@@ -59,7 +59,7 @@ export function drawTown(svg,{phase,count,night=false,focus=false,compact=false}
     const faceLeft=(cx>260)!==(i%5===4);
     const sprite=node('svg',{width:size,height:size,x:-size/2,y:-size,overflow:'hidden',
       viewBox:[person%4*443.5+1,Math.floor(person/4)*443.5+1,441.5,441.5].join(' ')},
-      [image('town-residents',{width:1774,height:887})]);
+      [image('neighbors',{width:1774,height:887})]);
     const shade=node('ellipse',{cx:-1,cy:-.7,rx:size*.32,ry:size*.073,fill:'#291c22',opacity:night ? .56:.4});
     const pose=node('g',{transform:faceLeft?'scale(-1 1)':'scale(1)'},[sprite]);
     const step=node('g',{class:'village-step',style:'animation-delay:-'+(i%7)+'s'},[shade,pose]);

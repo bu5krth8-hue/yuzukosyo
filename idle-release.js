@@ -1,4 +1,4 @@
-import {renderEstate,estatePreview,estateTile} from './idle-estate.js?v=308';
+import {renderEstate,estatePreview,estateTile} from './idle-estate.js?v=311';
 import {portrait} from './rpg-portrait.js?v=295';
 import {PLAY as SHOP} from './rpg-play-data.js';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;},$=id=>document.getElementById(id);
@@ -17,7 +17,7 @@ export function renderRelease(d,b){const incoming=d.services.find(s=>s.name==='e
  for(const [i,a]of filtered.slice(allyPage*12,allyPage*12+12).entries()){const r=el('article',undefined,'ally-card'),c=el('input');c.type='checkbox';c.value=a.id;c.checked=partyDraft.includes(a.id);c.disabled=a.at>s.ticks;c.className='party-check';const l=el('label');l.append(c,sprite((i+1)%4),el('strong',a.name+' / '+a.role));r.append(l,el('p',a.note,'muted'),el('p',a.at>s.ticks?'暮らしの記録 '+a.at+'件で出会います':'親交 '+(s.bonds[a.id]||0)+' / '+((s.bonds[a.id]||0)>=60?'相棒':(s.bonds[a.id]||0)>=20?'親友':'仲間')));members.append(r);}
  target.id='rcTarget';care.c.id='rcCare';target.onchange=care.c.onchange=()=>drafts.add('party');members.querySelectorAll('input').forEach(c=>c.onchange=()=>{if(c.checked&&partyDraft.length>=3){c.checked=false;$('status').textContent='同行は最大3人です。別の仲間の選択を外してください。';return;}partyDraft=c.checked?[...partyDraft,c.value]:partyDraft.filter(id=>id!==c.value);drafts.add('party');count.textContent='同行：'+partyDraft.map(id=>d.allies.find(a=>a.id===id)?.name||id).join('・');});$('partySave').onclick=()=>act(async()=>{const ids=[...partyDraft];if(ids.length>3)throw Error('party_limit');await change('party',{members:ids,target:Number(target.value),cautious:care.c.checked});drafts.delete('party');});
  const battle=s.lastBattle,report=$('battleReport');report.replaceChildren();if(battle){report.append(el('h3',battle.monster+(battle.boss?'【野生ボス】':'')),el('p',(battle.outcome==='win'?'勝利':'撤退・無事に帰還')+' / '+battle.rounds+'ラウンド'));const party=el('div',undefined,'battle-party');battle.actors.forEach((a,i)=>{const card=el('div');card.append(sprite(i%4),el('strong',a.name));const bar=el('progress');bar.max=a.max;bar.value=a.hp;bar.setAttribute('aria-label',a.name+' HP '+a.hp+' / '+a.max);card.append(bar,el('small','HP '+a.hp+' / '+a.max));party.append(card);});report.append(party);const details=el('details'),summary=el('summary','戦闘の記録を読む');details.append(summary);battle.log.forEach(line=>details.append(el('p',line)));report.append(details);}else report.append(el('p','自動の探索が完了すると、実際の戦闘結果が届きます。'));
- const home=$('homeView');home.style.backgroundImage='url(assets/idle-room-308.webp)';home.querySelector('.house').hidden=true;const pieces=$('furniture');pieces.replaceChildren();pieces.style.position='absolute';pieces.style.inset='45% 8% 4%';s.layout.forEach(p=>{const i=['lamp','table','flowers','books'].indexOf(p.id),f=el('i',undefined,'furniture-sprite');f.style.cssText='left:'+p.x*15+'%;top:'+p.y*18+'%;background-position:'+(i%2?'100%':'0%')+' '+(i>=2?'100%':'0%')+';transform:rotate('+p.rotation+'deg)';f.title={lamp:'灯り',table:'食卓',flowers:'花壇',books:'本棚'}[p.id];pieces.append(f);});home.style.height='auto';home.classList.toggle('home-night',!!d.weather.night);if(!drafts.has('layout')||!layoutDraft)layoutDraft=structuredClone(s.layout);renderLayout();const backups=$('saveBackups');backups.replaceChildren();for(const backup of d.backups){const r=el('p');r.append(el('span','保存 '+new Date(backup.created_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+' / 版'+backup.revision+' '),button('この保存へ戻す',async()=>{if(!confirm('住まい・資材・編成などをこの保存時点へ戻します。配信のEXP・コイン、確定済みの履歴は戻しません。よろしいですか？'))return;await change('restore',{backupRevision:backup.revision,confirm:'RESTORE'});}));backups.append(r);}if(!d.backups.length)backups.append(el('p','次の保存から、直前5世代を自動で残します。'));
+ const home=$('homeView');home.style.backgroundImage='url(assets/idle-room-308.webp)';home.setAttribute('aria-label','住まい段階'+s.home+'、設置した家具：'+(s.layout.map(p=>({lamp:'灯り',table:'食卓',flowers:'花壇',books:'本棚'})[p.id]).join('、')||'なし'));home.querySelector('.house').hidden=true;const pieces=$('furniture');pieces.replaceChildren();pieces.style.position='absolute';pieces.style.inset='45% 8% 4%';s.layout.forEach(p=>{const i=['lamp','table','flowers','books'].indexOf(p.id),f=el('i',undefined,'furniture-sprite');f.style.cssText='left:'+p.x*15+'%;top:'+p.y*18+'%;background-position:'+(i%2?'100%':'0%')+' '+(i>=2?'100%':'0%')+';transform:rotate('+p.rotation+'deg)';f.title={lamp:'灯り',table:'食卓',flowers:'花壇',books:'本棚'}[p.id];pieces.append(f);});home.style.height='auto';home.classList.toggle('home-night',!!d.weather.night);if(!drafts.has('layout')||!layoutDraft)layoutDraft=structuredClone(s.layout);renderLayout();const backups=$('saveBackups');backups.replaceChildren();for(const backup of d.backups){const r=el('p');r.append(el('span','保存 '+new Date(backup.created_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+' / 版'+backup.revision+' '),button('この保存へ戻す',async()=>{if(!confirm('住まい・資材・編成などをこの保存時点へ戻します。配信のEXP・コイン、確定済みの履歴は戻しません。よろしいですか？'))return;await change('restore',{backupRevision:backup.revision,confirm:'RESTORE'});}));backups.append(r);}if(!d.backups.length)backups.append(el('p','次の保存から、直前5世代を自動で残します。'));
  for(const [id,value]of Object.entries(remembered)){if(id==='members'){document.querySelectorAll('.party-check').forEach(c=>c.checked=value.includes(c.value));continue;}const e=$(id);if(e){if(e.type==='checkbox')e.checked=value;else e.value=value;}}renderLiving(d,b);renderRoom(d,b);renderEstate(d,b);renderHub(d,b);renderJourney(d,b);enhanceMaterials(d);$('paperMake').onclick=()=>makePaper();$('paperShare').onclick=()=>sharePaper();$('paperDownload').hidden=true;$('paperShare').hidden=true;
 }
 let layoutPast=[],layoutFuture=[],selectedFurniture='';
@@ -172,7 +172,20 @@ function renderRoom(d,b){
  view.classList.toggle('has-lamp',placed.includes('lamp'));
  const cast=el('div',undefined,'room-cast');cast.dataset.moment=moment;cast.append(d.character?portrait(d.character):sprite(s.appearance.sprite));
  if(s.ticks>=8){const pet=el('span','🐈');pet.title=s.pet.name;cast.append(pet);}
- for(const guest of (d.guestLooks||[])){const companion=portrait(guest.look);companion.title=guest.name;cast.append(companion);}
+
+ // Seat the host and visitors on free floor squares, keeping saved furniture untouched.
+ const spaces=[];
+ for(const [floor,rows] of [[96,[2,3]],[48,[0,1]]]){
+  for(const x of [3,2,4,1,5,0]){
+   if(s.layout.some(p=>p.x===x&&rows.includes(p.y)))continue;
+   spaces.push({x:x*15-1,floor});
+  }
+ }
+ const roomView=$('homeView');
+ for(const [i,p] of spaces.slice(0,3).entries()){
+  roomView.style.setProperty('--seat-x'+i,p.x+'%');
+  roomView.style.setProperty('--seat-y'+i,(100-p.floor)+'%');
+ }
  $('furniture').append(cast);
  for(const [i,p] of s.layout.entries()){const tint=inside.furniture[p.id];if(tint!==undefined)$('furniture').children[i].style.filter='hue-rotate('+tint*44+'deg) saturate(1.25)';}
  const supplies=el('div',undefined,'inventory-grid');

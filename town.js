@@ -1,4 +1,4 @@
-import {drawTown} from './town-pixels.js?v=1218';
+import {drawTown} from './town-pixels.js?v=311';
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat('ja-JP').format(n);
@@ -7,17 +7,10 @@ import {drawTown} from './town-pixels.js?v=1218';
   const preview=new URLSearchParams(location.search).get('preview')==='1';
   const samples=[{level:1,inn:0,smith:0,lab:0},{level:20,inn:3,smith:2,lab:1},{level:176,inn:5,smith:5,lab:5}];
   function sample(i){const s=samples[i],sampleExp=60*s.level*(s.level-1)+s.level*48,legacyLevel=Math.floor((1+Math.sqrt(1+4*sampleExp/15))/2),population=3+(legacyLevel-1)*20;return {schema:1,capturedAt:new Date().toISOString(),town:{level:s.level,population,exp:60*s.level*(s.level-1)+s.level*48,progress:s.level*48,required:s.level*120,tier:['小さな集落','学術都市','王都'][i],stage:[1,11,20][i]},resources:{wood:[0,95,1600][i],ore:[0,40,980][i],crystal:[0,4,240][i]},facilities:{inn:s.inn,smith:s.smith,lab:s.lab},residents:[{arrived:population>=40},{arrived:population>=100},{arrived:population>=180}],quest:{name:['木材集め','鉱石集め','魔物調査'][i],progress:[0,2,1][i],goal:[6,4,3][i]},pending:false};}
-  function house(x,y,scale,color,kind='house') {
-    const roof=kind==='lab'?'#756e99':kind==='smith'?'#775e59':'#a76d61';
-    let body=`<path d="M-24 0V-37L0-54 24-37V0Z" fill="${color}"/><path d="M-30-35 0-60 30-35 25-29 0-49-25-29Z" fill="${roof}"/><path d="M-5 0v-19q5-7 10 0V0" fill="#634f51"/><path d="M-17-29h8v10h-8zm26 0h8v10H9z" fill="${night?'#f6cc80':'#cfb890'}"/><path d="M-20-8h10m20 0h10" stroke="#7a6a5c" stroke-opacity=".3"/>`;
-    if(kind==='inn')body+=`<path d="M-21-4V-42M21-4V-42M-24-13H24" stroke="#715d58" stroke-width="3"/><path d="M30-29h20v17H30z" fill="#ddbd81"/><path d="M38-25q-5 7 3 9q-4 2-7-2t4-7" fill="#6d605c"/>`;
-    if(kind==='smith')body+=`<path d="M9-46v-28h11v37" fill="#8c7d6b"/><path d="M30 0v-24h25V0" fill="#8d8375"/><path d="M36 0v-15q7-8 13 0V0" fill="#ea9d5d"/><path d="M16-83q-8-12 3-21t0-24" stroke="${night?'#b2a7bf':'#eee2c6'}" stroke-width="7" fill="none" opacity=".55"/>`;
-    if(kind==='lab')body+=`<path d="M-14-40v-29a14 14 0 0 1 28 0v29" fill="#aaa0b8"/><path d="M-19-70 0-100 19-70Z" fill="#797591"/><path d="M-2-99v-14h3v14" fill="#e8cb91"/><circle cx="0" cy="-60" r="8" fill="${night?'#f4d891':'#7ba6a0'}"/><path d="M0-67v14m-7-7H7" stroke="#d6c5a0" stroke-width="1.5"/>`;
-    return `<g transform="translate(${x} ${y}) scale(${scale})"><ellipse cy="3" rx="34" ry="8" fill="#26352b" opacity=".14"/>${body}</g>`;
-  }
+  const labels=['荒れた集落','復興のはじまり','街道の村','活気ある街','城壁の交易都市','柚の都'];
   function scene(data){
     const stage=data?.town.stage||1,pop=data?.town.population||3;const phase=stage<=2?0:stage<=6?1:stage<=12?2:stage<=24?3:stage<=50?4:5;
-    const labels=['荒れた集落','復興のはじまり','街道の村','活気ある街','城壁の交易都市','柚の都'];
+
     const crowd=Math.min(24,Math.max(3,Math.round(3+Math.sqrt(Math.max(0,pop-3))*.75)));
     drawTown($('townScene'),{phase,count:crowd,night,focus:peopleFocus});
     $('sceneTitle').textContent=(data?.town.tier||'柚の街')+'・'+labels[phase]+'・'+(night?'夜':'昼');
@@ -27,6 +20,27 @@ import {drawTown} from './town-pixels.js?v=1218';
     const t=d.town;$('townTier').textContent=t.tier;$('level').textContent='Lv. '+fmt(t.level);$('population').textContent=fmt(t.population)+' 人';
     $('growthLabel').textContent=fmt(t.progress)+' / '+fmt(t.required)+' EXP';$('growthBar').max=t.required;$('growthBar').value=t.progress;
     $('sceneCaption').textContent='発展段階 '+t.stage+' / 100 ・ 風景 '+$('townScene').dataset.visualPhase+' / 6';
+    const phase=Number($('townScene').dataset.visualPhase);
+    const history=$('townViews');
+    history.hidden=phase<=1;
+    const renderHistory=()=>{
+      const list=$('townPast');list.replaceChildren();
+      if(!history.open||history.hidden)return;
+      for(let n=0;n<phase;n++){
+        const figure=document.createElement('figure'),img=document.createElement('img'),label=document.createElement('figcaption');
+        img.width=512;img.height=512;img.loading='lazy';img.decoding='async';img.alt='';
+        img.src='assets/hill311/valley'+n+'.webp';label.textContent=(n+1)+'　'+labels[n]+(n+1===phase?'（現在）':'');
+        figure.append(img,label);list.append(figure);
+      }
+    };
+    history.ontoggle=renderHistory;renderHistory();
+    for(const key of ['inn','smith','lab']){
+      const node=$(key+'Level').closest('article'),old=node.querySelector('.venue-art');
+      if(d.facilities[key]>0&&!old){
+        const image=document.createElement('img');image.className='venue-art';image.width=672;image.height=214;image.alt='';image.loading='lazy';image.decoding='async';
+        image.src='assets/hill311/'+key+'.webp';node.querySelector('h3').after(image);
+      }else if(!(d.facilities[key]>0))old?.remove();
+    }
     for(const key of ['inn','smith','lab']){const lv=d.facilities[key];$(key+'Level').textContent=lv>0?'Lv. '+lv+' / 5':'これから発展';$(key+'Dots').replaceChildren();for(let i=0;i<5;i++){const dot=document.createElement('span');dot.className=i<lv?'on':'';$(key+'Dots').append(dot);}}
     $('innEffect').textContent='冒険中の宿屋の回復率 '+(25+2*d.facilities.inn)+'％';
     $('smithEffect').textContent='冒険で受けるダメージを最大 '+d.facilities.smith+'％軽減';
@@ -53,7 +67,7 @@ import {drawTown} from './town-pixels.js?v=1218';
   $('dayButton').addEventListener('click',()=>setNight(false));$('nightButton').addEventListener('click',()=>setNight(true));
   function setNight(value){night=value;$('dayButton').setAttribute('aria-pressed',String(!value));$('nightButton').setAttribute('aria-pressed',String(value));scene(current);}
   $('refreshButton').addEventListener('click',()=>{if(preview)render(current);else load();});
-  scene(null);
+  // The saved stage is needed before loading any map tile.
   if(preview){$('sampleNote').hidden=false;render(sample(1));document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>render(sample(Number(b.dataset.sample)))));}
   else{load();setInterval(()=>{if(!document.hidden)load();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});}
 })();

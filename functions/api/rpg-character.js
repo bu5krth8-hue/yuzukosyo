@@ -96,6 +96,9 @@ export async function onRequest({request,env}) {
       const grant=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
       commands.push(db.prepare('INSERT OR IGNORE INTO web_rpg_snapshot(key,captured_at,value) VALUES(?,?,?)').bind(consent,Date.now(),JSON.stringify(grant)));
     }
+    if(d.publicLook===false){
+      commands.push(db.prepare("UPDATE cottage311_pair SET state='closed',revision=?,expires=0 WHERE guest=? AND state IN ('pending','visiting')").bind(crypto.randomUUID(),id));
+    }
     await db.batch(commands);
     return json({ok:true});
   } catch (error) {

@@ -1,4 +1,4 @@
-import {drawTown} from './town-pixels.js?v=1218';
+import {drawTown} from './town-pixels.js?v=311';
 import {readIssues, cachedLatest, saveLatest, issueDate, leadArticle} from './newspaper-issues.js?v=323';
 (()=>{'use strict';const $=id=>document.getElementById(id);if(!$('townPortal'))return;
 const E=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;},date=s=>new Date(s).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
