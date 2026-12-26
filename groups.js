@@ -5,10 +5,16 @@ export async function mountGallery(){
  const el=(tag,text,css)=>{const item=document.createElement(tag);if(text!==undefined)item.textContent=text;if(css)item.className=css;return item};
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000);
  try{
-   const req=await fetch('/album/index.json',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache',signal:abort.signal});
-   if(!req.ok)throw new Error('Album unavailable');
-   const data=await req.json();
-   if(data?.version!==1||!Array.isArray(data.photos))throw new Error('Invalid album');
+   const fetchList=async url=>{
+     const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:abort.signal});
+     if(!r.ok)throw Error('album');
+     const data=await r.json();
+     if(data?.version!==1||!Array.isArray(data.photos))throw Error('invalid');
+     return data.photos;
+   };
+   const [original,live]=await Promise.allSettled([fetchList('/album/index.json'),fetchList('/api/group-photo')]);
+   const data={photos:[...(original.value||[]).map(p=>({...p,online:false})),...(live.value||[]).map(p=>({...p,online:true}))]};
+   if(!data.photos.length&&(!original.value||!live.value))throw Error('album unavailable');
    if(data.photos.length===0){
      const message=el('p','まだ公開された集合写真はないよ');
      message.setAttribute('role','status');
@@ -46,11 +52,12 @@ export async function mountGallery(){
     let item=el('div',undefined,'gp-card'),btn=el('button'),thumb=el('img'),lead=el('strong',a.title);
     const num=dayCounts.get(a.day)>1?position.get(a):0;
     const date=a.day.replaceAll('-',' / ')+(num?'（'+num+'枚目）':''),people='視聴者 '+a.people+'人';
-    const name=date+'　'+people,src='/album/'+a.file;
+    const name=date+'　'+people,src=a.online?'/api/group-photo?file='+a.file:'/album/'+a.file;
     const caption=el('span',date,'gp-caption');caption.append(el('span',people));
-    thumb.src=src+'-sm.webp';thumb.width=480;thumb.height=270;thumb.loading='lazy';thumb.alt='';
+    thumb.src=a.online?src+'&small=1':src+'-sm.webp';thumb.width=480;thumb.height=270;thumb.loading='lazy';thumb.alt='';
+    thumb.onerror=()=>{btn.disabled=true;lead.textContent='写真を表示できません'};
     btn.append(thumb,lead,caption);btn.setAttribute('aria-label',name+' '+a.title+' の集合写真を拡大');
-    btn.onclick=()=>{image.src=link.href=src+'.webp';image.alt=a.title+' の集合写真';info.replaceChildren(caption.cloneNode(true),el('span',tags(a).join(' ・ ')));link.download=a.day+'-集合写真'+(num?'-'+num:'')+'.webp';dialog.showModal()};
+    btn.onclick=()=>{image.src=link.href=a.online?src:src+'.webp';image.alt=a.title+' の集合写真';info.replaceChildren(caption.cloneNode(true),el('span',tags(a).join(' ・ ')));link.download=a.day+'-集合写真'+(num?'-'+num:'')+'.webp';dialog.showModal()};
     item.append(btn);
     if(nav&&Array.from(picked.options).some(o=>o.value===a.issue)){
       let read=el('button','この日の新聞を見る','gp-read');read.onclick=()=>{

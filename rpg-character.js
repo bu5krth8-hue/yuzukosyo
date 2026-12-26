@@ -138,12 +138,18 @@ function renderOutfits(){
   }
 }
 
+function adjustPhoto(){
+  fields.photoOK.disabled=!fields.publicLook.checked;
+  if(fields.photoOK.disabled)fields.photoOK.checked=false;
+}
+fields.publicLook.addEventListener('change',adjustPhoto);
 async function load() {
   record=await api();
   for (const key of ['color','accessory']) fields[key].value=record.look[key];
   fields.gender.value=record.gender;
   fields.shareImage.checked=record.shareImage;
   fields.publicLook.checked=record.publicLook;
+  fields.photoOK.checked=record.photoOK===true;adjustPhoto();
   setAccountLooks(record.id,record.look.sprite);
   renderOutfits();
   form.hidden=false;
@@ -192,7 +198,7 @@ form.addEventListener('submit',async event=>{
   submit.disabled=true;
   byId('characterSavedText').textContent='保存しています…';
   try {
-    await api({...preferences(),shareImage:fields.shareImage.checked,publicLook:fields.publicLook.checked,avatar,removeImage});
+    await api({...preferences(),shareImage:fields.shareImage.checked,publicLook:fields.publicLook.checked,photoOK:fields.publicLook.checked&&fields.photoOK.checked,avatar,removeImage});
     avatar=undefined;
     removeImage=false;
     try { await load(); } catch { /* The save already succeeded. */ }

@@ -61,7 +61,9 @@ export async function onRequest({request,env}) {
       const legacy = row ? null : await db.prepare(
         "SELECT CASE WHEN json_valid(state_json) THEN json_extract(state_json,'$.appearance.sprite') END AS sprite FROM idle270_state WHERE public_id=?"
       ).bind(id).first();
-      return json({id,outfits,saved:!!row,publicLook:!!row?.sprite?.endsWith(':public'),csrf:session.csrf,gender:row?.gender||'unset',shareImage:!!row?.share_image,
+      const opt=await db.prepare("SELECT value FROM web_rpg_snapshot WHERE key=?").bind('yuzu_photo_opt_'+id).first();
+      const photoOK=!!row?.sprite?.endsWith(':public')&&/^"[a-f0-9]{64}"$/.test(opt?.value||'');
+      return json({id,outfits,photoOK,saved:!!row,publicLook:!!row?.sprite?.endsWith(':public'),csrf:session.csrf,gender:row?.gender||'unset',shareImage:!!row?.share_image,
         look:publicLook({public_id:id,sprite:sprites[legacy?.sprite]||'forest',color:'original',accessory:'none',...avatar})});
     }
     if (request.method !== 'POST') return json({error:'method'},405);
@@ -74,6 +76,7 @@ export async function onRequest({request,env}) {
     }
     if (!lookIds.has(d.sprite)||!colors.includes(d.color)||!accessories.includes(d.accessory)||
       !genders.includes(d.gender)||typeof d.shareImage!=='boolean'||(d.publicLook!==undefined&&typeof d.publicLook!=='boolean')||(d.removeImage && d.avatar)) return json({error:'invalid'},400);
+    if(d.photoOK!==undefined&&typeof d.photoOK!=='boolean')return json({error:'invalid'},400);
     const commands = [db.prepare(
       'INSERT INTO web_character(public_id,gender,sprite,color,accessory,share_image) VALUES(?,?,?,?,?,?) ' +
       `ON CONFLICT(public_id) DO UPDATE SET gender=excluded.gender,
@@ -85,6 +88,14 @@ export async function onRequest({request,env}) {
       'ON CONFLICT(public_id) DO UPDATE SET avatar=excluded.avatar,avatar_revision=avatar_revision+1,updated_at=excluded.updated_at'
     ).bind(id,validateAvatar(d.avatar),Date.now()));
     if (d.removeImage) commands.push(db.prepare('UPDATE web_profiles SET avatar=NULL,avatar_revision=avatar_revision+1 WHERE public_id=?').bind(id));
+    // One grant per uninterrupted opt-in. Opting back in never reactivates past photos.
+    const consent='yuzu_photo_opt_'+id;
+    if(d.publicLook===false||d.photoOK===false){
+      commands.push(db.prepare('DELETE FROM web_rpg_snapshot WHERE key=?').bind(consent));
+    }else if(d.publicLook===true&&d.photoOK===true){
+      const grant=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+      commands.push(db.prepare('INSERT OR IGNORE INTO web_rpg_snapshot(key,captured_at,value) VALUES(?,?,?)').bind(consent,Date.now(),JSON.stringify(grant)));
+    }
     await db.batch(commands);
     return json({ok:true});
   } catch (error) {
