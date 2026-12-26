@@ -1438,9 +1438,16 @@ const visitPortrait = (() => {
  ].map(([id,name]) => ({name, src:"assets/stamp-friends/" + id + ".webp" + (id === "dakkomachi" ? "?v=2" : "")}));
  const legacy = {...roster[0], legacy:true};
  const start = Date.UTC(2026,11,27);
- const size = roster.length, rounds = new Map();
+ // Preserve the original 17-day cycle through 2027-01-12 JST.
+ const expanded = roster.concat([
+  {"name": "ぽよのすけ", "src": "assets/stamp-friends/poyonosuke.webp"},
+  {"name": "ばくもち", "src": "assets/stamp-friends/bakumochi.webp"},
+  {"name": "かもぷに", "src": "assets/stamp-friends/kamopuni.webp"}
+ ]);
+ const rounds = new Map();
  function shuffle(round) {
-  const deck = roster.slice();
+  const deck = (round === 0 ? roster : expanded).slice();
+  const size = deck.length;
   let state = Math.imul(round + 1, 0x9e3779b1);
   for (let i = size - 1; i > 0; i--) {
    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
@@ -1454,15 +1461,16 @@ const visitPortrait = (() => {
   // label, without applying another local offset or a daylight-saving shift.
   const n = (Date.parse(key + "T00:00:00Z") - start) / 86400000;
   if (!(n >= 0)) return legacy;
-  const round = Math.floor(n / size);
+  const offset = n - roster.length;
+  const round = offset < 0 ? 0 : 1 + Math.floor(offset / expanded.length);
   if (!rounds.has(round)) {
    const deck = shuffle(round);
    // Only the first two can swap, so the preceding last card is independent.
-   const last = round ? shuffle(round - 1)[size - 1] : roster[0];
+   const last = round ? shuffle(round - 1).slice(-1)[0] : roster[0];
    if (deck[0] === last) [deck[0],deck[1]] = [deck[1],deck[0]];
    rounds.set(round,deck);
   }
-  return rounds.get(round)[n % size];
+  return rounds.get(round)[round ? offset % expanded.length : n];
  };
 })();
 
