@@ -1137,7 +1137,11 @@ function getVisitStampRetentionRange(today = new Date()) {
  const nextExpiryDate = addMonths(new Date(today.getFullYear(), today.getMonth(), 1), 1);
  return { startDate, endDate, nextExpiryDate };
 }
-function pruneVisitStampDatesToRetention(dates, today = new Date()) {
+// Guest stamps use the same calendar as the existing account and visit receipts.
+function visitDayKey() {
+ return new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+}
+function pruneVisitStampDatesToRetention(dates, today = parseDateKeyToLocalDate(visitDayKey())) {
  const { startDate, endDate } = getVisitStampRetentionRange(today);
  const startKey = formatDateKeyFromDate(startDate);
  const endKey = formatDateKeyFromDate(endDate);
@@ -1423,6 +1427,45 @@ function getStampHistoryMonths(today = new Date()) {
  const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
  return Array.from({ length: VISIT_STAMP_HISTORY_MONTHS }, (_, index) => addMonths(currentMonth, -index));
 }
+// Freeze this schedule. Future rosters need their own start date so old stamps never change.
+const visitPortrait = (() => {
+ const roster = [
+  ["tanu","たぬちゃん"], ["kon","こんちゃん"], ["komechi","こめち"], ["mofune","もふね"],
+  ["pukari","ぷかり"], ["mogurin","もぐりん"], ["kumakomugi","くまこむぎ"],
+  ["gorimaru","ごりまる"], ["harimochi","はりもち"], ["yukipon","ゆきぽん"],
+  ["pyokomame","ぴょこまめ"], ["kururin","くるりん"], ["upachi","ウパち"],
+  ["honori","ほのり"], ["nejiro","ねじろ"], ["dakkomachi","だっこまち"], ["mochu","もちゅ"]
+ ].map(([id,name]) => ({name, src:"assets/stamp-friends/" + id + ".webp" + (id === "dakkomachi" ? "?v=2" : "")}));
+ const legacy = {...roster[0], legacy:true};
+ const start = Date.UTC(2026,11,27);
+ const size = roster.length, rounds = new Map();
+ function shuffle(round) {
+  const deck = roster.slice();
+  let state = Math.imul(round + 1, 0x9e3779b1);
+  for (let i = size - 1; i > 0; i--) {
+   state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+   const j = Math.floor(state / 4294967296 * (i + 1));
+   [deck[i],deck[j]] = [deck[j],deck[i]];
+  }
+  return deck;
+ }
+ return key => {
+  // The persisted YYYY-MM-DD is already a visit day. Treat it as a calendar
+  // label, without applying another local offset or a daylight-saving shift.
+  const n = (Date.parse(key + "T00:00:00Z") - start) / 86400000;
+  if (!(n >= 0)) return legacy;
+  const round = Math.floor(n / size);
+  if (!rounds.has(round)) {
+   const deck = shuffle(round);
+   // Only the first two can swap, so the preceding last card is independent.
+   const last = round ? shuffle(round - 1)[size - 1] : roster[0];
+   if (deck[0] === last) [deck[0],deck[1]] = [deck[1],deck[0]];
+   rounds.set(round,deck);
+  }
+  return rounds.get(round)[n % size];
+ };
+})();
+
 function buildStampMonth(monthDate,stampedSet,todayKey,freshlyStampedToday=false,options={}){
 const year=monthDate.getFullYear();
 const month=monthDate.getMonth();
@@ -1443,8 +1486,14 @@ if(stampedSet.has(dateKey))classes.push("is-stamped");
 if(dateKey===todayKey)classes.push("is-today");
 if(freshlyStampedToday && dateKey===todayKey && stampedSet.has(dateKey))classes.push("is-new-stamp");
 if(date.getTime()>todayTime)classes.push("is-future");
-const label=stampedSet.has(dateKey)? `${accessibleTitle}${day}日 来場済み`:`${accessibleTitle}${day}日`;
-return `<div class="${classes.join(" ")}" aria-label="${escapeHtml(label)}"><span>${day}</span></div>`;
+const stamp=stampedSet.has(dateKey) ? visitPortrait(dateKey) : null;
+const label=accessibleTitle+day+"日"+(stamp ? " 来場済み・"+stamp.name : "");
+let portrait="";
+if(stamp && !stamp.legacy){
+ classes.push("has-portrait");
+ portrait=`<img class="visit-portrait" alt="" width="48" height="48" loading="lazy" decoding="async" src="${stamp.src}">`;
+}
+return `<div class="${classes.join(" ")}" aria-label="${escapeHtml(label)}"><span>${day}</span>${portrait}</div>`;
 }).join("");
 const monthBody=`
 <div class="stamp-weekdays" aria-hidden="true">${weekdays.map((day)=>`<div class="stamp-weekday">${day}</div>`).join("")}</div>
@@ -1521,11 +1570,13 @@ function showArrivalStampOverlay(streak, monthDate, stampedSet, todayKey, option
   sourceLink.href=window.yuzuRecord?"/stamp-history":"/account";
   sourceLink.textContent=window.yuzuRecord?"アカウントに保存済み・出席表へ":"端末分のみ・ログインして記録を戻す";
  }
- overlay.querySelectorAll("img[data-src]").forEach((img) => {
-  if (!img.getAttribute("src")) {
-   img.setAttribute("src", img.dataset.src);
-  }
- });
+ const stamp = visitPortrait(todayKey);
+ const hero = overlay.querySelector(".daily-portrait");
+ if (hero) {
+  hero.src = stamp.src;
+  hero.alt = stamp.name;
+  overlay.querySelector(".arrival-stamp-mascot-copy").textContent = "今日は" + stamp.name + "！";
+ }
  if (previewEl && monthDate && stampedSet && todayKey) {
   previewEl.dataset.previewTitle = `${monthDate.getMonth() + 1}月の出席表`;
   previewEl.innerHTML = buildStampMonth(monthDate, stampedSet, todayKey, true);
@@ -1565,8 +1616,8 @@ function setupVisitStampCard() {
  const unlockProgressBar = document.getElementById("secretUnlockProgressBar");
  const unlockProgressText = document.getElementById("secretUnlockProgressText");
  if (!root || !months) return;
- const today = window.yuzuRecord ? parseDateKeyToLocalDate(window.yuzuRecord.today) : new Date();
- const todayKey = window.yuzuRecord?.today || getTodayKey();
+ const todayKey = window.yuzuRecord?.today || visitDayKey();
+ const today = parseDateKeyToLocalDate(todayKey);
  const dates = loadVisitStampDates();
  const hadTodayStamp = dates.includes(todayKey)&&!window.yuzuRecord?.added&&!window.yuzuLocalAdded;
  window.yuzuLocalAdded=false;
@@ -1588,6 +1639,9 @@ function setupVisitStampCard() {
  months.innerHTML = buildStampMonth(currentMonth, stampedSet, todayKey, !hadTodayStamp, { showYear: true });
  if (replayButton) {
   replayButton.disabled=!!window.yuzuStorageFailed;
+  const stamp = visitPortrait(todayKey);
+  replayButton.querySelector("img").src = stamp.src;
+  replayButton.querySelector("small").textContent = window.yuzuStorageFailed ? "記録できませんでした" : stamp.name + "と、もう一度！";
   replayButton.onclick = () => {
    showArrivalStampOverlay(streak, currentMonth, stampedSet, todayKey, { autoHide: false });
    triggerVisitStampAnimation(root, streak);
@@ -1635,7 +1689,7 @@ function refreshVisitStampViewsForCurrentDay(options = {}) {
  const hasVisitStampCard = Boolean(document.getElementById("visitStamp"));
  const hasStampHistoryPage = Boolean(document.getElementById("stampHistoryPage"));
  if (!hasVisitStampCard && !hasStampHistoryPage) return;
- const todayKey = getTodayKey();
+ const todayKey = window.yuzuRecord?.today || visitDayKey();
  if (!options.force && visitStampLastRefreshKey === todayKey) return;
  visitStampLastRefreshKey = todayKey;
  setupVisitStampCard();
@@ -1770,13 +1824,6 @@ function loadImageAsset(src) {
   img.src = src;
  });
 }
-let stampShareTanukiAssetPromise = null;
-function getStampShareTanukiAsset() {
- if (!stampShareTanukiAssetPromise) {
-  stampShareTanukiAssetPromise = loadImageAsset("assets/stamp-friends/tanu.webp");
- }
- return stampShareTanukiAssetPromise;
-}
 function drawStampShareCellBase(ctx, x, y, size, strokeStyle, fillStyle, lineWidth) {
  ctx.fillStyle = fillStyle;
  ctx.strokeStyle = strokeStyle;
@@ -1793,7 +1840,13 @@ async function createStampMonthCanvas(monthDate, stampedSet, todayKey) {
  const firstDay = new Date(year, month, 1).getDay();
  const todayDate = parseDateKeyToLocalDate(todayKey);
  const todayTime = todayDate ? todayDate.getTime() : Date.now();
- const tanukiImage = await getStampShareTanukiAsset();
+ // Load only distinct portraits used in the selected month, only on save/share.
+ const portraits = new Map();
+ for (let d = 1; d <= daysInMonth; d++) {
+  const key = formatDateKeyFromDate(new Date(year, month, d));
+  if (stampedSet.has(key)) portraits.set(visitPortrait(key).src, null);
+ }
+ await Promise.all(Array.from(portraits.keys(), async src => portraits.set(src, await loadImageAsset(src))));
  const scale = 2;
  const width = 980;
  const height = 1080;
@@ -1876,17 +1929,24 @@ async function createStampMonthCanvas(monthDate, stampedSet, todayKey) {
   ctx.font = "900 22px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
   ctx.fillText(String(day), x + cell / 2, y + 30);
   if (isStamped) {
-   if (tanukiImage) {
+   const portrait = visitPortrait(dateKey);
+   const image = portraits.get(portrait.src);
+   if (image) {
     const imgSize = 54;
     const imgX = x + (cell - imgSize) / 2;
     const imgY = y + 28;
     ctx.save();
     ctx.shadowColor = isToday ? "rgba(250,204,21,.42)" : "rgba(125,211,252,.32)";
     ctx.shadowBlur = isToday ? 16 : 12;
-    ctx.drawImage(tanukiImage, imgX, imgY, imgSize, imgSize);
+    const ratio = portrait.legacy ? 1 : image.naturalWidth / image.naturalHeight;
+    const w = imgSize * Math.min(1, ratio), h = imgSize / Math.max(1, ratio);
+    ctx.drawImage(image, imgX + (imgSize-w)/2, imgY + (imgSize-h)/2, w, h);
     ctx.restore();
-   } else {
+   } else if (portrait.legacy) {
     drawTanukiVisitStamp(ctx, x + cell / 2, y + 58, 42);
+   } else {
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText(portrait.name, x + cell / 2, y + 62, cell - 6);
    }
   }
  }
@@ -1924,8 +1984,8 @@ function setupStampHistoryPage() {
  const root = document.getElementById("stampHistoryPage");
  const monthsRoot = document.getElementById("stampHistoryMonths");
  if (!root || !monthsRoot) return;
- const today = window.yuzuRecord ? parseDateKeyToLocalDate(window.yuzuRecord.today) : new Date();
- const todayKey = window.yuzuRecord?.today || getTodayKey();
+ const todayKey = window.yuzuRecord?.today || visitDayKey();
+ const today = parseDateKeyToLocalDate(todayKey);
  const dates = loadVisitStampDates();
  const stampedSet = new Set(dates);
  const range = getVisitStampRetentionRange(today);
@@ -1963,7 +2023,7 @@ function setupStampHistoryPage() {
   const match = /^(\d{4})-(\d{2})$/.exec(monthKey || "");
   if (!match) return;
   const monthDate = new Date(Number(match[1]), Number(match[2]) - 1, 1);
-  downloadStampMonthImage(monthDate, new Set(loadVisitStampDates()), window.yuzuRecord?.today || getTodayKey());
+  downloadStampMonthImage(monthDate, new Set(loadVisitStampDates()), window.yuzuRecord?.today || visitDayKey());
  });
 }
 let secretToastTimer = null;
@@ -2379,7 +2439,7 @@ function getNovelReleaseDateKey(date = new Date()) {
 
 
 (function(){
- const s=document.createElement('script'); s.src='/yuzu-access.js?v=visit2';
+ const s=document.createElement('script'); s.src='/yuzu-access.js?v=daily17';
  s.onerror=()=>{
   const target=document.getElementById('visitStamp')||document.getElementById('stampHistoryPage')||document.getElementById('secretRoomLocked');
   if(!target)return;

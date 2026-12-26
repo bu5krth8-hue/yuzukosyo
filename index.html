@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="daily-v235.css?v=237">
 <script>try{document.documentElement.dataset.lightMode=localStorage.getItem("yuzuLightModeV1")==="true"?"on":"off"}catch(e){}</script>
 <link rel="stylesheet" href="town-home.css?v=286"><link rel="stylesheet" href="town-portal.css?v=1218"/><link rel="stylesheet" href="home-simple.css?v=home1218">
-<link rel="stylesheet" href="stamp-friends.css?v=15">
+<link rel="stylesheet" href="stamp-friends.css?v=19">
 <style>@media(max-width:760px){#livePanel #liveDetail{min-height:2lh}}</style>
 <link rel="stylesheet" href="/history-fold.css?v=1">
 </head>
@@ -41,14 +41,13 @@
 <p class="arrival-stamp-copy"><a id="stampSourceLink" href="/account">保存先を確認</a></p>
 <div class="arrival-stamp-body">
 <div aria-label="今月の来場スタンプカード" class="arrival-stamp-preview" id="arrivalStampPreview">
-</div><aside aria-label="来場をたぬちゃんとほのり" class="arrival-stamp-mascots">
-<div class="arrival-stamp-mascot-copy">来た日にスタンプがポンッ！</div>
-<div class="arrival-stamp-mascot-row"><img alt="たぬちゃん" class="arrival-stamp-mascot tanuki" data-src="assets/stamp-friends/tanu.webp" decoding="async" fetchpriority="low" height="74" loading="lazy" width="96"/><img alt="ほのり" class="arrival-stamp-mascot ghost" data-src="assets/stamp-friends/honori.webp" decoding="async" fetchpriority="low" height="240" loading="lazy" width="240"/>
-</div></aside>
+</div><aside aria-label="今日のスタンプ" class="arrival-stamp-mascots">
+<div class="arrival-stamp-mascot-copy">今日のスタンプ</div>
+<div class="arrival-stamp-mascot-row"><img alt="" class="arrival-stamp-mascot daily-portrait" width="112" height="112"/></div></aside>
 </div>
 <div aria-hidden="true" class="arrival-stamp-pon">ポンッ</div>
 <p class="arrival-stamp-streak">連続来場 <strong id="arrivalStampStreak">0</strong> 日</p>
-<p class="arrival-stamp-note">たぬちゃんのスタンプが付いたよ！ また明日も遊びに来てね</p>
+<p class="arrival-stamp-note">また明日も遊びに来てね！</p>
 <div aria-label="来場スタンプ・柚胡椒くじ復元リンク" class="stamp-backup-panel arrival-stamp-backup"><button class="mini-btn stamp-backup-copy-btn" data-stamp-backup-copy="" type="button">復元リンクをコピー</button>
 <p>復元リンクに含まれるのは端末分だけです。</p>
 <p aria-live="polite" class="stamp-backup-status">
@@ -133,14 +132,14 @@
 <div class="stamp-head">
 <p class="section-kicker">VISIT STAMP</p>
 <h2>📮 来場スタンプカード</h2>
-<p class="stamp-lead">1日1回、来場した日に自動で「済」マークが付きます。トップでは今月分を表示し、過去24ヶ月分は別ページで確認できます。</p>
+<p class="stamp-lead">1日1回、来場すると仲間のスタンプが付きます。絵柄は日本時間の午前0時に日替わり。過去24か月分は出席表で見られます。</p>
 </div>
 <div class="stamp-status-row">
 <div class="stamp-status-pill" id="stampTodayStatus">今日の来場スタンプ：確認中</div>
 <div class="stamp-status-pill stamp-status-strong">連続来場 <strong id="stampStreakCount">—</strong> 日</div>
 <div class="stamp-status-pill">24ヶ月内 <strong id="stampTwoMonthCount">—</strong> 日</div>
 </div>
-<div aria-label="来場スタンプ演出の再表示" class="stamp-replay-row"><button class="stamp-replay-btn" id="stampReplayButton" type="button"><span aria-hidden="true" class="stamp-replay-thumb"><img alt="" decoding="async" fetchpriority="low" height="74" loading="lazy" src="assets/stamp-friends/tanu.webp" width="96"/></span><span class="stamp-replay-text"><strong>今日の来場スタンプ演出を見る</strong><small>押すと、来場時のスタンプカード演出をもう一度表示できます。</small></span></button>
+<div aria-label="来場スタンプ演出の再表示" class="stamp-replay-row"><button class="stamp-replay-btn" id="stampReplayButton" type="button"><span aria-hidden="true" class="stamp-replay-thumb"><img alt="" decoding="async" height="48" loading="lazy" width="48"/></span><span class="stamp-replay-text"><strong>今日のスタンプを見る</strong><small>もう一度、スタンプをポンッ！</small></span></button>
 </div>
 <div aria-label="今月のスタンプカード" class="stamp-months stamp-current-month-only" id="stampMonths">
 </div>
@@ -222,5 +221,5 @@
 <div aria-live="polite" class="secret-toast" hidden="" id="secretToast" role="status"><strong id="secretToastTitle">隠しメッセージ</strong><span id="secretToastText">よくここが分かったねΣ（・□・；）
 君はもう立派な柚胡椒ファミリーや！！
 これからもよろしくね♪</span>
-</div><script defer="" src="script.js?v=visit2"></script><script defer="" src="stats-counter.js?v=237"></script><script defer src="history-backup-v233.js?v=visit2"></script><script defer src="daily-v235.js?v=visit2"></script><script defer src="upgrades-v234.js?v=237"></script><script type="module" src="town-home.js?v=1218"></script><script src="home-simple.js?v=home1218" defer></script></body>
+</div><script defer="" src="script.js?v=daily17"></script><script defer="" src="stats-counter.js?v=237"></script><script defer src="history-backup-v233.js?v=daily17"></script><script defer src="daily-v235.js?v=daily17"></script><script defer src="upgrades-v234.js?v=237"></script><script type="module" src="town-home.js?v=1218"></script><script src="home-simple.js?v=home1218" defer></script></body>
 </html>

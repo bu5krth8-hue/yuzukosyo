@@ -143,7 +143,7 @@ function show(data,message='',retry=false){
   link.hidden=false;link.href='/account';link.textContent='ログインして出席表を確認 →';
   if(card){
    try{
-    const d=getTodayKey(),days=device();
+    const d=jst(),days=device();
     if(!days.includes(d)){
      // Confirm the browser can retain a stamp before displaying an animation.
      const raw=localStorage.getItem(localKey);

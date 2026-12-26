@@ -48,7 +48,7 @@ function applyHistoryFileRestore(plan) {
  if (plan.book) {
   // A fresh browser may already have its first local stamp. Never mix two books.
   const current = copyDeviceBook(deviceVisitDays());
-  if (!current || current.source === plan.book.source || Object.keys(current.receipts).every(d => d === getTodayKey())) {
+  if (!current || current.source === plan.book.source || Object.keys(current.receipts).every(d => d === visitDayKey())) {
    const receipts = current?.source === plan.book.source ? {...plan.book.receipts,...current.receipts} : plan.book.receipts;
    writes.push(["yuzuDeviceBookV2", JSON.stringify({source:plan.book.source, receipts})]);
   }

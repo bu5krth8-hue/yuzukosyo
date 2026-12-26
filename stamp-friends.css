@@ -117,3 +117,46 @@ html:has(link[href*="rpg-world-theme"],link[href*="expedition-vote"],link[href*=
 html:has(link[href*="rpg-world-theme"],link[href*="expedition-vote"],link[href*="newspaper.css"]) a.stamp-hello:focus-visible {outline-color:#24503f;}
 #stampFriends .friend-intro p:last-child {word-break:keep-all;overflow-wrap:anywhere;}
 #stampFriends .friend-intro p:last-child span {white-space:nowrap;}
+
+/* Reserve the day number above each daily portrait. Keep the old stamps intact. */
+.stamp-day.is-stamped.has-portrait::after { content: none; }
+:is(#stampMonths,#stampHistoryMonths) .stamp-day.has-portrait { min-height: 54px; }
+.stamp-day.has-portrait > span { left: 0; width: 100%; text-align: center; }
+.stamp-day > .visit-portrait {
+ position: absolute; bottom: 2px; left: 2px;
+ width: calc(100% - 4px); height: calc(100% - 18px); object-fit: contain;
+ filter: drop-shadow(0 0 4px rgba(250,204,21,.25));
+}
+.arrival-stamp-preview .stamp-day.is-stamped > span {
+ left: 1px !important; top: 3px !important; right: auto !important;
+ width: 12px !important; font-size: 8px !important;
+}
+#arrivalStampPreview .stamp-day.is-stamped:not(.has-portrait)::after { inset: 2px 1px 2px 13px !important; }
+.arrival-stamp-preview .visit-portrait {
+ left: 13px; width: calc(100% - 14px); height: calc(100% - 4px);
+}
+.arrival-stamp-mascot.daily-portrait { width: min(100%,112px); height: 100px; }
+.arrival-stamp-preview::before { display: none; }
+#arrivalStampOverlay .arrival-stamp-card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
+@media(max-width:520px) {
+ :is(#stampMonths,#stampHistoryMonths) .stamp-day.has-portrait { min-height: 46px; }
+ :is(#stampMonths,#stampHistoryMonths) .stamp-month-card { padding-inline: 7px; }
+ :is(#stampMonths,#stampHistoryMonths) :is(.stamp-weekdays,.stamp-grid) { column-gap: 3px; }
+ #stampHistoryMonths .stamp-history-month-card { padding-inline: 7px; }
+ .stamp-day > .visit-portrait { height: calc(100% - 15px); }
+ .arrival-stamp-preview .stamp-day > .visit-portrait { height: calc(100% - 4px); }
+}
+@media(max-width:760px), (max-height:780px) {
+ .arrival-stamp-mascot.daily-portrait { height: 52px; }
+}
+@media(max-width:760px) {
+ /* Keep the close control clear of the backup link even on short screens. */
+ #arrivalStampClose { top: 4px !important; right: 5px !important; bottom: auto !important; transform: none !important; }
+ #arrivalStampOverlay .arrival-stamp-card { padding-bottom: 14px !important; }
+ #arrivalStampOverlay h2 { padding-inline: 30px !important; }
+}
+@media(prefers-reduced-motion:no-preference) {
+ html:not([data-light-mode="on"]) .stamp-day.is-new-stamp .visit-portrait {
+  animation: stampTodayMarkPop .9s cubic-bezier(.16,.92,.26,1.22) both;
+ }
+}

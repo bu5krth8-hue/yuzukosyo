@@ -89,7 +89,7 @@ function normalizeYuzuPreferenceBackup(value) {
  if (edit) edit.addEventListener("click", event => { event.stopPropagation(); const actions = nav.closest(".topbar-actions"); actions.classList.add("is-open"); actions.querySelector(".mobile-shortcut-toggle").setAttribute("aria-expanded","true"); picker.open = true; summary.focus(); });
  function updateToday() {
   const root = document.getElementById("todayBase"); if (!root) return;
-  const today = window.yuzuRecord?.today || getTodayKey();
+  const today = window.yuzuRecord?.today || visitDayKey();
   const dateLabel = document.getElementById("todayBaseDate");
   dateLabel.textContent = new Intl.DateTimeFormat("ja-JP",{month:"long",day:"numeric",weekday:"long"}).format(new Date());
   let canRead = true; try { localStorage.getItem("yuzukosyoVisitStampsV1"); } catch (_) { canRead = false; }
