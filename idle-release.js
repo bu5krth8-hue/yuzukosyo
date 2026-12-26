@@ -11,7 +11,7 @@ function select(items,value){const s=el('select');for(const [v,name]of items){co
 function checked(name,value){const c=el('input');c.type='checkbox';c.checked=value;return {c,label:field(name,c)};}
 export function clearRelease(){clearHub();rememberLiving();for(const id of ['roomDecor','roomDetails','livingBuilding','livingExterior','livingBlueprints','livingMuseum','livingMemories'])$(id)?.replaceChildren();current=null;if(paperUrl){URL.revokeObjectURL(paperUrl);paperUrl=null;}$('paperPreview')?.replaceChildren();for(const id of['allyList','battleReport','saveBackups'])$(id)?.replaceChildren();}
 export function renderRelease(d,b){const incoming=d.services.find(s=>s.name==='explore'&&s.ok)?.data.me;if(incoming&&privateIdentity&&incoming!==privateIdentity){drafts.clear();partyDraft=null;allyQuery='';allyPage=0;layoutDraft=null;layoutPast=[];layoutFuture=[];livingDraft={};}privateIdentity=incoming||privateIdentity;const remembered={};for(const [group,ids]of Object.entries({party:['rcTarget','rcCare'],}))if(drafts.has(group))for(const id of ids){const e=$(id);if(e)remembered[id]=e.type==='checkbox'?e.checked:e.value;}current=d;bridge=b;const s=d.state;if(!s)return;const {button,change,act}=b;
- $('privateRelease').textContent=d.private?'本人限定':'柚の世界・冒険者ギルド';
+ $('privateRelease').textContent=d.private?'本人限定':'冒険者ギルド';
  const target=select([[-1,'おまかせ・実力と未討伐ボスを優先'],...d.routes.filter(r=>r.at<=s.ticks).map(r=>[r.id,r.name+' / 危険度'+r.danger+(s.cleared.includes(r.id)?'・ボス討伐済み':'')])],s.target),care=checked('危険なら早めに撤退する',s.cautious),members=el('div',undefined,'ally-grid');$('partyFields').replaceChildren(field('自動で旅する地域',target),care.label);$('allyList').replaceChildren(members);
  if(!drafts.has('party')||!partyDraft)partyDraft=[...(s.companions||s.party)];const filtered=d.allies.filter(a=>!allyQuery||a.name.includes(allyQuery)||a.role.includes(allyQuery)),pages=Math.max(1,Math.ceil(filtered.length/12));allyPage=Math.min(allyPage,pages-1);const search=el('input');search.id='allySearch';search.placeholder='仲間の名前・役割で検索';search.setAttribute('aria-label','仲間を検索');search.maxLength=40;search.value=allyQuery;search.onchange=()=>{if(allyQuery===search.value.trim())return;allyQuery=search.value.trim();allyPage=0;queueMicrotask(()=>{if(current)renderRelease(current,bridge);});};const count=el('p','名簿 '+d.allies.filter(a=>a.at<=s.ticks).length+'人 / 同行：'+partyDraft.map(id=>d.allies.find(a=>a.id===id)?.name||id).join('・'));$('allyList').prepend(field('仲間を探す',search),count);if(pages>1)$('allyList').append(button('前の仲間',()=>{allyPage--;renderRelease(current,bridge);},allyPage===0?'最初のページです。':''),el('span',' '+(allyPage+1)+' / '+pages+' '),button('次の仲間',()=>{allyPage++;renderRelease(current,bridge);},allyPage===pages-1?'最後のページです。':''));
  for(const [i,a]of filtered.slice(allyPage*12,allyPage*12+12).entries()){const r=el('article',undefined,'ally-card'),c=el('input');c.type='checkbox';c.value=a.id;c.checked=partyDraft.includes(a.id);c.disabled=a.at>s.ticks;c.className='party-check';const l=el('label');l.append(c,sprite((i+1)%4),el('strong',a.name+' / '+a.role));r.append(l,el('p',a.note,'muted'),el('p',a.at>s.ticks?'暮らしの記録 '+a.at+'件で出会います':'親交 '+(s.bonds[a.id]||0)+' / '+((s.bonds[a.id]||0)>=60?'相棒':(s.bonds[a.id]||0)>=20?'親友':'仲間')));members.append(r);}
@@ -37,7 +37,16 @@ function renderLayout(){
 }
 async function makePaper(){if(!current?.events?.length){$('paperStatus').textContent='暮らしの記録が届くと新聞を作れます。';return;}if(paperUrl)URL.revokeObjectURL(paperUrl);const canvas=document.createElement('canvas');canvas.width=840;const articles=current.events.slice(0,6),ctx=canvas.getContext('2d'),lines=[];ctx.font='22px sans-serif';for(const a of articles){lines.push(new Date(a.at_ms).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}));let line='';for(const ch of (a.shareText||a.text)){if(ctx.measureText(line+ch).width>710){lines.push(line);line='';}line+=ch;}if(line)lines.push(line);lines.push('');}canvas.height=260+lines.length*36;ctx.fillStyle='#fbf7e8';ctx.fillRect(0,0,840,canvas.height);ctx.fillStyle='#244b3d';ctx.font='bold 46px serif';ctx.fillText('柚の世界　旅の新聞',55,92);ctx.font='19px sans-serif';ctx.fillText('保存した暮らしの記録から / '+new Date(current.now).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'}),55,140);ctx.fillRect(55,165,730,2);ctx.font='22px sans-serif';lines.forEach((line,i)=>ctx.fillText(line,60,215+i*36));const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)return;paperUrl=URL.createObjectURL(blob);const image=el('img');image.src=paperUrl;image.alt='記録から作った新聞の保存前プレビュー';$('paperPreview').replaceChildren(image);$('paperDownload').href=paperUrl;$('paperDownload').download='柚の世界_旅の新聞.png';$('paperDownload').hidden=false;$('paperShare').hidden=false;$('paperStatus').textContent='共有する内容を確認してください。アカウント名・ID・ログイン情報は画像に含めません。';}
 async function sharePaper(){if(!paperUrl)return;try{const blob=await(await fetch(paperUrl)).blob(),file=new File([blob],'柚の世界_旅の新聞.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:'柚の世界 旅の新聞'});else $('paperStatus').textContent='このブラウザでは画像を直接共有できません。「画像を保存」して、お好きなアプリに添付してください。';}catch(e){$('paperStatus').textContent=e.name==='AbortError'?'共有をキャンセルしました。':'画像を保存してから、共有先のアプリに添付してください。';}}
-export function releaseTick(now){if(!current)return;const refresh=$('constructionRefresh');if(refresh&&current.state.construction){refresh.hidden=now<current.state.construction.readyAt;refresh.disabled=bridge.isLocked();}}
+export function releaseTick(now){if(!current)return;
+ const j=current.state?.journey;
+ if(j&&!j.claimed){
+  const estimate=$('journeyEstimate'),n=Math.min(288,Math.floor(Math.max(0,Math.min(now,j.end)-j.started)/300000));
+  if(estimate&&estimate.dataset.units!==String(n)){
+   estimate.dataset.units=String(n);
+   estimate.textContent='ここまでの見込み　'+journeyLoot(j.mode,n)+(n===0?'（5分未満）':'');
+  }
+ }
+const refresh=$('constructionRefresh');if(refresh&&current.state.construction){refresh.hidden=now<current.state.construction.readyAt;refresh.disabled=bridge.isLocked();}}
 
 
 let livingDraft={};
@@ -56,7 +65,7 @@ function renderLiving(d,b){
 let hubQuery='',hubKind='all',hubPage=0,hubIdentity=null,hubFrame=null;
 function clearHub(){hubFrame?.remove();hubFrame=null;$('hubFrameHost')?.replaceChildren();$('hubShop')?.replaceChildren();$('hubSettings')?.replaceChildren();}
 function renderHub(d,b){
- const p=d.services.find(x=>x.name==='explore'&&x.ok)?.data;if(!p)return;
+ const p=d.services.find(x=>x.name==='explore'&&x.ok)?.data;if(!p){clearHub();return;}
  if(hubIdentity&&hubIdentity!==p.me){hubQuery='';hubKind='all';hubPage=0;clearHub();}hubIdentity=p.me;
  const {button,change}=b,send=body=>change('activity',{service:'explore',body:{requestId:crypto.randomUUID(),...body}}),box=$('hubShop'),search=el('input');search.type='search';search.id='hubShopSearch';search.maxLength=80;search.placeholder='職業・称号・仕事番号で検索';search.value=hubQuery;
  const kind=select([['all','すべて'],['owned','解放済み・無料'],['locked','未解放'],['titles','称号'],['jobs','職業']],hubKind),balance=el('p','残高 🪙'+new Intl.NumberFormat('ja-JP').format(p.player.coin)+' / 現在の職業：'+(p.player.job||'未設定'));
@@ -80,6 +89,25 @@ function openHubFrame(destination){
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==hubFrame?.contentWindow||e.data?.type!=='yuzu-idle-navigation'||typeof e.data.path!=='string')return;openHubFrame(e.data.path);});
 
 const shopReason={work_active:'活動を終了・回収すると処理を再開',insufficient_coins:'柚コインが不足',account_disabled:'アカウントの利用停止',sync_required:'配信との同期待ち',job_locked:'職業が未解放'};
+export function journeyLoot(mode,n){
+ const base='木材 '+n+'・鉱石 '+n+'・結晶 '+Math.floor(n/6);
+ if(mode==='income')return base+' ／ 柚コイン '+n+'・EXP '+Math.floor(n/6)+'（配信同期分）';
+ return base+' ／ '+(mode==='town'?'追加の木材 ':'薬草 ')+n;
+}
+function purposeField(mode){
+ const group=el('fieldset',undefined,'purposes');
+ group.append(el('legend','1　目的を選ぶ'));
+ const tips={adventure:['冒険','エリア踏破・薬草'],town:['街への貢献','住民の依頼・追加の木材'],income:['お金稼ぎ','柚コイン・EXP']};
+ mode.hidden=true;mode.setAttribute('aria-label','冒険の目的');group.append(mode);
+ for(const [key,[title,hint]] of Object.entries(tips)){
+  const option=el('label'),pick=el('input'),copy=el('span');
+  pick.type='radio';pick.name='purpose';pick.value=key;pick.checked=mode.value===key;
+  pick.onchange=()=>{if(pick.checked){mode.value=key;mode.dispatchEvent(new Event('change'));}};
+  copy.append(el('strong',title),el('small',hint));option.append(pick,copy);group.append(option);
+ }
+ mode.onchange=()=>{journeyMode=mode.value;for(const p of group.querySelectorAll('input'))p.checked=p.value===mode.value;};
+ return group;
+}
 let journeyMode='adventure',journeyPartyMode='random';
 function scoutList(){
  const panel=el('details'), title=el('summary','同行できる視聴者を見る');
@@ -113,11 +141,13 @@ function scoutList(){
 }
 function renderJourney(d,b){const s=d.state,j=s.journey,box=$('journeyPanel');if(!s)return;box.replaceChildren();const labels={adventure:'冒険・エリア踏破',town:'街への貢献・住民の依頼',income:'お金稼ぎ'};
  $('journeyParty').append($('allyList'));$('journeyBattle').append($('battleReport'));
- if(j&&!j.claimed){const full=b.now()>=j.end;box.append(el('h3',labels[j.mode]+(full?'：報酬が満杯です':'に出かけています')),b.timer(j.started,j.end,b.now(),'活動','journey'),el('p',full?'24時間分に達しました。これ以上の報酬は増えません。帰還して受け取ってください。':'途中で帰還して受け取ることもできます。受取後に次の活動を選べます。','mood-line'),el('p','仲間：'+(s.companions||s.party).map(id=>d.allies.find(a=>a.id===id)?.name||'旅の助っ人').join('・')));if(d.guestLooks?.length){const guests=el('div',undefined,'guest-looks');for(const g of d.guestLooks){const card=el('div');card.append(portrait(g.look),el('span',g.name));guests.append(card);}box.append(guests);}const near=el('div',undefined,'reward-near-action'),units=Math.min(288,Math.floor(Math.max(0,Math.min(b.now(),j.end)-j.started)/300000));near.append(el('p','建築素材の見込み：木材'+units+'・鉱石'+units+'・結晶'+Math.floor(units/6)+'（通常の成果・貢献の追加分は別）'),el('strong','5分ごとの成果'),b.timer(j.started,j.end,b.now(),'次の成果','reward-step'),el('p',j.mode==='income'?'帰還時の見込み：🪙'+units+'枚・'+Math.floor(units/6)+' EXP':(j.mode==='town'?'追加の木材':'追加の薬草')+'：'+units+'個（通常の活動成果は別）'));box.append(near,b.button('帰還して報酬を受け取る',()=>b.change('journey_claim')));$('journeyMembers').hidden=true;return;}
- $('journeyMembers').hidden=false;const mode=select(Object.entries(labels),journeyMode),party=select([['random','おまかせ編成（NPC・同行ONの視聴者）'],['manual','自分でNPCの仲間を選ぶ']],journeyPartyMode);mode.id='journeyMode';party.id='journeyPartyMode';mode.onchange=()=>journeyMode=mode.value;party.onchange=()=>{journeyPartyMode=party.value;$('journeyMembers').open=party.value==='manual';};box.append(field('① 目的を選ぶ',mode),field('② 仲間を決める',party),el('p','すべての活動で5分ごとに木材1・鉱石1、30分ごとに結晶1。冒険はエリア踏破と薬草、街への貢献は住民依頼と追加の木材。お金稼ぎは5分ごとに🪙1・30分ごとに1 EXP。最大24時間分。','muted'));
+ if(j&&!j.claimed){const full=b.now()>=j.end;box.append(el('h3',labels[j.mode].split('・')[0]+(full?'　報酬が満杯です':'　活動中')),b.timer(j.started,j.end,b.now(),'活動','journey'),el('p',full?'24時間分に達しました。これ以上の報酬は増えません。帰還して受け取ってください。':'途中で帰還して受け取ることもできます。受取後に次の活動を選べます。','mood-line'),el('p','仲間：'+(s.companions||s.party).map(id=>d.allies.find(a=>a.id===id)?.name||'旅の助っ人').join('・')));if(d.guestLooks?.length){const guests=el('div',undefined,'guest-looks');for(const g of d.guestLooks){const card=el('div');card.append(portrait(g.look),el('span',g.name));guests.append(card);}box.append(guests);}const near=el('div',undefined,'reward-near-action');const forecast=el('p');forecast.id='journeyEstimate';near.append(forecast,el('strong','5分ごとの成果'),b.timer(j.started,j.end,b.now(),'次の成果','reward-step'));box.append(near,b.button('帰還して報酬を受け取る',()=>b.change('journey_claim')));$('journeyMembers').hidden=true;return;}
+ $('journeyMembers').hidden=false;const mode=select(Object.entries(labels),journeyMode),party=select([['random','おまかせ編成'],['manual','自分でNPCの仲間を選ぶ']],journeyPartyMode);mode.id='journeyMode';party.id='journeyPartyMode';party.onchange=()=>{journeyPartyMode=party.value;$('journeyMembers').open=party.value==='manual';};box.append(purposeField(mode),field('2　仲間を決める',party),el('p','おまかせ編成では、NPCと同行を許可した視聴者が候補になります。','muted'));
+ const extra=el('details');extra.append(el('summary','5分ごとの成果と受け取り方'),el('p','どの目的でも5分で木材1・鉱石1、30分で結晶1。冒険は薬草、街への貢献は木材を5分でさらに1個。お金稼ぎは5分で柚コイン1枚、30分で1 EXP。最大24時間分です。'));
+ box.append(extra);
  box.append(scoutList());
- const p=d.services.find(x=>x.name==='explore')?.data,w=d.services.find(x=>x.name==='work')?.data,pending=w?.jobPending,blocked=!w||!p||pending||w?.work||p?.missions?.some(m=>m.status==='running');box.append(b.button('仲間と出発する',()=>b.change('journey_start',{mode:mode.value,partyMode:party.value,members:(partyDraft||s.party).filter(id=>!id.startsWith('viewer_'))}),!w||!p?'活動と転職の状態を確認できません。再読み込みしてください。':pending?'転職の反映待ちです。配信側で確定し、同期が完了すると出発できます。':blocked?'以前の仕事・探索の結果を受け取り、仕事を終了すると出発できます。':''));if(pending){const order=p?.commands?.find(c=>c.kind==='shop'&&c.status==='pending'&&!/^title[1-6]$/.test(c.p1)),job=SHOP.jobs.find(j=>j.id===order?.p1)?.name||'転職';box.append(el('p','「'+job+'」の反映待ちです。'+(w?.work?'進行中の仕事を終了・回収すると処理を再開します。':'同期後、自動で出発できる状態に戻ります。'),'mood-line'));if(w?.work){const a=el('a','仕事の終了・回収へ →');a.href='work.html';box.append(a);}}else if(blocked){box.append(el('p','以前の活動が残っています。「街・家族・資料」の仕事詳細／旅の記録から終了・回収してください。','mood-line'));}
- if(j?.claimed)box.append(el('p','前回の帰還：'+Math.floor((j.fiveUnits??j.processed*6)/12)+'時間'+String((j.fiveUnits??j.processed*6)%12*5).padStart(2,'0')+'分。'+(j.mode==='income'?'EXP '+Math.floor((j.fiveUnits??j.processed*6)/6)+'・🪙'+(j.fiveUnits??j.processed*6)+'を既存の仕事報酬として配信へ同期します。':j.mode==='town'?'住民依頼は本日分が未実施の場合だけ、既存の1日1回枠で同期します。':'旅の成果は「旅の思い出」で確認できます。')));
+ const p=d.services.find(x=>x.name==='explore')?.data,w=d.services.find(x=>x.name==='work')?.data,pending=w?.jobPending,blocked=!w||!p||pending||w?.work||p?.missions?.some(m=>m.status==='running');box.append(b.button('仲間と出発する',()=>b.change('journey_start',{mode:mode.value,partyMode:party.value,members:(partyDraft||s.party).filter(id=>!id.startsWith('viewer_'))}),!w||!p?'活動と転職の状態を確認できません。再読み込みしてください。':pending?'転職の反映待ちです。配信側で確定し、同期が完了すると出発できます。':blocked?'以前の仕事・探索の結果を受け取り、仕事を終了すると出発できます。':''));if(pending){const order=p?.commands?.find(c=>c.kind==='shop'&&c.status==='pending'&&!/^title[1-6]$/.test(c.p1)),job=SHOP.jobs.find(j=>j.id===order?.p1)?.name||'転職';box.append(el('p','「'+job+'」の反映待ちです。'+(w?.work?'進行中の仕事を終了・回収すると処理を再開します。':'同期後、自動で出発できる状態に戻ります。'),'mood-line'));if(w?.work){const a=el('a','仕事の終了・回収へ →');a.href='work.html';box.append(a);}}else if(blocked){box.append(el('p','以前の活動が残っています。下の「仕事・探索の詳細と受け取り」を開いてください。','mood-line'));}
+ // The receipt and daily town status are rendered from the same saved snapshot as this panel.
 }
 
 const roomFurniture={lamp:['灯り','夜の部屋に灯りを足します'],table:['食卓','食事や休憩の場所になります'],flowers:['花壇','季節の彩りを足します'],books:['本棚','読書の場所になります']};
