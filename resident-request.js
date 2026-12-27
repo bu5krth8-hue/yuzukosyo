@@ -1,5 +1,5 @@
 import {activityCards} from './activity-status-model.js?v=310';
-import {journeyLoot} from './idle-release.js?v=311';
+import {journeyLoot} from './idle-release.js?v=314';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
@@ -20,6 +20,13 @@ export function routeJourney(scroll){
   if(a.hash==='#'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
  $('game').dataset.current=pane;
+ if(pane==='home'){
+  const panel=target.closest('[data-home-panel]')?.id||'buildZone';
+  for(const p of document.querySelectorAll('[data-home-panel]'))p.hidden=p.id!==panel;
+  for(const a of document.querySelectorAll('#homeActions a')){
+   if(a.dataset.room===panel)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+  }
+ }
  if(!ready)return;
  if(target.hidden)target=$(pane);
  for(let e=target;e&&e!==$('game');e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;
@@ -28,7 +35,9 @@ export function routeJourney(scroll){
   requestAnimationFrame(()=>{
    if(document.hidden||location.hash.slice(1)!==key||!ready)return;
    if(!focus.hasAttribute('tabindex'))focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});
-   focus.scrollIntoView({block:'start',behavior:'instant'});
+   const action=['visitors','interior','livingBuilding'].includes(key)&&$('welcome').hidden;
+   const where=key==='estateView'&&$('welcome').hidden?$('home'):action?(matchMedia('(min-width: 980px)').matches?$('home'):$('homeActions')):focus;
+   where.scrollIntoView({block:'start',behavior:'instant'});
   });
  }
 }

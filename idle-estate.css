@@ -51,3 +51,97 @@
 #welcomeSeat .rpg-portrait{width:60px;height:60px;flex:none}#welcomeSeat figcaption{color:#1b463a;line-height:1.5}
 #homeView .rpg-portrait .rpg-portrait-charm,#welcomeSeat .rpg-portrait-charm{font-size:clamp(8px,1vw,12px);width:auto;height:auto;line-height:1.05;padding:1px;right:0;bottom:0}
 @media(max-width:480px){#welcomeSeat figure{flex-basis:100%}#welcomeSeat figure>img{margin:0}#welcomeSeat figure>figcaption{flex:1}}
+
+
+/* Home • the saved scene always leads. Each work area has its own fragment URL. */
+#homeDesk,#homeDesk *{box-sizing:border-box}
+#homeDesk [hidden],#homeDesk[hidden]{display:none!important}
+#homeDesk{color:#193e33;line-height:1.55;overflow-wrap:anywhere}
+#homeDesk :is(h3,h4,p,summary,label,figcaption,strong){color:inherit}
+#homeDesk :is(a,button,select,summary):focus-visible{outline:3px solid #a7580d;outline-offset:3px}
+#homeDesk :is(a,button,summary,select){min-height:44px}
+#homeDesk :is(.home-lead,.home-work,.home-more,[data-home-panel],.plan-copy){min-width:0}
+#homeDesk :is(.home-kicker,.house-name,.house-meta){display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#homeDesk .home-kicker h2{margin:0;font-size:1.16rem;color:#355b4a}
+#homeDesk .home-kicker a,#homeDesk .home-more a,#homeDesk .arrange{display:inline-flex;align-items:center;color:#245941;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#homeDesk .home-kicker a{font-size:.9rem}
+#homeDesk .house-name{margin:0 0 10px;font-size:clamp(1.18rem,3.8vw,1.5rem);font-weight:800;line-height:1.3}
+#homeDesk .house-name span{padding:.25rem .69rem;border-radius:30px;background:#23553f;color:#fff8db;font-size:.97rem}
+#homeDesk .house-meta{font-size:.92rem;color:#416050;margin:.25rem 0 .8rem}
+#homeDesk .estate-house{left:25%;top:2.8%;width:50%}
+#homeDesk .estate-house[data-stage="1"]{left:22%;top:1%;width:56%}
+#homeDesk .estate-house[data-stage="2"]{left:24%;top:4%;width:52%}
+#homeDesk :is(.estate-house[data-stage="4"],.estate-house[data-stage="5"]){left:25.5%;top:1.3%;width:49%}
+#homeDesk .estate-object[data-item="well"]{width:16%}
+#homeDesk .yard-welcome{position:absolute;z-index:155;left:34%;right:34%;bottom:12%;display:flex;gap:3%;justify-content:center;align-items:flex-end;pointer-events:none}
+#homeDesk .yard-welcome>*{display:block;width:42%;height:auto;flex:none;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 2px #41260844)}
+#homeDesk .yard-welcome .rpg-portrait img{object-fit:contain}
+#homeDesk .yard-welcome .rpg-portrait-charm{width:auto;height:auto;font-size:10px;line-height:1.1}
+#homeDesk .house-track{display:flex;list-style:none;margin:14px 0 0;padding:0;gap:4px}
+#homeDesk .house-track li{flex:1;text-align:center;font:600 .92rem/1.45 system-ui;color:#576256}
+#homeDesk .house-track li::before{content:"";display:block;border-radius:5px;background:#d9dfd3;height:7px;margin-bottom:4px}
+#homeDesk .house-track .reached::before{background:#377256}
+#homeDesk .house-track [aria-current]::before{background:#b96a1e}
+#homeDesk .house-track [aria-current]{font-weight:850;color:#88400c}
+#homeActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;scroll-margin-top:76px;margin-bottom:12px}
+#homeActions a,#homeDesk .collect-go,#homeDesk #startConstruction,#homeDesk #constructionRefresh{
+ display:flex;justify-content:center;align-items:center;text-align:center;gap:4px;
+ border:1px solid #b2c7af;background:#f0f4e8;color:#174a36;font-weight:750;border-radius:12px;
+ padding:9px 3px;line-height:1.4;text-decoration:none;font-size:clamp(14px,3.7vw,17px)
+}
+#homeActions a[aria-current],#homeDesk .collect-go,#homeDesk #startConstruction,#homeDesk #constructionRefresh{
+ background:#235c46;color:#fff;border-color:#235c46
+}
+#homeActions a:hover,#homeDesk .collect-go:hover{background:#143f33;color:white}
+#homeDesk .home-work h3{font-size:1.15rem;margin:0 0 10px}
+#homeDesk :is(#livingBuilding,#interior,#visitors){padding:clamp(10px,1.6vw,20px);border-radius:16px;border:1px solid #d8d3b8;background:#fffcf3;margin:0;color:#193e33}
+#homeDesk #estatePreview{padding:0;border:none;margin:0}
+#homeDesk #estatePreview label{display:block;margin:0 0 5px;font-size:.9rem;font-weight:700}
+#homeDesk #estatePreviewSelect{background:#fff;color:#16392f;font-size:16px;border-radius:10px;border:1px solid #8ba992;padding:9px 8px;width:100%;min-width:0;max-width:100%;margin:0}
+#homeDesk .plan-top{display:grid;grid-template-columns:42% minmax(0,1fr);gap:12px;align-items:center;margin:12px 0 8px}
+#homeDesk #estatePreviewArt{margin:0;text-align:center}
+#homeDesk #estatePreviewArt .estate-art{border-radius:10px}
+#homeDesk #estatePreviewArt .estate-tile{margin:auto}
+#homeDesk #estatePreviewArt figcaption{color:#68491e;font-size:.875rem;font-weight:700;margin-top:4px}
+#homeDesk .plan-copy{display:grid;justify-items:start;gap:5px;color:#254735;font-size:.95rem}
+#homeDesk .plan-state,#homeDesk #workStatus{padding:3px 9px;border-radius:6px;font-size:.88rem;background:#deefdf;color:#18492e;font-weight:700}
+#homeDesk .plan-state.shortfall,#homeDesk #workStatus{background:#ffeac9;color:#813c09}
+#homeDesk #planView .material-table{width:100%;margin:10px 0;border-collapse:collapse;table-layout:fixed;font-size:.93rem}
+#homeDesk #planView .material-table :is(td,th){padding:.48rem 1px;text-align:center;border:0;border-bottom:1px solid #dcdccd;color:#213c30;background:#fff;line-height:1.4}
+#homeDesk #planView .material-table th{background:#ebf0e3}
+#homeDesk #planView .material-table :is(th,td):last-child{width:35%}
+#homeDesk #planView .material-table .short{color:#9a340d;font-weight:bold}
+#homeDesk #planView .material-table .ready{color:#286143}
+#homeDesk #planView .plan-help,#homeDesk .room-saved{font-size:.9rem;line-height:1.6;color:#495e50;margin:8px 0 0}
+#homeDesk #workProgress{padding:10px;background:#fff1d5;margin-bottom:12px;border-radius:12px}
+#homeDesk #workProgress p{margin:6px 0}
+#homeDesk #workStatus{display:inline-block;margin-right:8px}
+#homeDesk :is(#startConstruction,#constructionRefresh,.collect-go){width:100%;margin:6px 0;font-size:1rem;min-height:46px}
+#homeDesk :is(#startConstruction,#constructionRefresh):disabled{background:#496657;opacity:1}
+#homeDesk .house-fold,#homeDesk #layoutTools{margin:.65rem 0 0;border:0;border-top:1px solid #d3d9c6;background:none;border-radius:0;padding:.2rem 0}
+#homeDesk summary{cursor:pointer;padding:10px 0;font-weight:700;line-height:1.6}
+#homeDesk .home-more>a{padding:.4rem 0}
+#homeDesk .home-past>div{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
+#homeDesk :is(#interior,#livingExterior) :is(button,input,select){max-width:100%;min-width:0;white-space:normal}
+#homeDesk :is(#visitors,#interior,#livingBuilding,#layoutTools,#homeView,#estateView,#family,#livingExterior,#livingBlueprints){scroll-margin-top:76px}
+@media(min-width:980px){
+ #homeDesk{display:grid;align-items:start;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:4px 24px}
+ #homeDesk .home-more{grid-column:1/-1}
+}
+@media(max-width:370px){
+ #homeDesk #homeActions{gap:3px}
+ #homeDesk #homeActions a{font-size:14px;padding:9px 0}
+ #homeDesk .plan-top{gap:6px}
+ #homeDesk #planView .material-table{font-size:14px}
+}
+/* Use the existing garden link to expand the actual scene, without a second copy. */
+#homeDesk .home-kicker a[href="#home"]{display:none}
+#homeDesk:has(#estateView:target) .home-kicker a[href="#home"]{display:inline-flex}
+#homeDesk:has(#estateView:target) .home-kicker a[href="#estateView"]{display:none}
+@media(min-width:980px){
+ #homeDesk:has(#estateView:target) .home-lead{grid-column:1/-1}
+ #homeDesk:has(#estateView:target) .home-work{grid-column:1/-1;width:min(100%,620px);justify-self:center}
+}
+@media(max-width:979px){
+ #homeDesk #estateView:target .current-yard{margin-inline:-10px;width:calc(100% + 20px)}
+}

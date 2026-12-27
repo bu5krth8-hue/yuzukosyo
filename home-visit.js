@@ -12,6 +12,7 @@ function picture(f,n=68){const i=el('img');i.src='/assets/stamp-friends/'+f[0]+'
 function hideVisits(){
  clearTimeout(lease);clearTimeout(refresh);result=null;
  $('homeView').querySelector('.house-visits')?.remove();
+ $('estateView').querySelector('.yard-welcome')?.remove();
  $('welcomeSeat').replaceChildren();$('welcomeSeat').hidden=true;
  $('visitBody').hidden=true;
  for(const id of ['visitChoices','visitNow','visitPeers','visitPrivacy'])$(id).replaceChildren();
@@ -30,6 +31,12 @@ function seats(){
   const card=el('figure');card.append(portrait(guest.look),el('figcaption',guest.name+' が遊びに来ています'));seat.append(card);group.append(portrait(guest.look));
  }
  seat.hidden=!group.childElementCount;
+ const yard=$('estateView').querySelector('.estate-art');
+ yard?.querySelector('.yard-welcome')?.remove();
+ if(yard&&group.childElementCount){
+  const guests=group.cloneNode(true);guests.className='yard-welcome';
+  yard.append(guests);
+ }
  const prev=room.querySelector('.house-visits');
  if(prev)prev.replaceWith(group);else room.append(group);
 }
@@ -85,7 +92,11 @@ async function fetchState(body=null,silent=false){
   if(body){
    await api(body);
    if(epoch!==version||!ready())return;
-   if(body.action!=='stamp')$('homeView').querySelector('.house-visits')?.remove();
+   if(body.action!=='stamp'){
+    $('homeView').querySelector('.house-visits')?.remove();
+    $('estateView').querySelector('.yard-welcome')?.remove();
+    $('welcomeSeat').replaceChildren();$('welcomeSeat').hidden=true;
+   }
   }
   const start=performance.now(),data=await api();
   if(epoch!==version||!ready())return;
