@@ -17,3 +17,29 @@
 .wall312 .wall-inner input[type=checkbox]{width:21px;min-width:21px;min-height:21px;flex:none;height:21px;margin:3px 0;appearance:auto}
 .wall312 details{padding-top:8px}
 .wall312 :focus-visible{outline:3px solid #a14d08;outline-offset:2px}
+
+#reviewTop:empty{display:none}
+#reviewTop,#cardReviewList{scroll-margin-top:76px}
+#reviewTop>button{
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+ width:100%;max-width:100%;gap:12px;padding:15px 18px;margin:0 0 24px;
+ background:#174b42!important;color:#fff!important;border:1px solid #306457!important;
+ border-radius:15px;box-shadow:0 4px 0 #14332c20;
+ font:700 clamp(16px,2.6vw,19px)/1.45 system-ui,sans-serif;text-align:left;
+ white-space:normal;overflow-wrap:anywhere;cursor:pointer
+}
+#reviewTop>button>strong{color:#19463a!important;background:#e3f6e9;padding:5px 12px;font-size:1.05em;border-radius:10px}
+#reviewTop>button[data-state=waiting]>strong{background:#ffda7a;color:#502d04!important}
+#reviewTop>button[data-state=error]>strong{background:#ffede1;color:#842611!important}
+#reviewTop>button>span{color:white!important}
+#reviewTop>button>span:last-child{font-size:15px;text-align:right}
+#reviewTop>button>span:last-child:after{content:' ↓'}
+#reviewTop>button:hover{text-decoration:underline}
+#reviewTop>button:focus-visible{outline:3px solid #9a500b!important;outline-offset:3px}
+@media(max-width:680px){
+ #reviewTop>button{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px}
+ #reviewTop>button>span:first-child{grid-column:1/-1}
+ #reviewTop>button>strong{justify-self:start;padding:4px 9px}
+ #reviewTop>button[data-state=error]>strong{grid-column:1/-1}
+ #reviewTop>button[data-state=error]>span:last-child{grid-column:1/-1}
+}

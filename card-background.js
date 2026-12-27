@@ -140,14 +140,37 @@ async function normalize(file){
   return btoa(raw)
  }finally{img.close()}
 }
-function render(root,auth,owner,people){
+function render(root,auth,owner,people,notice){
  root.replaceChildren()
  const admin=!!people,box=make('details',undefined,'wall312'),summary=make('summary',admin?'配信出席の背景を審査':'配信出席スタンプカードの背景')
  const content=make('div',undefined,'wall-inner'),status=make('p','', 'wall-message'),inner=make('div',undefined,'wall-body')
  status.setAttribute('role','status');status.setAttribute('aria-live','polite')
  content.append(status,inner);box.append(summary,content);root.append(box)
  let running=false,gen=0
- const live=i=>box.isConnected&&box.open&&i===gen
+ const top=admin&&notice
+ let lastList=null,loadedAt=0,headline,number,hint
+ const live=i=>box.isConnected&&(top||box.open)&&i===gen
+ const fresh=()=>lastList&&Date.now()-loadedAt>=0&&Date.now()-loadedAt<45000
+ function countState(count){
+  if(!top||!box.isConnected)return
+  const ok=Number.isInteger(count),failed=count===null
+  headline.dataset.state=failed?'error':!ok?'loading':count?'waiting':'empty'
+  number.textContent=ok?'承認待ち '+count+'件':failed?'件数を確認できません':'承認待ちを確認中…'
+  hint.textContent=failed?'再確認する':'申請一覧へ'
+ }
+ if(top){
+  number=make('strong');hint=make('span')
+  headline=button('',()=>{
+   if(!box.isConnected)return
+   if(!box.open)box.open=true
+   else if(!fresh())load()
+   summary.focus({preventScroll:true});box.scrollIntoView({block:'start'})
+  })
+  box.id='cardReviewList'
+  headline.setAttribute('aria-controls',box.id)
+  headline.append(make('span','配信出席カード背景'),number,hint)
+  top.replaceChildren(headline)
+ }
  async function api(d){
   const controller=new AbortController(),stop=setTimeout(()=>controller.abort(),12000)
   try{
@@ -158,26 +181,35 @@ function render(root,auth,owner,people){
   }finally{clearTimeout(stop)}
  }
  async function run(fn){
-  if(running||!box.isConnected||!box.open)return
+  if(running||!box.isConnected||(!top&&!box.open))return
   const i=++gen;running=true;status.textContent='確認しています…';inner.inert=true
   try{const result=await fn(i);if(live(i))status.textContent=result||''}
   catch(e){
    if(live(i)){
+    if(top){lastList=null;countState(null)}
     const msg={request400:'入力内容を確認してください。',request403:'ログインし直してからご確認ください。',request409:'変更が重なりました。最新の状態でやり直してください。',request429:'操作が続いています。画像の申請は1日4回までです。'}
     status.textContent=msg[e.message]||'結果を確認できません。再送する前に、現在の状態をご確認ください。'
     inner.replaceChildren(button('最新の状態を確認',load))
    }
-  }finally{if(i===gen){running=false;inner.inert=false}}
+  }finally{if(i===gen){running=false;inner.inert=false;if(top&&live(i)&&box.open&&lastList&&!inner.childElementCount)manager(lastList)}}
  }
  function load(){return run(refresh)}
  async function refresh(i){
+  if(top){lastList=null;countState()}
   const d=await api(admin?{action:'list'}:{action:'read',id:owner})
   if(!live(i))return
   inner.replaceChildren()
-  if(admin)manager(d);else personal(d,i)
+  if(top){
+   if(!Array.isArray(d.items)||!d.items.every(v=>v&&[0,1,true,false].includes(v.pending)))throw Error('invalid list')
+   const pending=d.items.filter(v=>v.pending).length
+   lastList={...d,pending};loadedAt=Date.now()
+   countState(pending)
+   if(box.open)manager(lastList)
+  }else if(admin)manager(d);else personal(d,i)
  }
  function commit(d,msg){
   return run(async i=>{
+   if(top){lastList=null;countState()}
    await api(d);if(!live(i))return
    await refresh(i);return msg
   })
@@ -199,12 +231,12 @@ function render(root,auth,owner,people){
   const toggle=button(d.enabled?'個別背景をすべてOFF':'個別背景をON',()=>{
    if(confirm(d.enabled?'全員を配信者の柄に戻します。登録内容は保存したままです。':'承認済みの有効な画像と公式柄を再び配信に使いますか？'))commit({action:'toggle',enabled:!d.enabled,gate:d.gate},'全体設定を保存しました。')
   })
-  inner.append(make('h3','個別背景 '+(d.enabled?'ON':'OFF')+'　申請中 '+d.items.filter(x=>x.pending).length+'件'),blurb('自作画像は原寸とカードの両方を確認してください。権利・個人情報・配信に不向きな内容が気になる場合は承認しないでください。'),toggle,button('一覧を更新',load))
+  inner.append(make('h3','個別背景 '+(d.enabled?'ON':'OFF')+'　申請中 '+(d.pending??d.items.filter(x=>x.pending).length)+'件'),blurb('自作画像は原寸とカードの両方を確認してください。権利・個人情報・配信に不向きな内容が気になる場合は承認しないでください。'),toggle,button('一覧を更新',load))
   const detail=make('div');inner.append(detail)
   for(const v of d.items){
    const who=people().find(p=>p.id===v.id)?.name||'無効なアカウント'
    inner.append(button(who+' ／ '+(v.pending?'申請中':v.approved?'承認済み':official.get(v.fallback)||'確認')+'　確認',()=>run(async i=>{
-    const view=await api({action:'review',id:v.id});if(!live(i))return
+    const view=await api({action:'review',id:v.id});if(!live(i)||!box.open)return
     const base={id:v.id,gate:view.gate,revision:view.revision}
     detail.replaceChildren(make('h3',who+' ／ 版 '+view.revision),blurb('公式柄　'+official.get(view.fallback)))
     if(!view.active)detail.append(blurb('無効または認証が変更されたため配信対象外です。'))
@@ -268,7 +300,17 @@ function render(root,auth,owner,people){
     blurb('申請中は今の柄を維持します。承認から180日間有効です。撤回後も過去の配信映像には残る場合があります。'),send)
   inner.append(upload)
  }
- box.ontoggle=()=>{if(box.open)load();else{gen++;running=false;inner.inert=false;inner.replaceChildren();status.textContent=''}}
+ box.ontoggle=()=>{
+  if(top){
+   if(!box.isConnected)return
+   if(!box.open){inner.replaceChildren();status.textContent='';return}
+   if(running)return
+   if(fresh()){inner.replaceChildren();manager(lastList)}
+   else load()
+  }else if(box.open)load()
+  else{gen++;running=false;inner.inert=false;inner.replaceChildren();status.textContent=''}
+ }
+ if(top)load()
 }
 window.card312={render};
 })();

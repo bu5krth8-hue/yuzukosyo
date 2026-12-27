@@ -3,7 +3,22 @@
  const emergency=action=>action==='disable'||action==='logout_all';
  const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
  function secretsText(){return credentials.map(p=>'【'+p.name+' さん用 / @'+p.login+'】\nログイン先：https://yuzukosyo.pages.dev/account.html\n秘密のパス：'+p.pass+'\n他の方へ渡さないでください。').join('\n\n────────────────\n\n');}
+ let reviewReady=false
+ function resetReview(){
+  reviewReady=false
+  $('reviewTop').replaceChildren()
+  $('card312').replaceChildren()
+ }
+ function mountReview(){
+  if(!reviewReady||!key||busy||$('management').hidden||$('card312').firstChild||!window.card312)return
+  const ticket=epoch
+  window.card312.render($('card312'),()=>{
+   if(ticket!==epoch||!key||busy)throw Error('closed')
+   return {Authorization:'Bearer '+key}
+  },null,()=>players,$('reviewTop'))
+ }
  function draw(){
+  mountReview()
   const q=$('accountSearch').value.trim().replace(/^@/,'').toLowerCase(),list=players.filter(p=>p.name.toLowerCase().includes(q)||(p.login||'').toLowerCase().includes(q));page=Math.min(page,Math.max(0,Math.ceil(list.length/30)-1));
   $('accountCounts').textContent=players.length+'人 / 未発行 '+players.filter(p=>!p.issued).length+'人 / 停止中 '+players.filter(p=>p.issued&&!p.active).length+'人';$('accountList').replaceChildren();
   for(const p of list.slice(page*30,(page+1)*30)){
@@ -27,12 +42,8 @@
   if(max>1){const prev=node('button','← 前へ'),next=node('button','次へ →');prev.disabled=page===0;next.disabled=page+1>=max;prev.onclick=()=>{page--;draw();};next.onclick=()=>{page++;draw();};$('accountPager').append(prev,node('span',(page+1)+' / '+max),next);}
  }
  async function api(body){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000),ticket=epoch,auth=key;try{const r=await fetch('api/rpg-account-admin',{method:body?'POST':'GET',cache:'no-store',signal:c.signal,headers:{Authorization:'Bearer '+auth,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(ticket!==epoch)throw Error('view_closed');if(!r.ok||!d.ok){const e=Error(d.error||'unavailable');e.status=r.status;throw e;}return d;}finally{clearTimeout(timer);}}
- async function reload(){const d=await api();players=[...d.players,...d.orphaned.map(p=>({...p,name:'同期一覧外：'+p.id.slice(0,12),issued:true,orphan:true}))];$('management').hidden=false;$('adminLogin').hidden=true;draw();
-  const ticket=epoch
-  if(window.card312&&$('card312'))window.card312.render($('card312'),()=>{
-   if(ticket!==epoch||!key||busy)throw Error('closed')
-   return {Authorization:'Bearer '+key}
-  },null,()=>players)
+ async function reload(){let d;try{d=await api()}catch(e){resetReview();if(key&&e.status!==401&&e.status!==403&&!$('management').hidden)$('reviewTop').textContent='配信出席カード背景　件数を確認できません。「一覧を更新」で再確認してください。';throw e;}players=[...d.players,...d.orphaned.map(p=>({...p,name:'同期一覧外：'+p.id.slice(0,12),issued:true,orphan:true}))];$('management').hidden=false;$('adminLogin').hidden=true;draw();
+  resetReview();reviewReady=true
  }
  function operationError(e){return e.status===401?'認証できません。管理画面を閉じてキーを確認してください。':e.message==='identity_sync_required'?'配布先の英語IDが未同期です。情報同期コードの実行を確認してください。':e.message==='already_issued'?'すでに発行されています。一覧を更新してください。':e.message==='account_changed'?'別の操作でアカウントが更新されました。一覧を更新し、状態を確認してから操作してください。':e.message==='version_required'?'管理ページをCtrl＋F5で再読み込みしてください。表示中のパスがあれば先に保存してください。':'結果を確認できません。一覧を更新してください。発行済みでパスを受け取れなかった場合は再発行します。';}
  async function mutate(body){
@@ -43,8 +54,8 @@
    try{await reload();}catch(e){if(ticket===epoch)$('adminStatus').textContent=message+' 一覧の再取得だけに失敗しました。'+(credentials.length?'表示中のパスを先に保存してください。':'「一覧を更新」で確認してください。');}
   }catch(e){if(ticket===epoch)$('adminStatus').textContent=operationError(e);}finally{if(ticket===epoch){busy=false;draw();}}
  }
- function closeManagement(message){$('card312')?.replaceChildren();epoch++;key='';players=[];credentials=[];page=0;busy=false;$('adminKey').value='';$('credentials').textContent='';$('credentialPanel').hidden=true;$('savedPasses').checked=false;$('clearPasses').disabled=true;$('accountList').replaceChildren();$('management').hidden=true;$('adminLogin').hidden=false;$('connect').disabled=false;$('pendingNotice').textContent='';$('adminStatus').textContent=message;}
- $('adminLogin').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const ticket=epoch;key=$('adminKey').value.trim();$('adminKey').value='';busy=true;$('connect').disabled=true;try{await reload();$('adminStatus').textContent='管理画面を開きました。';}catch(e){if(ticket===epoch){key='';$('adminStatus').textContent=e.status===401?'管理専用トークンを確認してください。':e.message==='snapshot_required'?'RPG情報の初回同期を待っています。':'接続できません。管理用Secretと追加SQLを確認してください。';}}finally{if(ticket===epoch){busy=false;$('connect').disabled=false;draw();}}});
+ function closeManagement(message){resetReview();epoch++;key='';players=[];credentials=[];page=0;busy=false;$('adminKey').value='';$('credentials').textContent='';$('credentialPanel').hidden=true;$('savedPasses').checked=false;$('clearPasses').disabled=true;$('accountList').replaceChildren();$('management').hidden=true;$('adminLogin').hidden=false;$('connect').disabled=false;$('pendingNotice').textContent='';$('adminStatus').textContent=message;}
+ $('adminLogin').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const ticket=epoch;key=$('adminKey').value.trim();$('adminKey').value='';busy=true;$('connect').disabled=true;try{await reload();$('adminStatus').textContent='管理画面を開きました。';}catch(e){if(ticket===epoch){key='';$('adminStatus').textContent=e.status===401?'管理専用トークンを確認してください。':e.message==='snapshot_required'?'RPG情報の初回同期を待っています。':'接続できません。管理用Secretと追加SQLを確認してください。';}}finally{if(ticket===epoch){busy=false;$('connect').disabled=false;draw();if(key)$('reviewTop').scrollIntoView({block:'start'});}}});
  $('reload').onclick=async()=>{if(busy)return;const ticket=epoch;busy=true;draw();try{await reload();$('adminStatus').textContent=credentials.length?'一覧を更新しました。発行したパスを保存してください。':'一覧を更新しました。';}catch(e){if(ticket===epoch)$('adminStatus').textContent='一覧を更新できませんでした。';}finally{if(ticket===epoch){busy=false;draw();}}};
  $('issueMissing').onclick=()=>mutate({action:'issue_missing'});$('accountSearch').addEventListener('input',()=>{page=0;draw();});
  $('savedPasses').onchange=()=>{$('clearPasses').disabled=!$('savedPasses').checked;};$('clearPasses').onclick=()=>{if(!$('savedPasses').checked)return;credentials=[];$('credentials').textContent='';$('credentialPanel').hidden=true;draw();};
