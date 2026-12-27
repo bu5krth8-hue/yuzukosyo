@@ -695,3 +695,39 @@ html[data-yuzu-theme] .theme-control-grid .theme-pick-btn span{color:#fff!import
 .footer-links a,.footer-links a:visited{color:var(--text,#f7ecff);text-underline-offset:.2em}
 
 .updates-page .topbar a,.updates-page .topbar a:visited{color:var(--text,#f7ecff);text-underline-offset:.2em}
+
+/* Single return links sit below the fixed menu and member buttons. */
+body > .topbar.return-row{
+  position:relative!important;inset:auto!important;transform:none!important;
+  width:min(1120px,92%)!important;height:auto!important;min-height:44px;
+  display:flex!important;justify-content:flex-start!important;margin:4px auto 0!important;
+  padding:0!important;z-index:2!important
+}
+body > .return-row > a:only-child{
+  position:static!important;display:inline-flex!important;align-items:center;justify-content:center;
+  font:600 15px/1.4 system-ui,sans-serif!important;min-height:44px!important;width:auto!important;
+  padding:8px 16px!important;color:#fff7ee!important;background:#352948!important;
+  border:1px solid #aa83aa!important;border-radius:24px!important;text-decoration:none;white-space:nowrap!important;max-width:100%!important;flex:none!important;height:auto!important;box-sizing:border-box
+}
+body > .return-row > a:focus-visible,#footerSecretTrigger:focus-visible{outline:3px solid #ffe29c;outline-offset:3px}
+body .return-row + main.sub-page{padding-top:24px!important}
+body .return-row + main .sub-hero{padding-top:4px!important;margin-top:0!important;min-height:0!important}
+/* Month grids only. Keep the small welcome preview and saved files unchanged. */
+:is(#stampMonths,#stampHistoryMonths) .stamp-day.is-future{opacity:.73;border-style:dashed}
+:is(#stampMonths,#stampHistoryMonths) .stamp-weekday{font-size:13px}
+@media(max-width:760px){
+  :is(#stampMonths,#stampHistoryMonths) .stamp-day>span{
+    top:1px;left:0;width:100%;text-align:center;font-size:12px;line-height:1;letter-spacing:normal
+  }
+  :is(#stampMonths,#stampHistoryMonths) .stamp-day.is-stamped:not(.has-portrait)::after{inset:14px 2px 2px}
+}
+#footerSecretTrigger{min-width:44px;min-height:44px;color:#eadbff}
+@media(max-width:600px){
+  .return-row + main :is(.sub-page-title,.gear-market-title,.update-history-card h3,.update-history-lead){text-wrap:balance}
+  body.updates-page .update-history-list strong{display:block;text-wrap:balance;letter-spacing:normal;font-size:16px;line-height:1.65}
+  #stampHistoryPage .stamp-history-list-head h2{text-wrap:balance;font-size:clamp(19px,5.8vw,24px)}
+  #visitStamp .stamp-share-row>p,#visitStamp .stamp-replay-text small{font-size:13px;line-height:1.6}
+  .return-row + main .gear-market-title{font-size:clamp(19px,5.8vw,24px)!important}
+  .return-row + main .sub-page-title{font-size:clamp(24px,7.1vw,32px)!important}
+  .return-row ~ footer .footer-links a{display:inline-flex;align-items:center;min-height:44px}
+}

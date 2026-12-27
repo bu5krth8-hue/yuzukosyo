@@ -10,3 +10,5 @@ article { display: grid; align-content: start; gap: .6rem; padding: 1rem; backgr
 article h2, article p { margin: 0; overflow-wrap: anywhere; }
 article h2 { font-size: 1.1rem; }
 article[data-winner="true"] { border: 2px solid #327454; }
+
+main > nav > a{display:inline-flex;min-height:44px;align-items:center}

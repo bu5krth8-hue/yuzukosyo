@@ -43,3 +43,56 @@ main :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid
   #stageSettings>p{font-size:1rem;line-height:1.75}
   #legacyStatus .activity strong{display:block;line-height:1.55}
 }
+
+/* Keep the quick menu clear of the target when following an RPG link. */
+@media screen {
+  html.yuzu-bar-page .journey-page #game > [data-pane]{scroll-margin-top:66px}
+  body:has(.records-tabs) main > .panel[id]{scroll-margin-top:80px}
+  body > header:not([class]) > a:not([hidden]),
+  body main.guide section.panel > a:not([hidden]),body:has(.records-tabs) footer p a,
+  body #feedback p > a.mini-btn,.town-page #questContribution > a.mini-btn,
+  body main:has(#removeAvatar) :is(.hero,.activity-rule) a[href^="/idle-world"],
+  .town-page :is(.section-heading,.town-footer) a,
+  .town-page .panel > a:not([hidden]),
+  nav[aria-label="ページ移動"] > a,
+  body main p > a.primary-link:not([hidden]),.guide-contents li > a{
+    display:inline-flex;align-items:center;min-height:44px;max-width:100%;line-height:1.5
+  }
+  body.journey-page article.entry button:not([hidden]){min-height:44px}
+  #home > #avatar{display:block;margin-bottom:12px}
+  #home > #removeAvatar + a,main:has(#removeAvatar) > p:last-of-type > a{
+    display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;margin-top:8px
+  }
+  .town-page nav a{min-width:44px;justify-content:center}
+  body main .guide-contents li{padding-block:2px}
+  body main .guide-contents li > a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  html.yuzu-bar-page body:is(.journey-page,:has(> .guide-return),:has(.records-tabs))::before{
+    content:"";position:fixed;inset:0 0 auto;height:calc(64px + env(safe-area-inset-top));
+    background:#193e36;z-index:4;pointer-events:none
+  }
+  html.yuzu-bar-page body > .guide-return{
+    display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;
+    padding:0 8px;white-space:nowrap;font-size:14px;line-height:1.4;
+    top:calc(10px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;transform:translateX(-50%);
+    background:#fff3cd;color:#193e36!important
+  }
+  html.yuzu-bar-page body:has(dialog[open]) > .guide-return{visibility:hidden}
+  body main .guide-contents a{text-wrap:balance}
+  body main.guide summary,body .bond-panel summary{min-height:44px;padding-block:8px}
+}
+@media screen and (max-width:700px){
+  body > header:not([class]){height:auto;padding-block:8px;row-gap:4px}
+  body > header:not([class]) > a{font-size:15px}
+  body.journey-page > header{gap:4px 10px;flex-wrap:wrap;justify-content:space-between}
+  body.journey-page > header .private{font-size:13px}
+  body.journey-page > header a:last-child{margin-left:0}
+  body.journey-page .eyebrow{font-size:12px}
+  .guide .hero h1,main.guide h1{font-size:clamp(24px,6vw,32px);text-wrap:balance}
+  .guide .guide-contents ol{padding-inline-start:1.6em}
+  body:has(.records-tabs) main > .panel[id]{scroll-margin-top:78px}
+  body main #refresh,body main #recoveryLoad{scroll-margin-top:12px}
+}
+@media screen and (max-width:385px){
+  body.journey-page > header .private{order:1;flex-basis:100%;text-align:center}
+  html.yuzu-bar-page .journey-page #game > [data-pane]{scroll-margin-top:116px}
+}

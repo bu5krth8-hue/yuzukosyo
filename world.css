@@ -36,3 +36,5 @@ small{font-size:16px;line-height:1.85}
 #objectiveText{font-size:18px;line-height:1.9}
 
 :root{--muted:#c1cbc8}
+
+header.top > a{display:inline-flex;min-height:44px;align-items:center}
