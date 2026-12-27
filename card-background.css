@@ -1,0 +1,19 @@
+.wall312{margin:16px 0;min-width:0;max-width:100%;background:#fffdf6;color:#263a3e;border:1px solid #c4cbbd;border-radius:16px;overflow-wrap:anywhere;text-align:left;font-size:16px;line-height:1.65}
+.wall312,.wall312 *{box-sizing:border-box}
+.wall312 summary,.wall312 .wall-body summary{cursor:pointer;padding:13px 14px;min-height:48px;font-weight:700;color:#14504a;background:#e7f2e8;border-radius:14px}
+.wall312 .wall-inner{padding:0 clamp(8px,2.5vw,20px) 15px}
+.wall312 .wall-inner :is(h3,h4,label,p){display:block;color:#263a3e!important;padding:0;background:none;margin:.6em 0;font-size:1em;text-align:left;letter-spacing:normal}
+.wall312 .wall-inner :is(h3,h4){font-size:1.1em;font-weight:bold}
+.wall312 .wall-inner .wall-message:empty{display:none}
+.wall312 .wall-inner .wall-message{font-weight:bold;color:#77390c!important}
+.wall312 .wall-block{margin:16px 0;padding:10px 0;border-top:1px solid #c4cbbd}
+.wall312 .wall-demo{width:100%;max-width:520px;margin:12px auto;position:relative;overflow:hidden;border-radius:9px}
+.wall312 .wall-inner :is(input[type=file],select,button){width:100%;max-width:100%;min-width:0;min-height:46px;font:inherit;height:auto;background:#fff;border:1px solid #5e7971;color:#123e39!important;white-space:normal;text-align:center;display:block;border-radius:10px;margin:8px 0;padding:8px;box-shadow:none}
+.wall312 .wall-inner select{text-align:left}
+.wall312 .wall-inner button{cursor:pointer;font-weight:700}
+.wall312 .wall-inner button.wall-main{background:#125747;color:white!important}
+.wall312 .wall-inner button:disabled{opacity:1;background:#e4e6e6;color:#565858!important;cursor:default}
+.wall312 .wall-inner .wall-check{display:flex;align-items:start;gap:10px;padding:6px 0;cursor:pointer}
+.wall312 .wall-inner input[type=checkbox]{width:21px;min-width:21px;min-height:21px;flex:none;height:21px;margin:3px 0;appearance:auto}
+.wall312 details{padding-top:8px}
+.wall312 :focus-visible{outline:3px solid #a14d08;outline-offset:2px}

@@ -24,17 +24,18 @@
  }
  window.addEventListener('pageshow',e=>{if(e.persisted){lookGeneration++;lookLoading=false;displayedLook='';check();}});
  let callOwner='',callKey='';
- function hideCall(){callOwner=callKey='';$('myCall')?.replaceChildren()}
+ function hideCall(){$('card312')?.replaceChildren();callOwner=callKey='';$('myCall')?.replaceChildren()}
  window.addEventListener('pagehide',hideCall);
  window.addEventListener('pageshow',e=>{if(e.persisted)check()});
  document.addEventListener('yuzu:auth-changed',hideCall);
  function loggedOut(){hideCall();lookGeneration++;lookLoading=false;displayedLook='';welcome();$('accountHero').hidden=false;retry.hidden=false;$('myLook').replaceChildren();document.dispatchEvent(new CustomEvent('yuzu-account',{detail:{id:null}}));csrf='';$('myPanel').hidden=true;$('loginPanel').hidden=false;$('myName').textContent='';$('myMetrics').replaceChildren();$('mySummary').textContent='';$('myJob').textContent='';$('myUpdated').textContent='';}
  function draw(d){if(!d.authenticated){loggedOut();$('accountStatus').textContent='秘密のパスを入力してください。';return;}if(csrf!==d.csrf){lookGeneration++;lookLoading=false;displayedLook='';welcome();$('myLook').replaceChildren();}csrf=d.csrf;$('accountHero').hidden=true;retry.hidden=true;document.dispatchEvent(new CustomEvent('yuzu-account',{detail:{id:d.profile?.id||null}}));$('loginPanel').hidden=true;$('myPanel').hidden=false;revealStatus();const p=d.profile;
   if(!p?.id)hideCall();
-  else if(window.mikanCall&&$('myCall')&&(callOwner!==p.id||callKey!==csrf)){
+  else if((callOwner!==p.id||callKey!==csrf)){
    hideCall();callOwner=p.id;callKey=csrf;
    const proof=csrf;
-   window.mikanCall.mount($('myCall'),p.id,d=>window.mikanCall.request(d,{'X-RPG-CSRF':proof}));
+   if(window.card312&&$('card312'))window.card312.render($('card312'),()=>({'X-RPG-CSRF':proof}),p.id)
+   if(window.mikanCall&&$('myCall'))window.mikanCall.mount($('myCall'),p.id,d=>window.mikanCall.request(d,{'X-RPG-CSRF':proof}));
   }
   accountLook(csrf,p?.id);if(!p){$('myName').textContent='ログイン済み';$('myMetrics').replaceChildren();$('mySummary').textContent='配信側の次回同期を待っています。';$('myJob').textContent='';$('myUpdated').textContent='';$('accountStatus').textContent='ログインしています。';return;}$('myName').textContent=p.name;$('mySummary').textContent='Lv.'+p.level+' '+p.rank+' / 称号：'+(p.title||'なし');const dl=document.createElement('dl');for(const [name,value]of [['累計EXP',fmt(p.exp)],['🪙柚コイン',fmt(p.coin)],['ボス攻撃力',p.attack],['冒険職',p.job],['冒険参加',fmt(p.adventures)],['冒険踏破',fmt(p.returns)],['ボス討伐',fmt(p.bossKills)],['対人戦',p.wins+'勝 '+p.losses+'敗 '+p.draws+'分'],['救助成功',fmt(p.rescues)]]){const box=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;box.append(dt,dd);dl.append(box);}$('myMetrics').replaceChildren(dl);$('myJob').textContent='冒険能力：'+p.jobStats;$('myUpdated').textContent='配信データ：'+new Date(d.capturedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+'（日本時間）';$('accountStatus').textContent='ログイン中です。';}
  async function api(action,method='GET',body){const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);try{const r=await fetch('api/rpg-account?action='+action,{method,cache:'no-store',credentials:'same-origin',signal:c.signal,headers:method==='POST'?{'Content-Type':'application/json','X-RPG-CSRF':csrf}:{},...(body===undefined?{}:{body:JSON.stringify(body)})});const d=await r.json();if(!r.ok){const e=Error(d.error||'unavailable');e.status=r.status;throw e;}return d;}finally{clearTimeout(timer);}}
