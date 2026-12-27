@@ -145,3 +145,83 @@
 @media(max-width:979px){
  #homeDesk #estateView:target .current-yard{margin-inline:-10px;width:calc(100% + 20px)}
 }
+
+/* Furniture workshop. Floor tiles and hit areas share the same 6 by 4 projection. */
+#homeDesk #interior{container-type:inline-size;min-width:0}
+#interior .workshop-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#homeDesk #interior .workshop-head h3{margin:0;font-size:1.14rem}
+#woodStock,#layoutMode{background:#deedde;color:#174b36;font-weight:750;padding:.25rem .6rem;border-radius:20px;font-size:.92rem}
+#layoutMode.pending,#buildNote,#homeDesk #roomPending{background:#fff0d4;color:#7c410f}
+#homeDesk #interior .room-guide,#homeDesk #buildNote{font-size:.96rem;color:#38543f;margin:8px 0 0;line-height:1.6}
+#homeDesk #roomPending{padding:9px;font-size:1rem;border-radius:9px}
+#homeDesk #buildNote{color:#7c410f;padding:.6rem;border-radius:8px}
+#homeDesk #buildings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;margin:3px 0 16px}
+#homeDesk #buildings .room-card{
+ min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px;
+ background:#fffef9;color:#183e32;border:1px solid #d5dbc6;border-radius:14px;padding:10px;box-shadow:none
+}
+#homeDesk .room-card h4{display:flex;align-items:center;justify-content:center;gap:7px;font-size:1.07rem;line-height:1.35;margin:0 0 4px;flex-wrap:wrap}
+#homeDesk .room-card .furniture-sprite{position:static;display:block;width:clamp(40px,16cqi,58px);height:auto;aspect-ratio:1;flex:none;filter:drop-shadow(0 2px 1px #543d2533)}
+#homeDesk .room-card :is(.item-cost,.item-state){display:block;text-align:center;font-size:.91rem;line-height:1.45;color:#425847;word-break:keep-all}
+#homeDesk .room-card .item-state{font-weight:730;color:#21603c;margin-bottom:6px}
+#homeDesk .room-card .need{color:#933b0a}
+#homeDesk .room-card :is(a,button),#layoutTools :is(#layoutSave,#layoutReset,.room-controls button){
+ display:flex;align-items:center;justify-content:center;width:100%;margin:0;min-height:44px;min-width:0;
+ padding:8px 4px;border-radius:10px;font:700 .96rem/1.4 system-ui,sans-serif;text-align:center;
+ background:#eff6eb;color:#174933;border:1px solid #9ebda4;text-decoration:none;cursor:pointer;box-shadow:none;word-break:keep-all
+}
+#homeDesk .room-card :is(a,button){margin-top:auto}
+#homeDesk .room-card a{font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+#homeDesk .room-card .make,#homeDesk #layoutSave{background:#20583f;border-color:#20583f;color:white}
+#homeDesk #interior :is(.room-controls button,#layoutSave,#layoutReset,.room-card button):disabled{
+ background:#e9ede5;border-color:#d8ded4;color:#535f56;opacity:1;cursor:default
+}
+#homeDesk #interior :is(.room-card button,.room-card a,.room-controls button,#layoutSave,#layoutReset):hover:not(:disabled){background:#143e2e;color:white}
+#homeDesk #layoutTools{margin-top:12px;padding-top:18px;scroll-margin-top:80px}
+#homeDesk #layoutTools label{display:block;font-size:.94rem;margin:10px 0 4px;font-weight:700}
+#homeDesk #layoutItem{background:white;color:#153e32;font-size:16px;line-height:1.4;min-height:46px;padding:9px;border-radius:10px;border:1px solid #9db79f;width:100%;margin:0}
+#homeDesk #homeView{width:100%;aspect-ratio:1.5;min-height:0;margin:10px 0 0;border-radius:12px;position:relative;overflow:hidden}
+#homeView #layoutPreview,#homeView #furniture,#homeView .house-visits{position:absolute;inset:0!important;margin:0;padding:0;pointer-events:none}
+#homeView #furniture{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:35% repeat(4,16%);gap:0}
+#furniture .placed-item{position:relative;display:flex;align-items:end;justify-content:center;min-height:0;min-width:0;pointer-events:none}
+#homeView .placed-item .furniture-sprite{display:block;position:relative;width:auto;height:96%;max-width:96%;aspect-ratio:1;flex:none;transform-origin:center;filter:drop-shadow(0 1px 1px #37210a80)}
+#homeView :is(.house-visits>img,.house-visits>.rpg-portrait,.room-cast){
+ width:auto;height:15.5%;max-width:16%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none;object-fit:contain
+}
+#homeView .room-cast{display:block}
+#homeView .room-cast>.rpg-portrait{display:grid;place-items:center}
+#homeView .room-cast>.rpg-portrait>.rpg-portrait-sprite{display:block}
+#homeView .room-cast>span:not(.rpg-portrait){position:absolute;right:-15%;bottom:0;font-size:clamp(12px,4cqi,22px)}
+#homeView #layoutGrid{
+ display:grid;position:absolute;z-index:8;inset:35% 0 1%;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));
+ background:none;gap:0;padding:0;margin:0;border:0;border-radius:0;box-shadow:none
+}
+#homeView #layoutGrid button{
+ display:block;min-height:0;min-width:0;width:100%;height:100%;padding:0;margin:0;background:transparent;color:white;
+ border:0;border-radius:5px;box-shadow:inset 0 0 0 1px #fff9df73;cursor:pointer;touch-action:manipulation;transition:none
+}
+#homeView #layoutGrid button:disabled{box-shadow:none;cursor:default}
+#homeView #layoutGrid .occupied[draggable=true]{cursor:grab}
+#homeView #layoutGrid .chosen{box-shadow:inset 0 0 0 2px #fff8bc, inset 0 0 0 4px #236648}
+#homeView #layoutGrid button:focus-visible{outline:3px solid white;outline-offset:-4px;background:#ffeb7a33}
+@media(hover:hover){#homeView #layoutGrid button:not(:disabled):hover{background:#fff2a43d;outline:2px solid #fff6ad;outline-offset:-2px}}
+#homeDesk #layoutStatus{font-size:.96rem;line-height:1.45;min-height:1.5em;margin:9px 0;text-align:center;color:#224c39;font-weight:700}
+#interior .room-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0;gap:8px}
+#homeDesk #interior :is(#livingBlueprints,#roomDecor) :is(button,input,select){max-width:100%;box-sizing:border-box;font-size:1rem}
+#homeDesk #interior :is(#roomMood,#roomDetails){font-size:.94rem;color:#304e40}
+#homeDesk #interior .inventory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:979px){#homeDesk #interior{margin-inline:-10px}}
+@container(max-width:390px){
+ #homeDesk #homeView{aspect-ratio:1.3;min-height:216px;background-size:auto 100%;background-position:center}
+ #homeDesk #buildings{gap:7px}
+ #homeDesk #buildings .room-card{padding:9px 6px}
+ #homeDesk .room-card h4{font-size:1rem}
+}
+@container(max-width:280px){
+ #homeDesk #buildings{grid-template-columns:1fr}
+ #homeDesk #buildings .room-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:4px}
+ #homeDesk .room-card h4{flex-direction:column;grid-row:1/4;gap:2px;margin:0}
+ #homeDesk .room-card .item-state{margin:0}
+ #homeDesk .room-card :is(a,button){font-size:.92rem}
+ #homeDesk #homeView{width:calc(100% + 16px);margin-inline:-8px}
+}

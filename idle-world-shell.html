@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#173f38"><title>柚の世界｜ログインして遊ぶ放置RPG</title><link rel="stylesheet" href="idle-world.css?v=308"><link rel="stylesheet" href="rpg-world-theme.css?v=310"><link rel="stylesheet" href="rpg-character.css?v=295"><link rel="stylesheet" href="rpg-guide.css?v=284"><link rel="stylesheet" href="idle-estate.css?v=314"><script src="/yuzu-access.js?v=1" defer></script><link rel="stylesheet" href="/rpg-paths.css?v=309"></head><body class="journey-page">
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#173f38"><title>柚の世界｜ログインして遊ぶ放置RPG</title><link rel="stylesheet" href="idle-world.css?v=308"><link rel="stylesheet" href="rpg-world-theme.css?v=310"><link rel="stylesheet" href="rpg-character.css?v=295"><link rel="stylesheet" href="rpg-guide.css?v=284"><link rel="stylesheet" href="idle-estate.css?v=315"><script src="/yuzu-access.js?v=1" defer></script><link rel="stylesheet" href="/rpg-paths.css?v=309"></head><body class="journey-page">
 <header><a href="index.html">柚胡椒の秘密基地</a><span class="private" id="privateRelease">秘密のパスでログイン</span><a href="account.html">マイページ</a></header>
 <main><div class="journey-title"><h1>柚の世界</h1><a href="/rpg-guide">遊び方</a></div>
 <p id="status" role="status" aria-live="polite">本人のログインを確認しています…</p><div class="toolbar"><button id="refresh">最新の状態にする</button><span id="saved">未確認</span></div>
@@ -43,10 +43,35 @@
     <details class="house-fold"><summary>外観と色を変える</summary><div id="livingExterior"></div></details>
    </div>
    <div id="interior" data-home-panel hidden>
-    <h3>家具・内装</h3><p class="room-saved">保存した家具の配置</p><div id="homeView" class="home-view" aria-label="住まいのイメージ"><span class="house">⌂</span><div id="furniture"></div></div>
-    <a class="arrange" href="#layoutTools">家具の配置を編集</a><p id="roomMood"  class="mood-line"></p><div id="roomDetails"></div><details><summary>壁・床・家具の色</summary><div id="roomDecor"></div></details>
-    <h3>家具を作る</h3><div id="buildings" class="actions"></div><details id="layoutTools"><summary>家具を配置する</summary><p class="muted">家具を選んで、置く場所を押してください。配置を保存するまで確定しません。</p><label>動かす家具<select id="layoutItem"></select></label><div class="layout-preview" aria-label="家具の配置プレビュー"><div id="layoutPreview"></div></div><div id="layoutGrid"></div><p id="layoutStatus" role="status"></p><button id="layoutSave">配置を保存</button><button id="layoutUndo">ひとつ戻す</button><button id="layoutRedo">やり直す</button><button id="layoutRotate">選んだ家具を回転</button><button id="layoutStore">選んだ家具を収納</button><button id="layoutReset">保存した配置へ戻す</button></details>
-    <div id="livingBlueprints"></div>
+    <div class="workshop-head"><h3>家具・内装</h3><span id="woodStock"></span></div>
+    <p class="room-guide">作ると空きマスに自動で置きます。持っている家具の移動や収納に木材は使いません。</p>
+    <a class="arrange" href="#layoutTools">家具の配置を編集 ↓</a>
+    <div id="buildings" aria-label="家具の一覧"></div>
+    <p id="buildNote" role="status" hidden></p>
+    <section id="layoutTools" aria-labelledby="arrangeTitle">
+     <div class="workshop-head"><h3 id="arrangeTitle">家具を配置する</h3><span id="layoutMode"></span></div>
+     <label for="layoutItem">動かす家具</label>
+     <select id="layoutItem"></select>
+     <p class="room-guide" id="placeHint">家具を選んで、部屋の空いたマスをタップ。最後に「配置を保存」を押します。</p>
+     <div id="homeView" class="home-view" role="group" aria-describedby="placeHint">
+      <div id="layoutPreview" aria-hidden="true"><div id="furniture"></div></div>
+      <div id="layoutGrid" role="group" aria-label="置く場所・横6列、縦4行"></div>
+     </div>
+     <p id="roomPending" role="status" hidden>保存結果をまだ確認できません。ページ上部の「未確認の操作を再確認」を押してください。</p>
+     <p id="layoutStatus" role="status"></p>
+     <button type="button" id="layoutSave">配置を保存</button>
+     <div class="room-controls">
+      <button type="button" id="layoutUndo">ひとつ戻す</button>
+      <button type="button" id="layoutRedo">やり直す</button>
+      <button type="button" id="layoutRotate">90° 回転</button>
+      <button type="button" id="layoutStore">収納する</button>
+     </div>
+     <button type="button" id="layoutReset">保存した配置へ戻す</button>
+    </section>
+    <p id="roomMood" class="mood-line"></p>
+    <details class="house-fold" id="decorOptions"><summary>壁・床・家具の色</summary><div id="roomDecor"></div></details>
+    <details class="house-fold"><summary>配置の設計図を保存・読み込み</summary><div id="livingBlueprints"></div></details>
+    <details class="house-fold"><summary>保存済みの家具・素材・暮らしの記録</summary><div id="roomDetails"></div></details>
    </div>
    <div id="inviteZone" data-home-panel hidden><section id="visitors" hidden class="visitors" aria-labelledby="visitTitle">
  <h3 id="visitTitle">仲間を招く</h3>
@@ -78,4 +103,4 @@
 <div class="path-links"><a href="/play#collection">収集品を見る</a><a href="/play#journey">過去の旅の記録</a></div>
 <details id="skillsArchive" hidden><summary>以前の職業熟練度と受取履歴</summary><div id="pastProgress"></div></details><div class="fields"><label>記録を検索<input id="search" placeholder="街道、庭、増築など" maxlength="100"></label><label class="check"><input type="checkbox" id="favorites">お気に入りだけ</label></div><details><summary>博物館・人生の節目</summary><div id="livingMuseum"></div><div id="livingMemories"></div></details><div id="events"></div><button id="older">さらに記録を読む</button></section>
 <section class="card" id="paper" data-pane="journal"><p class="eyebrow">YOUR STORY, ON PAPER</p><h2>思い出を画像にする</h2><p>実際に保存した最近の記録から作ります。内容を確認して、必要なときだけ保存・共有できます。</p><button id="paperMake">思い出の画像を確認する</button><p id="paperStatus" role="status"></p><div id="paperPreview"></div><a id="paperDownload" hidden>画像を保存</a> <button id="paperShare" hidden>共有先を選ぶ</button></section><details class="card" data-pane="home"><summary>自動保存と直前5世代のバックアップ</summary><p>復元すると住まいなどは選んだ時点に戻ります。記録済みの出来事と配信のEXP・コインは戻しません。</p><div id="saveBackups"></div></details><details class="card" data-pane="activities" id="syncDetails"><summary>配信への反映状況</summary><p>お金稼ぎの報酬・街への貢献は、帰還後に配信へ同期します。配信側の起動を待つ場合があります。</p><div id="receipts"></div></details><div class="path-links"><a href="#paths">↑ 柚RPGの入口へ</a></div>
-</div><details class="card" id="recoveryPanel"><summary>保存の復旧・困ったとき</summary><p>読み込みできない場合は、直前の保存を確認できます。配信のEXP・コインは変更しません。</p><button id="recoveryLoad">復旧できる保存を確認する</button><div id="recoveryOptions"></div></details></main><footer>柚の世界・冒険と暮らし<br>端末を閉じても保存済みの活動は残ります。通信が戻ったら「最新の状態にする」で再開できます。</footer><script type="module" src="idle-world.js?v=314"></script></body></html>
+</div><details class="card" id="recoveryPanel"><summary>保存の復旧・困ったとき</summary><p>読み込みできない場合は、直前の保存を確認できます。配信のEXP・コインは変更しません。</p><button id="recoveryLoad">復旧できる保存を確認する</button><div id="recoveryOptions"></div></details></main><footer>柚の世界・冒険と暮らし<br>端末を閉じても保存済みの活動は残ります。通信が戻ったら「最新の状態にする」で再開できます。</footer><script type="module" src="idle-world.js?v=315"></script></body></html>

@@ -11,8 +11,8 @@ async function syncVisits(){
   visitModule=ui;ui.mount(csrf);
  }catch{if(turn===visitRequest)$('visitNote').textContent='招待欄を読み込めません。もう一度お試しください。';}
 }
-import {showJourney,clearJourney,routeJourney} from './resident-request.js?v=314';
-import {renderRelease,releaseTick,clearRelease,releaseHasDraft} from './idle-release.js?v=314';
+import {showJourney,clearJourney,routeJourney} from './resident-request.js?v=315';
+import {renderRelease,releaseTick,clearRelease,releaseHasDraft} from './idle-release.js?v=315';
 import {timerRow,updateTimer,duration} from './activity-ui.js?v=280';
 const $=id=>document.getElementById(id),E=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let pending=null;try{pending=JSON.parse(sessionStorage.getItem('yuzuIdlePending271')||'null');}catch{}
@@ -61,11 +61,11 @@ function renderActivities(p,w){
  for(const c of w?.claims||[])if(c.source!=='income')past.append(E('p',date(c.created_at)+'　'+fmt(c.exp)+' EXP・柚コイン '+fmt(c.coins)+'枚　'+({pending:'反映待ち',applied:'反映済み',rejected:'要確認'}[c.status]||'確認中')));
  $('skillsArchive').hidden=!past.childElementCount;
 }
-function renderHome(s,l){$('buildings').replaceChildren();$('furniture').replaceChildren();if(!s){}else{const labels={lamp:'灯り',table:'食卓',flowers:'花壇',books:'本棚'},icons={lamp:'♧',table:'▤',flowers:'✿',books:'▥'};for(const f of s.furniture)$('furniture').append(E('span',icons[f]));$('homeView').setAttribute('aria-label','住まい段階'+s.home+'。'+s.furniture.map(f=>labels[f]).join('、'));for(const [k,cost]of Object.entries({lamp:3,table:4,flowers:2,books:5}))$('buildings').append(button(labels[k]+'（木材'+cost+'）',()=>change('build',{item:k}),s.furniture.includes(k)?'設置済みです。':s.wood<cost?'木材'+cost+'が必要です。':''));}
+function renderHome(s,l){
  const f=l?.families.find(f=>f.id===l.currentFamily);$('family').replaceChildren(E('h3','家族のいる暮らし'),E('p',f?'パートナー：'+f.partner.name+'。家族の記録は既存の人生システムと共通です。':'家族や住居の設定は、これまでのマイページ・人生システムを引き継ぎます。'),Object.assign(E('a','家族の詳細を見る'),{href:'life.html'}));}
 function renderEvents(){const q=$('search').value.trim(),fav=$('favorites').checked,box=$('events');box.replaceChildren();const filtered=allEvents.filter(e=>(!q||e.text.includes(q))&&(!fav||e.favorite));for(const e of filtered.slice(0,visibleEvents)){const r=E('article',undefined,'entry');r.append(E('time',date(e.at_ms)+'（日本時間）'),E('p',e.text),button(e.favorite?'お気に入りを外す':'お気に入り',async()=>{await change('favorite',{tick:e.tick,favorite:!e.favorite});}));box.append(r);}if(!box.children.length)box.append(E('p',q||fav?'読み込んだ記録に該当するものがありません。前の記録も読めます。':'暮らしの記録は30分ごとに届きます。'));
  $('older').hidden=allEvents.length===0||(filtered.length<=visibleEvents&&!moreRecords);}
-function controls(){$('retryPending').hidden=!pending;$('retryPending').disabled=busy;$('pendingStatus').textContent=pending?'前の操作の完了確認を待っています。再確認すると安全に再開できます。':'';for(const b of document.querySelectorAll('button')){b.disabled=busy||!!pending||!!b.dataset.why;if(['refresh','retryPending','recoveryLoad'].includes(b.id)){b.disabled=busy;continue;}if(['begin','settings'].includes(b.id))b.disabled=busy||!!pending||!csrf;}
+function controls(){$('roomPending').hidden=busy||!pending||!['build','layout','blueprint_save','blueprint_load'].includes(pending?.body?.action);$('retryPending').hidden=!pending;$('retryPending').disabled=busy;$('pendingStatus').textContent=pending?'前の操作の完了確認を待っています。再確認すると安全に再開できます。':'';for(const b of document.querySelectorAll('button')){b.disabled=busy||!!pending||!!b.dataset.why;if(['refresh','retryPending','recoveryLoad'].includes(b.id)){b.disabled=busy;continue;}if(['begin','settings'].includes(b.id))b.disabled=busy||!!pending||!csrf;}
  if(busy)for(const b of document.querySelectorAll('button'))b.disabled=true;}
 function tick(){if(!data)return;releaseTick(now());document.querySelectorAll('[data-activity-start]').forEach(b=>updateTimer(b,now()));for(const r of document.querySelectorAll('[data-mission-end]')){const b=r.querySelector('button');const waiting=now()<Number(r.dataset.missionEnd);
  b.disabled=busy||!!pending||waiting;
