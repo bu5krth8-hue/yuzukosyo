@@ -1,6 +1,14 @@
 import {json} from './town-support.js';
 import {readBody} from './rpg-info.js';
 // Separate opt-in for anonymous stream souvenirs. No relationship, account or profile lookup by a visitor.
+// Named public-chat photos have their own policy. Any existing profile is protected,
+ // including old anonymous-only grants. Never change a viewer's consent or account.
+const protected28="SELECT public_id FROM web_character UNION SELECT public_id FROM rpg_accounts WHERE active IS NOT 1 UNION SELECT substr(key,16) FROM web_rpg_snapshot WHERE key GLOB 'yuzu_photo_opt_*'";
+async function protectedSet28(db){
+ const rows=await db.prepare(protected28+" LIMIT 2001").all();
+ if(!Array.isArray(rows.results)||rows.results.length>2000)throw Error();
+ return new Set(rows.results.map(r=>r.public_id));
+}
 const prefix='yuzu_photo_album_', text=new TextEncoder();
 const sql=" FROM web_rpg_snapshot o JOIN rpg_accounts a ON o.key='yuzu_photo_opt_'||a.public_id JOIN web_character c ON c.public_id=a.public_id WHERE o.key GLOB 'yuzu_photo_opt_*' AND a.active=1 AND c.sprite LIKE '%:public' AND o.value!='null'";
 const clean=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
@@ -34,10 +42,11 @@ async function gallery(db,u){
  const photos=[];
  if(results.length){
   const grants=await db.prepare("SELECT o.value as grantValue"+sql).all();
+  const blocked=results.some(r=>JSON.parse(r.value).named28===true)?await protectedSet28(db):null;
   const active=new Set(grants.results.map(r=>JSON.parse(r.grantValue)));
   for(const row of results){
    const a=JSON.parse(row.value);
-   if(!a.grants?.length||!a.grants.every(g=>clean(g)&&active.has(g)))continue;
+   if(!a.grants?.length||!a.grants.every(g=>clean(g)&&(a.named28===true?!blocked.has(g):active.has(g))))continue;
    if(file){
     const thumb=u.searchParams.has('small');
     const v=await db.prepare("SELECT value FROM web_rpg_snapshot WHERE key=?").bind((thumb?'yuzu_ps_':'yuzu_pf_')+file).first();
@@ -56,6 +65,11 @@ export async function onRequest({request,env}){
   if(request.method!=='POST')return no(405);
   const session=await auth(request,env);if(!session)return no(401);
   const data=await readBody(request,1350000);
+  const named28=data.named28===true;
+  if(data.op==='check'&&named28){
+    const blocked28=await Promise.all([...(await protectedSet28(db))].map(x=>digest(session.key+'.'+x)));
+    return json({ok:true,named28:true,blocked28,eligible:[]});
+  }
   if(data.op==='check'){
    const rows=await db.prepare("SELECT a.public_id as id,o.value as grantValue"+sql+" AND o.captured_at<=? LIMIT 501").bind(session.started).all();
    if(rows.results.length>500)return no(503);
@@ -64,15 +78,15 @@ export async function onRequest({request,env}){
   }
   const {grants,op}=data;
   if(!['web','discord','x'].includes(op)||!Array.isArray(grants)||!grants.length||grants.length>320||grants.some(g=>!clean(g))||new Set(grants).size!==grants.length)return no(400);
-  const guard="(SELECT count(*)"+sql+" AND o.captured_at<=? AND json_extract(o.value,'$') IN (SELECT value FROM json_each(?)))=?";
-  const args=[session.started,JSON.stringify(grants),grants.length];
+  const guard=named28?"NOT EXISTS (SELECT 1 FROM ("+protected28+") WHERE public_id IN (SELECT value FROM json_each(?)))":"(SELECT count(*)"+sql+" AND o.captured_at<=? AND json_extract(o.value,'$') IN (SELECT value FROM json_each(?)))=?";
+  const args=named28?[JSON.stringify(grants)]:[session.started,JSON.stringify(grants),grants.length];
   if(op==='x'){
    const row=await db.prepare('SELECT 1 as ok WHERE '+guard).bind(...args).first();
    return row?.ok?json({ok:true}):no(403);
   }
   const file=(await digest('photo-file.'+session.key)).slice(0,24),key=(op==='web'?prefix:'yuzu_photo_discord_')+file;
   const receipt=token();
-  const meta=op==='web'?{day:day(session.started),file,grants,receipt}:{reserved:true};
+  const meta=op==='web'?{day:day(session.started),file,grants,receipt,named28}:{reserved:true};
   const capacity=op==='web'?" AND (SELECT count(*) FROM web_rpg_snapshot WHERE key GLOB 'yuzu_photo_album_*')<180":"";
   const put=db.prepare('INSERT OR IGNORE INTO web_rpg_snapshot(key,captured_at,value) SELECT ?,?,? WHERE '+guard+capacity).bind(key,session.started,JSON.stringify(meta),...args);
   if(op==='discord'){

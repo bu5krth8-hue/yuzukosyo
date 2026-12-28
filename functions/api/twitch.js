@@ -127,6 +127,15 @@ export async function onRequest(context) {
 
   const liveData = await liveResponse.json();
   const live = liveData.data && liveData.data[0];
+  if(context.request?.url&&new URL(context.request.url).searchParams.get('photo28')==='1'){
+   const at=Date.now();
+   if(Array.isArray(liveData.data)&&liveData.data.length===0)return json({channel:CHANNEL_LOGIN,state:'offline',at});
+   if(liveData.data?.length!==1||!live||live.type!=='live'||live.user_login?.toLowerCase()!==CHANNEL_LOGIN||
+      !/^[1-9][0-9]{0,18}$/.test(live.id)||!/^[1-9][0-9]{0,18}$/.test(live.user_id)||!Number.isFinite(Date.parse(live.started_at)))return json({state:'unknown'});
+   const data=new TextEncoder().encode('photo28.'+live.id+'.'+live.user_id);
+   const proof=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+   return json({channel:CHANNEL_LOGIN,at,state:'live',id:live.id,start:Date.parse(live.started_at),proof});
+  }
 
   let scheduleConfigured = true;
   let scheduleMessage = "配信予定を取得しました";
