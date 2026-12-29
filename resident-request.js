@@ -1,5 +1,5 @@
 import {activityCards} from './activity-status-model.js?v=310';
-import {journeyLoot} from './idle-release.js?v=315';
+import {journeyLoot} from './idle-release.js?v=317';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};

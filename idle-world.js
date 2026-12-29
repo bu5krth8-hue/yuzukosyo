@@ -1,3 +1,4 @@
+import {HOME_MAX} from './home-growth-317.js';
 // Visits are loaded only while looking at a saved home. Do not hold up the game.
 let visitModule,visitRequest=0;
 function forgetVisits(){visitRequest++;visitModule?.clear();}
@@ -11,8 +12,8 @@ async function syncVisits(){
   visitModule=ui;ui.mount(csrf);
  }catch{if(turn===visitRequest)$('visitNote').textContent='招待欄を読み込めません。もう一度お試しください。';}
 }
-import {showJourney,clearJourney,routeJourney} from './resident-request.js?v=315';
-import {renderRelease,releaseTick,clearRelease,releaseHasDraft} from './idle-release.js?v=315';
+import {showJourney,clearJourney,routeJourney} from './resident-request.js?v=317';
+import {renderRelease,releaseTick,clearRelease,releaseHasDraft} from './idle-release.js?v=317';
 import {timerRow,updateTimer,duration} from './activity-ui.js?v=280';
 const $=id=>document.getElementById(id),E=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 let pending=null;try{pending=JSON.parse(sessionStorage.getItem('yuzuIdlePending271')||'null');}catch{}
@@ -30,7 +31,7 @@ const change=(action,extra={})=>api({action,revision:data.revision,requestId:cry
 function button(text,fn,why=''){const b=E('button',text);b.disabled=!!why||busy;b.dataset.why=why;b.title=why;b.onclick=()=>act(fn);if(why)b.setAttribute('aria-label',text+'：'+why);return b;}
 function summary(box,label,value){const e=E('span',label);e.append(E('b',value));box.append(e);}
 function render(){const p=service('explore'),w=service('work'),l=service('life'),s=data.state;
- $('summary').replaceChildren();summary($('summary'),'冒険者',p?.player?'Lv.'+p.player.level:'同期待ち');summary($('summary'),'柚コイン',p?.player?'🪙 '+fmt(p.player.coin):'同期待ち');summary($('summary'),'暮らしの記録',s?fmt(s.ticks)+'件':'これから');summary($('summary'),'住まい',s?'段階 '+s.home+' / 5':'準備中');
+ $('summary').replaceChildren();summary($('summary'),'冒険者',p?.player?'Lv.'+p.player.level:'同期待ち');summary($('summary'),'柚コイン',p?.player?'🪙 '+fmt(p.player.coin):'同期待ち');summary($('summary'),'暮らしの記録',s?fmt(s.ticks)+'件':'これから');summary($('summary'),'住まい',s?'Lv.'+s.home+' / '+HOME_MAX:'準備中');
  $('welcome').hidden=!!s;$('homeDesk').hidden=!s;
  renderActivities(p,w);renderHome(s,l);renderEvents();if(s)renderRelease(data,{button,change,act,timer:timerRow,now,isLocked:()=>busy||!!pending});$('receipts').replaceChildren();for(const c of (p?.commands||[]).filter(c=>c.kind!=='world').slice(0,5))$('receipts').append(E('p',date(c.created_at)+' / '+({pending:'配信への反映待ち',applied:'配信へ反映済み',rejected:'受付できませんでした'})[c.status]));
  for(const c of(w?.claims||[]).slice(0,3))$('receipts').append(E('p',(c.source==='income'?'お金稼ぎ ':'以前の精算 ')+date(c.created_at)+' / EXP '+c.exp+'・🪙'+c.coins+' / '+({pending:'反映待ち',applied:'反映済み',rejected:'確認が必要'})[c.status]));

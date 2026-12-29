@@ -225,3 +225,33 @@
  #homeDesk .room-card :is(a,button){font-size:.92rem}
  #homeDesk #homeView{width:calc(100% + 16px);margin-inline:-8px}
 }
+/* v317. The original five tiles retain their saved paint and scale. */
+#homeDesk .estate-house.mansion{inset:0;width:100%;height:100%;aspect-ratio:auto;pointer-events:none}
+#homeDesk .mansion-core{position:absolute;aspect-ratio:1}
+#homeDesk .mansion>:is(img,canvas){display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;border:0;pointer-events:none}
+#homeDesk .home-growth{padding-top:.55rem;font-size:.9rem;color:#35533f}
+#homeDesk .growth-caption{display:flex;justify-content:space-between;align-items:center;gap:.25rem;flex-wrap:wrap}
+#homeDesk .growth-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:.4rem 0}
+#homeDesk .growth-bar i{height:8px;border-radius:3px;background:linear-gradient(90deg,#26704a var(--done),#d7e1d6 var(--done))}
+#homeDesk .house-name strong{flex:1 1 8em;overflow-wrap:anywhere;line-height:1.45}
+#homeDesk .house-name span{white-space:nowrap}
+#homeDesk .home-past>div{display:block}
+#homeDesk .era-pick{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:.4rem;margin:.6rem 0}
+#homeDesk .era-pick button{min-height:44px;font-size:1.4rem;padding:0}
+#homeDesk .era-pick select{min-width:0;width:100%;min-height:44px}
+#homeDesk .era-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#homeDesk .era-pair figure{min-width:0}
+#homeDesk .era-pair figcaption{font-size:.96rem}
+#homeDesk #estatePreviewSelect{min-width:0;max-width:100%;text-overflow:ellipsis}
+#homeDesk .plan-top:has(.mansion){grid-template-columns:1fr;gap:.4rem}
+#homeDesk .plan-top:has(.mansion) .plan-copy{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem}
+#homeDesk .plan-top:has(.mansion) .plan-copy strong{flex-basis:100%}
+#homeDesk #estatePreviewArt:has(.mansion){width:100%;max-width:420px;margin:auto}
+@media(max-width:480px){
+ #homeDesk .house-name strong{font-size:1.06rem;word-break:auto-phrase}
+ #homeDesk .house-name span{padding:.25rem .5rem}
+ #homeDesk .era-pair figcaption{font-size:.875rem}
+ #homeDesk .growth-caption,#homeDesk .house-meta{font-size:.86rem}
+}
+#homeDesk .estate-house.mansion{filter:none;contain:paint;transform:translateZ(0)}#homeDesk .mansion[data-style="town"] .mansion-core{filter:saturate(1.12)}
+.estate-art:has(.mansion) .estate-object:not([data-item=tree],[data-item=flower]){filter:none}.estate-art:has(.mansion) .estate-object::before{content:"";position:absolute;inset:78% 8% -3%;background:radial-gradient(ellipse,#13281455,transparent 70%);z-index:-1}#homeDesk #estatePreviewArt:has(.mansion){max-width:320px;width:82%}
