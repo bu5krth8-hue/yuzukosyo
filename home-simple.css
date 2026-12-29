@@ -224,3 +224,36 @@ body#top .home-rpg-actions a { min-height:60px!important; background:linear-grad
   body#top .home-rpg-actions { grid-template-columns:1fr!important; }
   body#top .home-rpg-actions a { min-height:54px!important; }
 }
+
+/* Home only. Paint the neon rim from the rounded logo box instead of
+   feeding the complete image through three successive shadow filters. */
+body#top .logo-image-wrap {
+  filter: none !important;
+  isolation: isolate;
+  border-radius: 18px;
+  box-shadow: 0 0 36px rgba(216,180,254,.50), 0 0 76px rgba(168,85,247,.34);
+}
+html[data-yuzu-theme]:not([data-yuzu-theme="monday"]) body#top .logo-image-wrap {
+  box-shadow: 0 0 36px var(--theme-title,#fff),
+              0 0 128px 8px var(--theme-accent),
+              0 0 200px 18px var(--theme-soft);
+}
+body#top .logo-image-wrap::before { filter: none !important; }
+
+/* Keep the original glow centres. Use a soft gradient for each fixed halo
+   so scrolling does not require blurring two large offscreen surfaces. */
+@supports (color: color-mix(in srgb, white, transparent)) {
+  body#top .bg-glow {
+    width: 640px;
+    height: 640px;
+    margin: -140px;
+    filter: none !important;
+    background: radial-gradient(circle closest-side,
+      currentColor, color-mix(in srgb,currentColor 90%,transparent) 34%,
+      color-mix(in srgb,currentColor 47%,transparent) 54%,
+      color-mix(in srgb,currentColor 10%,transparent) 74%, transparent) !important;
+  }
+  body#top .glow-a { color: var(--theme-accent2,#7c3aed); }
+  body#top .glow-b { color: var(--theme-accent3,#ef4444); }
+  html[data-yuzu-theme="monday"] body#top .glow-a { color: #7c3aed; }
+}
