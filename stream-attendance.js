@@ -111,15 +111,17 @@ const viewDate=iso=>iso.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
 const period=m=>m.length===4?m+'年':month(m);
 const typeFor=m=>m.length===4?'year':'board';
 const kind={key:'attendance',title:'出席',unit:'日'};
+const categories={attendance:kind,comments:{key:'comments',title:'コメント数',unit:'件'},points:{key:'points',title:'チャネポ使用回数',unit:'回'}};
 function coveredLabel(m,data){
-  if(m.length!==4)return period(m)+'・JST';
+  const scope=data.scope==='custom-confirmed'?'・カスタム受付時の確定分のみ':data.scope==='human'?'・通常コメントの確認分のみ':'';
+  if(m.length!==4)return period(m)+'・JST'+scope;
   const nums=data.covered.map(v=>Number(v.slice(-2))),chunks=[];
   for(const d of nums){
     const last=chunks.at(-1);
     if(last&&last[1]+1===d)last[1]=d;else chunks.push([d,d]);
   }
   const range=chunks.map(([a,b])=>a===b?a:a+'〜'+b).join('・');
-  return '集計対象  '+m+'年 '+range+'月'+(nums.length<12?'（一部）':'')+'・JST';
+  return '集計対象  '+m+'年 '+range+'月'+(nums.length<12?'（一部）':'')+'・JST'+scope;
 }
 // The displayed canvas is also the exported PNG. The only assets are local stamp friends.
 async function paintBoard(m,data,metric=kind){
@@ -233,12 +235,12 @@ function mount(csrf,expires){
   if(current?.csrf===csrf){current.expiry=expires;return}
   clear();
   const box=el('details'),head=el('summary'),picture=el('img'),titles=el('span'),body=el('div',null,'ss-body');
-  const s=current={csrf,expiry:expires,box,tab:'card',month:null,settings:null,href:null};
+  const s=current={metric:'attendance',csrf,expiry:expires,box,tab:'card',month:null,settings:null,href:null};
   const owns=()=>s===current;
   picture.src=artPath(1);picture.width=50;picture.height=50;picture.alt='';
-  titles.append(el('strong','配信出席スタンプ'),el('small','マイカード・月別と年間の出席ランキング'));
+  titles.append(el('strong','配信出席スタンプ'),el('small','マイカード・出席・コメント・チャネポの順位'));
   head.append(picture,titles);box.append(head,body);
-  const badge=el('p','配信での出席記録です。HP来場スタンプとは別に集計します。','ss-intro');
+  const badge=el('p','配信での記録です。HP来場スタンプとは別に集計します。','ss-intro');
   const tabs=el('div',null,'ss-tabs'),tabsByName={};
   const info=el('div',null,'ss-info'),stage=el('div',null,'ss-stage');
   const hint=el('p','','ss-message');hint.setAttribute('role','status');hint.setAttribute('aria-live','polite');
@@ -249,7 +251,7 @@ function mount(csrf,expires){
   }
   body.append(badge,tabs,info,hint,stage,refresh);panel.append(box);panel.hidden=false;
   function forget(){
-    ++sequence;clearTimeout(s.timer);s.abort?.abort();s.abort=null;
+    ++sequence;s.countExpiry=null;clearTimeout(s.timer);s.abort?.abort();s.abort=null;
     if(s.href)URL.revokeObjectURL(s.href);s.href=null;clearTimeout(s.previewExpiry);
     info.replaceChildren();stage.replaceChildren();hint.textContent='';
     stage.removeAttribute('aria-busy');
@@ -258,7 +260,9 @@ function mount(csrf,expires){
     const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
     s.abort=c;
     try{
-      const r=await fetch('/api/stream-attendance',{method:'POST',credentials:'same-origin',cache:'no-store',
+      const counts=data.metric||s.tab==='board'&&s.metric!=='attendance'&&['board','year','year-png','board-png'].includes(data.action);
+      if(counts&&!data.metric)data={...data,metric:s.metric};
+      const r=await fetch(counts?'/api/stream-counts':'/api/stream-attendance',{method:'POST',credentials:'same-origin',cache:'no-store',
        redirect:'error',headers:{'Content-Type':'application/json','X-RPG-CSRF':csrf},
        body:JSON.stringify(data),signal:c.signal});
       if(!r.ok)throw Object.assign(Error('request'),{status:r.status});
@@ -279,9 +283,18 @@ function mount(csrf,expires){
     if(extra)block.append(button('利用設定を開く',()=>goto('settings'),'ss-primary'));
     stage.append(block)
   }
+  function metricPicker(property,field){
+    const line=el('div',null,'ss-months'),tag=el('label',field==='ss-metric'?'ランキングを選択':'利用設定を選択');
+    const sel=el('select');sel.id=field;
+    for(const m of Object.values(categories))sel.append(new Option(m.title+(m.key==='attendance'&&field!=='ss-metric'?'・マイカード':''),m.key));
+    sel.value=s[property]||'attendance';
+    sel.onchange=()=>{if(sel.value!==s[property]){s[property]=sel.value;load(false)}};
+    tag.append(sel);line.append(tag);info.append(line);
+  }
   function picker(months){
     const nav=el('div',null,'ss-months');
     if(s.tab==='board'){
+      metricPicker('metric','ss-metric');
       const view=el('div',null,'ss-months ss-periods');
       for(const [annual,label]of [[false,'月別'],[true,'年間']]){
         const b=button(label,()=>{if(!!s.year!==annual){s.year=annual;load(false)}});
@@ -295,7 +308,7 @@ function mount(csrf,expires){
         for(const y of years)select.append(new Option(y+'年',y));
         select.value=s.chosen;select.onchange=()=>{if(select.value!==s.chosen){s.chosen=select.value;load(false)}};
         label.append(select);nav.append(label);info.append(nav);
-        info.append(note('直近12か月に残っている月別の出席日数を年ごとに合計します。記録のない月は含みません。'));
+        info.append(note('直近12か月のうち、記録のある月だけを年ごとに合計します。'));
         return s.chosen;
       }
     }
@@ -391,25 +404,72 @@ function mount(csrf,expires){
     hint.textContent='設定を更新しています…';
     try{await request(payload);if(live(id)){s.month=null;await load(true,success)}}catch(e){failed(e,id)}
   }
+  async function countSettings(metric,id){
+    const data=await request({metric,action:'settings'});if(!live(id))return;
+    if(data.tomorrow!==s.settings.tomorrow)throw Error('day rollover');s.countExpiry=data.expires;
+    const title=categories[metric].title,form=el('form',null,'ss-form'),exp=el('div',null,'ss-current');
+    exp.append(el('strong',title+'の掲載設定'),note(data.enabled?viewDate(data.from)+'から・同意期限 '+when(data.expires):'オフ'));
+    form.append(exp,note(metric==='comments'?'配信で人が送ったと確認できるコメントを数えます。自動投稿や重複は含みません。':'カスタム報酬の受付時に確定を確認できた交換だけを数えます。保留・取消・自動報酬は含みません。'),
+      note('日本時間の月ごとの合計と更新日時を公式HPのCloudflare D1に最大12か月分保存します。同意は365日間有効です。本文、交換内容、Twitchの数値IDは送りません。'),
+      note('ログインした方は、月別・年間上位10人の表示名と順位、合計を見てPNGで保存できます。保存済みの画像は回収できません。'),
+      note('配信側でも公開可否を確認した方だけを対象にします。確認できない期間は集計しません。ほかの掲載設定には影響しません。'));
+    const update=async(payload,msg)=>{
+      forget();const i=sequence;
+      try{await request({...payload,metric,proof:data.proof});if(live(i))await load(true,msg)}
+      catch(e){failed(e,i)}
+    };
+    if(!data.active)form.append(note(data.paused?'この部門の受付は停止中です。':'本人の照合を確認できません。'));
+    if(!data.enabled&&data.active){
+      const ack=el('label',null,'ss-check'),check=el('input'),row=el('fieldset');
+      const save=el('button','同意して保存','ss-primary');
+      check.id='sc-ack';check.type='checkbox';save.type='submit';save.disabled=true;
+      ack.append(check,document.createTextNode(title+'の掲載に同意します'));
+      check.onchange=()=>{save.disabled=!check.checked};
+      row.append(ack,note(viewDate(data.tomorrow)+'（日本時間）から。過去の記録は移しません。'));
+      form.append(row,note('配信PCでは個人を仮名に置き換え、重複や確定を判定する記録を最長12か月分保護します。未取得の期間は合計に含めません。'),
+        note('この部門の同意を取り消すと、HPの同意と月合計を削除します。復旧履歴には最長7日残る場合があります。配信PCへの反映は次回の正常な同期時です。'),save);
+      form.onsubmit=e=>{
+        e.preventDefault();if(!check.checked||save.disabled)return;
+        save.disabled=true;
+        update({action:'consent',agreed:true,start:data.tomorrow,policy:'activity-1'},title+'の設定を保存しました。配信側の確認が済み、記録が届くまでお待ちください。')
+      };
+    }else if(data.enabled){
+      const ask=el('div',null,'ss-ask'),remove=button('同意を取り消す',()=>{ask.hidden=false;remove.hidden=true;ask.querySelector('button').focus()},'ss-danger');
+      remove.id='sc-remove';ask.hidden=true;
+      const yes=button('この項目を削除',()=>update({action:'withdraw'},title+'の掲載を停止しました。'),'ss-danger');yes.id='sc-delete';
+      ask.append(note('HPの'+title+'の記録と同意を削除します。復旧履歴に最長7日残る場合があります。'),yes,
+        button('やめる',()=>{ask.hidden=true;remove.hidden=false;remove.focus()}));
+      form.append(remove,ask);
+    }
+    stage.append(form);
+  }
   async function board(m,data,id){
+    const metric=categories[s.metric];
+    if((data.metric||'attendance')!==metric.key)throw Error('category');
+    if(metric.key!=='attendance'&&data.scope!==(metric.key==='points'?'custom-confirmed':'human'))throw Error('coverage');
+    if(metric.key!=='attendance')stage.append(note('2027年1月以降の確認分が対象です。本人の同意の翌日以降、配信側の確認が済んだ分だけを集計します。'));
+    if(metric.key==='points')stage.append(note('カスタム報酬のうち、受付時に確定を確認できた交換だけを数えます。保留・取消・自動報酬は含みません。'));
+    if(metric.key==='comments')stage.append(note('柚胡椒の配信中に確認できた通常のコメントだけを数えます。自動投稿、重複、別チャンネルの発言は含みません。'));
     const annual=m.length===4;
-    stage.append(el('h3',period(m)+'の出席ランキング'));
+    stage.append(el('h3',period(m)+'の'+metric.title+'ランキング'));
     if(!data.rows.length){
-      message('記録なし',s.settings?.synced?'この期間に表示できる掲載同意済みの記録はありません。':'未同期です。掲載できる出席記録が届いていません。');
+      if(s.metric!=='attendance'){
+        message('記録なし','掲載できる記録がありません。2026年以前と、記録を確認できない期間は未取得です。');
+      }else message('記録なし',s.settings?.synced?'この期間に表示できる掲載同意済みの記録はありません。':'未同期です。掲載できる出席記録が届いていません。');
     }else{
-      const art=await paintBoard(m,data);if(!live(id))return;
+      const art=await paintBoard(m,data,metric);if(!live(id))return;
       const body=el('div',null,'ss-result ss-board-wrap');
       const details=el('details',null,'ss-names'),list=el('ol',null,'ss-list');
       details.append(el('summary','順位を文字で確認'));
       data.rows.forEach(({name,total},i)=>{
         const li=el('li'),label=el('bdi',name);
-        li.append(el('span',String(i+1)+'位'),label,el('strong',total+'日'));list.append(li);
+        li.append(el('span',String(i+1)+'位'),label,el('strong',total+metric.unit));list.append(li);
       });
       details.append(list);body.append(art,details,note(coveredLabel(m,data)+'　更新 '+when(data.at)));
       body.append(pngTools(m,art,data,id,true));stage.append(body);
     }
     stage.append(note('掲載に同意した方の上位10人です。配信画面とは対象や順位が異なる場合があります。'),
-      note(annual?'日数が同じ場合は、最初に対象となった月が早い順、次にその月の掲載順位で並びます。':'同じ日数なら、対象となった最初の出席が早い順です。'));
+      note(s.metric!=='attendance'?'確認できた分だけを集計します。同数は表示名の順です。':annual?'日数が同じ場合は、最初に対象となった月が早い順、次にその月の掲載順位で並びます。':'同じ日数なら、対象となった最初の出席が早い順です。'));
   }
   async function card(m,data,id){
     const record=data.record;
@@ -430,7 +490,7 @@ function mount(csrf,expires){
   function pngTools(m,art,data,id,ranking){
     const tools=el('div',null,'ss-tools'),preview=el('div',null,'ss-preview');
     const action=ranking?typeFor(m)+'-png':'png';
-    const fingerprint=v=>JSON.stringify(ranking?[v.month,v.at,v.covered,v.rows]:[v.month,v.record]);
+    const fingerprint=v=>JSON.stringify(ranking?[v.metric,v.scope,v.month,v.at,v.covered,v.rows]:[v.month,v.record]);
     const valid=async()=>{
       const value=await request({action,month:m});
       if(!live(id))return false;
@@ -447,7 +507,7 @@ function mount(csrf,expires){
         if(!blob||blob.type!=='image/png')throw Error('image');
         const img=el('img'),a=el('a','PNGをダウンロード','ss-primary');
         s.href=URL.createObjectURL(blob);img.src=s.href;
-        const filename=(ranking?'yuzu-attendance-ranking-':'yuzu-stamp-')+m+'.png';
+        const filename=(ranking?'yuzu-'+s.metric+'-ranking-':'yuzu-stamp-')+m+'.png';
         a.setAttribute('role','button');a.tabIndex=0;a.download=filename;
         const stored=s.href;
         let saving=false;
@@ -485,7 +545,10 @@ function mount(csrf,expires){
         const value=await request({action:'settings'});if(!live(id))return;s.settings=value;s.received=performance.now();
       }
       const data=s.settings;
-      if(s.tab==='settings')settings(data);
+      if(s.tab==='settings'){
+        metricPicker('prefs','ss-preferences');
+        if(!s.prefs||s.prefs==='attendance')settings(data);else await countSettings(s.prefs,id);
+      }
       else if(data.paused){
         const isCard=s.tab==='card';
         const keyPeriod=picker(data.months.slice(0,isCard?2:12));
@@ -514,7 +577,7 @@ function mount(csrf,expires){
         const now=data.now+(performance.now()-s.received);
         const next=Date.parse(data.next+'-01T00:00:00+09:00');
         const tomorrow=Date.parse(data.tomorrow+'T00:00:00+09:00');
-        const until=Math.min(next,tomorrow,data.expires||Infinity,s.expiry||Infinity,data.now+600000);
+        const until=Math.min(next,tomorrow,s.countExpiry||Infinity,data.expires||Infinity,s.expiry||Infinity,data.now+600000);
         const reason=until===next?'月が替わりました。':'表示の有効時間を過ぎました。';
         if(until<=now)return expire(reason);
         clearTimeout(s.timer);
