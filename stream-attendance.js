@@ -113,7 +113,7 @@ const typeFor=m=>m.length===4?'year':'board';
 const kind={key:'attendance',title:'出席',unit:'日'};
 const categories={attendance:kind,comments:{key:'comments',title:'コメント数',unit:'件'},points:{key:'points',title:'チャネポ使用回数',unit:'回'}};
 function coveredLabel(m,data){
-  const scope=data.scope==='custom-confirmed'?'・カスタム受付時の確定分のみ':data.scope==='human'?'・通常コメントの確認分のみ':'';
+  const scope=data.scope==='custom-confirmed'?'・カスタム確定分（一部記録）':data.scope==='human'?'・通常コメントの確認分のみ':'';
   if(m.length!==4)return period(m)+'・JST'+scope;
   const nums=data.covered.map(v=>Number(v.slice(-2))),chunks=[];
   for(const d of nums){
@@ -409,10 +409,13 @@ function mount(csrf,expires){
     if(data.tomorrow!==s.settings.tomorrow)throw Error('day rollover');s.countExpiry=data.expires;
     const title=categories[metric].title,form=el('form',null,'ss-form'),exp=el('div',null,'ss-current');
     exp.append(el('strong',title+'の掲載設定'),note(data.enabled?viewDate(data.from)+'から・同意期限 '+when(data.expires):'オフ'));
-    form.append(exp,note(metric==='comments'?'配信で人が送ったと確認できるコメントを数えます。自動投稿や重複は含みません。':'カスタム報酬の受付時に確定を確認できた交換だけを数えます。保留・取消・自動報酬は含みません。'),
+    form.append(exp,note(metric==='comments'?'配信で人が送ったと確認できるコメントを数えます。自動投稿や重複は含みません。':data.enabled&&!data.followup
+        ?'現在の同意は受付時に確定したカスタム交換だけが対象です。後から確定した分は含みません。対象を変えるには今の記録を削除してから改めて同意してください。'
+        :'受付を確認したカスタム交換が対象です。後から確定した分も元の交換月に1回だけ数えます。取消・返金が確認できた分、保留、自動報酬は含みません。'),
       note('日本時間の月ごとの合計と更新日時を公式HPのCloudflare D1に最大12か月分保存します。同意は365日間有効です。本文、交換内容、Twitchの数値IDは送りません。'),
       note('ログインした方は、月別・年間上位10人の表示名と順位、合計を見てPNGで保存できます。保存済みの画像は回収できません。'),
       note('配信側でも公開可否を確認した方だけを対象にします。確認できない期間は集計しません。ほかの掲載設定には影響しません。'));
+    if(metric==='points')form.append(note('配信PCが受信・照合できた一部の記録です。切断中や停止中の未受信分は復元できません。後から届いた変更は次の正常な同期で反映します。'));
     const update=async(payload,msg)=>{
       forget();const i=sequence;
       try{await request({...payload,metric,proof:data.proof});if(live(i))await load(true,msg)}
@@ -431,7 +434,7 @@ function mount(csrf,expires){
       form.onsubmit=e=>{
         e.preventDefault();if(!check.checked||save.disabled)return;
         save.disabled=true;
-        update({action:'consent',agreed:true,start:data.tomorrow,policy:'activity-1'},title+'の設定を保存しました。配信側の確認が済み、記録が届くまでお待ちください。')
+        update({action:'consent',agreed:true,start:data.tomorrow,policy:metric==='points'?'redemptions-2':'activity-1'},title+'の設定を保存しました。配信側の確認が済み、記録が届くまでお待ちください。')
       };
     }else if(data.enabled){
       const ask=el('div',null,'ss-ask'),remove=button('同意を取り消す',()=>{ask.hidden=false;remove.hidden=true;ask.querySelector('button').focus()},'ss-danger');
@@ -448,13 +451,13 @@ function mount(csrf,expires){
     if((data.metric||'attendance')!==metric.key)throw Error('category');
     if(metric.key!=='attendance'&&data.scope!==(metric.key==='points'?'custom-confirmed':'human'))throw Error('coverage');
     if(metric.key!=='attendance')stage.append(note('2027年1月以降の確認分が対象です。本人の同意の翌日以降、配信側の確認が済んだ分だけを集計します。'));
-    if(metric.key==='points')stage.append(note('カスタム報酬のうち、受付時に確定を確認できた交換だけを数えます。保留・取消・自動報酬は含みません。'));
+    if(metric.key==='points')stage.append(note('カスタム報酬の確定を確認できた一部の記録です。本人の同意範囲に応じ、後日の確定・取消を元の交換月に反映します。切断中や停止中の未受信分は含みません。'));
     if(metric.key==='comments')stage.append(note('柚胡椒の配信中に確認できた通常のコメントだけを数えます。自動投稿、重複、別チャンネルの発言は含みません。'));
     const annual=m.length===4;
     stage.append(el('h3',period(m)+'の'+metric.title+'ランキング'));
     if(!data.rows.length){
       if(s.metric!=='attendance'){
-        message('記録なし','掲載できる記録がありません。2026年以前と、記録を確認できない期間は未取得です。');
+        message('記録なし',metric.key==='points'?'掲載できる確定記録がありません。未受信・未取得の期間は0回とせず、確認できた一部の記録だけを表示します。':'掲載できる記録がありません。2026年以前と、記録を確認できない期間は未取得です。');
       }else message('記録なし',s.settings?.synced?'この期間に表示できる掲載同意済みの記録はありません。':'未同期です。掲載できる出席記録が届いていません。');
     }else{
       const art=await paintBoard(m,data,metric);if(!live(id))return;

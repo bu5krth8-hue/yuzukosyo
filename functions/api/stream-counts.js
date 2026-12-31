@@ -38,6 +38,12 @@ const validName=name=>typeof name==='string'&&name.trim()&&name.length<=100&&!/[
 const params=(me,t)=>[me.token_hash,me.csrf,t,me.public_id];
 const tasks=(db,sql,...args)=>db.prepare(sql).bind(...args);
 const cats=['comments','points'];
+// A legacy 32-byte unpadded base64url ticket never ends in "2".
+// Keep 40 random characters and a separate policy tag, with the same
+// ticket length, protocol and schema. Existing consents are never upgraded.
+const changes=ticket=>token(ticket)&&ticket.endsWith('-v2');
+const issue=cat=>cat==='points'?randomToken().slice(0,40)+'-v2':randomToken();
+const terms=cat=>cat==='points'?'redemptions-2':'activity-1';
 const scope=k=>k==='comments'?'human':'custom-confirmed';
 const gate="public_id='!' AND category='gate'";
 const exists="EXISTS(SELECT 1 FROM count_opt WHERE "+gate+" AND version=1 AND updated=?)";
@@ -60,9 +66,9 @@ async function member(db,me,d,t,ready){
  const s=await q('SELECT g.version enabled,g.updated epoch,u.version,o.ticket,o.since_day,o.expires,EXISTS(SELECT 1 FROM ('+roster+') WHERE pid=?) listed FROM ('+source+') g CROSS JOIN ('+session+') u LEFT JOIN count_opt o ON o.public_id=? AND o.category=? AND o.version=u.version AND o.expires>?',id,...params(me,t),id,cat,t).first();
  if(!s)return fail(403);
  const paused=!ready||s.enabled!==1, active=!paused&&s.listed===1;
- const proof=await hash(['counts-opt-v1',me.token_hash,cat,dayOf(t),s.epoch,s.ticket||''].join(':'));
+ const proof=await hash([cat==='points'?'counts-opt-v2':'counts-opt-v1',me.token_hash,cat,dayOf(t),s.epoch,s.ticket||''].join(':'));
  if(d.action==='settings'&&exact(d,'action','metric')){
-   return done({now:t,active,paused,enabled:!!s.ticket,from:s.since_day||null,expires:s.expires||null,proof,tomorrow:dayOf(t+DAY),months:range(t,12)});
+   return done({now:t,active,paused,enabled:!!s.ticket,...(cat==='points'?{followup:!!s.ticket&&changes(s.ticket)}:{}),from:s.since_day||null,expires:s.expires||null,proof,tomorrow:dayOf(t+DAY),months:range(t,12)});
  }
  if(d.action==='withdraw'&&exact(d,'action','metric','proof')){
    if(d.proof!==proof)return fail(409);
@@ -75,9 +81,9 @@ async function member(db,me,d,t,ready){
  if(d.action==='consent'&&exact(d,'action','metric','proof','start','agreed','policy')){
    if(d.proof!==proof||s.ticket)return fail(409);
    // No retrospective imports. Any future policy change requires fresh opt-in.
-   if(d.policy!=='activity-1'||d.agreed!==true||d.start!==dayOf(t+DAY))return fail(400);
+   if(d.policy!==terms(cat)||d.agreed!==true||d.start!==dayOf(t+DAY))return fail(400);
    const row=await q('INSERT INTO count_opt(public_id,category,version,ticket,since_day,updated,expires) SELECT ?,?,?,?,?,?,? WHERE EXISTS('+session+') AND '+exists+' AND ? IN ('+listed+') AND (SELECT COUNT(*) FROM count_opt WHERE category=?)<? ON CONFLICT(public_id,category) DO NOTHING RETURNING 1 AS ok',
-     id,cat,s.version,randomToken(),d.start,t,t+TTL,...params(me,Date.now()),s.epoch,id,cat,LIMIT).first();
+     id,cat,s.version,issue(cat),d.start,t,t+TTL,...params(me,Date.now()),s.epoch,id,cat,LIMIT).first();
    return row?.ok?done({saved:true}):fail(409);
  }
  if(!exact(d,'action','metric','month')||!['board','year','board-png','year-png'].includes(d.action))return fail(400);
