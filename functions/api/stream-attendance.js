@@ -33,6 +33,12 @@ const session=`SELECT a.version FROM rpg_accounts a JOIN rpg_account_sessions s 
  WHERE s.token_hash=? AND s.csrf=? AND s.expires_at>? AND a.version=s.version AND a.active=1 AND a.public_id=?`;
 const live=` FROM stamp318_opt o JOIN rpg_accounts a ON a.public_id=o.public_id AND a.version=o.version AND a.active=1
  JOIN (${roster}) p ON p.pid=o.public_id`;
+// Compare full JST day boundaries. Legacy month-only choices have no new consent.
+const fromMonth=day=>day?.slice(0,7);
+const dayOf=t=>time(t).slice(0,10);
+const validStart=v=>v===null||typeof v==='string'&&/^20[0-9]{2}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$/.test(v)&&+v.slice(8)<=days(fromMonth(v));
+const fromDay=(v,m)=>fromMonth(v)===m?+v.slice(8):1;
+const scopes="(o.card_from IS NULL OR length(o.card_from)=10) AND (o.rank_from IS NULL OR length(o.rank_from)=10)";
 const enabled='EXISTS(SELECT 1 FROM stamp318_gate WHERE k=1 AND enabled=1)';
 const validName=name=>typeof name==='string'&&name.trim()&&name.length<=100&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(name)
   && !/^(?:nightbot|yuzukosyo07|柚胡椒07)$|(?:bot|ボット)$/iu.test(name.normalize('NFKC').trim());
@@ -69,10 +75,10 @@ async function member(db,me,d,t,writerReady){
   // During the safety hold never accept new consent, even if only one switch is set.
   const paused=s.enabled!==1||!writerReady;
   const active=!paused&&s.listed===1;
-  const proof=await hash('attendance-form-v1:'+me.token_hash+':'+s.epoch);
+  const proof=await hash('attendance-form-v2:'+me.token_hash+':'+s.epoch+':'+dayOf(t));
   if(d.action==='settings'&&exact(d,'action')){
     return done({now:t,active,paused,listed:!!s.listed,proof,card:s.card_from,rank:s.rank_from,expires:s.expires,
-      months:range(t,12),next:month(t,1),synced:active?s.last_at||null:null});
+      months:range(t,12),next:month(t,1),tomorrow:dayOf(t+DAY),synced:active?s.last_at||null:null});
   }
   if(d.action==='withdraw'&&exact(d,'action','proof')){
     if(proof!==d.proof)return fail(409);
@@ -83,10 +89,14 @@ async function member(db,me,d,t,writerReady){
     return row?done({removed:true}):fail(409);
   }
   if(!active)return fail(403);
-  if(d.action==='consent'&&exact(d,'action','proof','card','rank','policy')){
+  if(d.action==='consent'&&exact(d,'action','proof','card','rank','policy','pastCard','pastRank')){
     if(d.proof!==proof)return fail(409);
-    const scope=(v,old)=>v===null||(typeof v==='string'&&[month(t,1),month(t),month(t,-1),old].includes(v));
-    if(d.policy!=='attendance-1'||!scope(d.card,s.card_from)||!scope(d.rank,s.rank_from)||(!d.card&&!d.rank))return fail(400);
+    const scope=(v,old,past)=>{
+      if(typeof past!=='boolean'||!validStart(v))return false;
+      if(past)return !!v&&[month(t)+'-01',month(t,-1)+'-01'].includes(v);
+      return v===null||v===old||v===dayOf(t+DAY)||v===month(t,1)+'-01';
+    };
+    if(d.policy!=='attendance-2'||!scope(d.card,s.card_from,d.pastCard)||!scope(d.rank,s.rank_from,d.pastRank)||(!d.card&&!d.rank))return fail(400);
     if(!s.expires&&(await db.prepare('SELECT count(*) n FROM stamp318_opt').first()).n>=LIMIT)return fail(429);
     const ticket=randomToken();
     const row=await q(`INSERT INTO stamp318_opt(public_id,version,ticket,card_from,rank_from,updated,expires)
@@ -101,36 +111,43 @@ async function member(db,me,d,t,writerReady){
   if(!exact(d,'action','month')||typeof d.month!=='string')return fail(400);
   const ym=d.month;
   const check=` EXISTS(${session} AND a.public_id IN (SELECT pid FROM (${roster}))) AND ${enabled}`;
-  if(d.action==='board'){
-    if(!range(t,12).includes(ym))return fail(400);
-    const records=await q(`SELECT p.label,b.total,b.at FROM (${roster}) p
-      CROSS JOIN stamp318_board b ON b.ym=? AND b.public_id=p.pid
-      CROSS JOIN stamp318_opt o ON o.public_id=b.public_id
+  if(['board','year','board-png','year-png'].includes(d.action)){
+    const annual=d.action.startsWith('year'),span=range(t,12).filter(m=>annual?m.slice(0,4)===ym:m===ym);
+    if(!span.length)return fail(400);
+    // Sum every consenting participant before choosing ten. Never sum monthly top tens.
+    // Year tie break uses the first available month then its eligible tie order only.
+    const records=await q(`SELECT p.label,SUM(b.total) total,MAX(b.at) at,
+      MIN(b.ym||printf('%03d',b.tie)) first_key,group_concat(b.ym) covered
+      FROM (${roster}) p CROSS JOIN stamp318_opt o ON o.public_id=p.pid
       CROSS JOIN rpg_accounts a ON a.public_id=o.public_id AND a.version=o.version AND a.active=1
-      WHERE o.expires>? AND o.rank_from<=b.ym AND ${check}
-      ORDER BY b.total DESC,b.tie ASC LIMIT 129`,ym,t,...params(me,Date.now())).all();
+      CROSS JOIN stamp318_board b ON b.public_id=o.public_id AND b.ym BETWEEN ? AND ?
+      WHERE o.expires>? AND ${scopes} AND substr(o.rank_from,1,7)<=b.ym AND ${check}
+      GROUP BY o.public_id ORDER BY total DESC,first_key ASC,o.public_id ASC LIMIT 129`,
+      span.at(-1),span[0],t,...params(me,Date.now())).all();
     if(!records.success||records.results.length>LIMIT)return fail(503);
     const rows=records.results.filter(r=>validName(r.label)).slice(0,10);
-    return done({month:ym,now:t,at:rows.length?Math.max(...rows.map(r=>r.at)):null,
+    if(d.action.endsWith('-png')&&!rows.length)return fail(409);
+    const covered=[...new Set(rows.flatMap(r=>r.covered.split(',')))].sort();
+    return done({month:ym,now:t,at:rows.length?Math.max(...rows.map(r=>r.at)):null,covered,
       rows:rows.map(r=>({name:r.label,total:r.total}))});
   }
   if(!['card','png'].includes(d.action)||!range(t,2).includes(ym))return fail(400);
-  if(!s.card_from||s.card_from>ym)return fail(403);
+  if(!s.card_from||!validStart(s.card_from)||fromMonth(s.card_from)>ym||s.card_from>dayOf(t))return fail(403);
   const card=await q(`SELECT c.bits,c.winner,c.at,
-    EXISTS(SELECT 1 FROM stamp318_card prev WHERE prev.public_id=o.public_id AND prev.ym=? AND prev.winner=1 AND o.card_from<=prev.ym) prior ${live}
+    EXISTS(SELECT 1 FROM stamp318_card prev WHERE prev.public_id=o.public_id AND prev.ym=? AND prev.winner=1 AND o.card_from<=(prev.ym||'-01')) prior ${live}
     JOIN stamp318_card c ON c.public_id=o.public_id
-    WHERE o.public_id=? AND o.expires>? AND c.ym=? AND o.card_from<=c.ym AND ${check}`,
+    WHERE o.public_id=? AND o.expires>? AND c.ym=? AND substr(o.card_from,1,7)<=c.ym AND ${scopes} AND ${check}`,
     month(t,-1),me.public_id,t,ym,...params(me,Date.now())).first();
   if(!card)return d.action==='png'?fail(409):done({month:ym,now:t,record:null});
-  const dates=Array.from({length:days(ym)},(_,i)=>i+1).filter(n=>card.bits&(1<<(n-1)));
+  const dates=Array.from({length:days(ym)},(_,i)=>i+1).filter(n=>n>=fromDay(s.card_from,ym)&&card.bits&(1<<(n-1)));
   return done({month:ym,now:t,record:{dates,at:card.at,winner:!!card.winner,prior:ym===month(t)&&!!card.prior}});
 }
 
 async function allowed(db,at,now){
   const ok=await tasks(db,`SELECT o.public_id,o.ticket,o.card_from,o.rank_from ${live}
-    WHERE o.expires>? AND o.updated<=? AND (o.card_from<=? OR o.rank_from<=?) ORDER BY o.ticket LIMIT 129`,
-    now,now,month(at),month(at)).all();
-  if(!ok.success||ok.results.length>LIMIT||!ok.results.every(o=>hex(o.public_id)&&token(o.ticket)))throw Error('list');
+    WHERE o.expires>? AND o.updated<=? AND ${scopes} AND (o.card_from<=? OR o.rank_from<=?) ORDER BY o.ticket LIMIT 129`,
+    now,at,dayOf(at),dayOf(at)).all();
+  if(!ok.success||ok.results.length>LIMIT||!ok.results.every(o=>hex(o.public_id)&&token(o.ticket)&&validStart(o.card_from)&&validStart(o.rank_from)))throw Error('list');
   return ok.results;
 }
 
@@ -148,16 +165,21 @@ function normalizeSnapshot(body,opt,now){
     // One undifferentiated absence for blocked, unverified, missing, duplicate and excluded IDs.
     if(entry.values===null){remove.push(o.ticket);continue;}
     if(!Array.isArray(entry.values))return null;
-    const expected=months.filter(m=>o.card_from&&m>=o.card_from||o.rank_from&&m>=o.rank_from);
+    const expected=months.filter(m=>o.card_from&&o.card_from<=dayOf(at)&&m>=fromMonth(o.card_from)||o.rank_from&&o.rank_from<=dayOf(at)&&m>=fromMonth(o.rank_from));
     if(entry.values.length!==expected.length)return null;
     for(const [i,v] of entry.values.entries()){
       const m=expected[i], cap=m===month(at)?Number(time(at).slice(8,10)):days(m);
-      const card=!!(o.card_from&&o.card_from<=m),rank=!!(o.rank_from&&o.rank_from<=m);
+      const card=!!(o.card_from&&o.card_from<=dayOf(at)&&fromMonth(o.card_from)<=m),rank=!!(o.rank_from&&o.rank_from<=dayOf(at)&&fromMonth(o.rank_from)<=m);
       if(!exact(v,'ym',...(card?['bits','winner']:[]),...(rank?['total','tie']:[]))||v.ym!==m)return null;
       if(card&&(!integer(v.bits,0,2**cap-1)||typeof v.winner!=='boolean'||v.winner&&(m!==month(at,-1)||!v.bits)))return null;
+      if(card&&(v.bits%(2**(fromDay(o.card_from,m)-1))!==0||v.winner&&fromDay(o.card_from,m)>1))return null;
       if(rank){
-        if(!integer(v.total,0,cap)||!integer(v.tie,v.total?1:0,v.total?LIMIT:0))return null;
-        if(card&&v.bits.toString(2).split('1').length-1!==v.total)return null;
+        if(!integer(v.total,0,cap-fromDay(o.rank_from,m)+1)||!integer(v.tie,v.total?1:0,v.total?LIMIT:0))return null;
+        if(card){
+          const a=fromDay(o.card_from,m),b=fromDay(o.rank_from,m);
+          const shared=(v.bits>>>(Math.max(a,b)-1)).toString(2).split('1').length-1;
+          if(v.total<shared||v.total>shared+Math.max(0,a-b))return null;
+        }
         if(v.total){
           if(!ties.has(m))ties.set(m,[]);
           ties.get(m).push([v.tie,v.total]);
@@ -219,13 +241,13 @@ async function writer(db,d,t){
     q(`DELETE FROM stamp318_board WHERE ${discard} AND ${guard}`,remove,...g),
     q(`INSERT INTO stamp318_card(public_id,ym,bits,winner,at)
        SELECT o.public_id,json_extract(j.value,'$.m'),json_extract(j.value,'$.b'),json_extract(j.value,'$.w'),?
-       ${apply} AND o.card_from<=json_extract(j.value,'$.m') AND json_extract(j.value,'$.b') IS NOT NULL
+       ${apply} AND substr(o.card_from,1,7)<=json_extract(j.value,'$.m') AND json_extract(j.value,'$.b') IS NOT NULL
        ON CONFLICT(public_id,ym) DO UPDATE SET bits=excluded.bits,winner=excluded.winner,at=excluded.at`,
        d.at,rows,t,...g),
     q(`DELETE FROM stamp318_board WHERE ym IN (SELECT value FROM json_each(?)) AND ${guard}`,JSON.stringify(validMonths),...g),
     q(`INSERT INTO stamp318_board(public_id,ym,total,tie,at)
        SELECT o.public_id,json_extract(j.value,'$.m'),json_extract(j.value,'$.n'),json_extract(j.value,'$.r'),?
-       ${apply} AND o.rank_from<=json_extract(j.value,'$.m') AND json_extract(j.value,'$.n')>0`,
+       ${apply} AND substr(o.rank_from,1,7)<=json_extract(j.value,'$.m') AND json_extract(j.value,'$.n')>0`,
        d.at,rows,t,...g),
     q(`UPDATE stamp318_gate SET last_at=?,last_rev=?,last_nonce=?,last_digest=?,nonce=NULL
       WHERE k=1 AND ${guard} RETURNING last_at`,d.at,d.rev,d.nonce,digest,...g)

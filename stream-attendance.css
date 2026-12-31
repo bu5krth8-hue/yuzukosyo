@@ -86,3 +86,19 @@
 #stream-stamps>details>summary,#stream-stamps .ss-tabs,#stream-stamps .ss-tools{scroll-margin-top:74px}
 #stream-stamps{scroll-margin-top:74px}
 #stream-stamps .ss-preview img{touch-action:auto;-webkit-touch-callout:default;user-select:auto}
+#stream-stamps .ss-board-wrap{max-width:550px}
+#stream-stamps .ss-board{aspect-ratio:auto;box-shadow:0 6px 18px #152e251a}
+#stream-stamps .ss-names>summary{display:flex;align-items:center;min-height:46px;cursor:pointer;color:#225743;font-weight:700;text-decoration:underline}
+#stream-stamps .ss-names>summary:after{content:'＋';margin-left:auto}
+#stream-stamps .ss-names[open]>summary:after{content:'－'}
+#stream-stamps .ss-periods{margin-bottom:4px}
+#stream-stamps .ss-periods button{flex:1 1 50%}
+#stream-stamps .ss-check[hidden]{display:none!important}
+#stream-stamps .ss-preview a[role=button]{cursor:pointer}
+#stream-stamps .ss-preview a[aria-disabled=true]{opacity:.65}
+#stream-stamps .ss-form fieldset select{width:100%}
+@media(max-width:380px){
+ #stream-stamps .ss-check{font-size:15px}
+ #stream-stamps .ss-form fieldset select{padding-left:6px!important;padding-right:4px!important;font-size:14px!important}
+ #stream-stamps .ss-stage .ss-result{max-width:100%}
+}

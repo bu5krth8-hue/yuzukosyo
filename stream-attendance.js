@@ -106,6 +106,116 @@ async function paint(m,record){
 const alt=(m,r)=>month(m)+'の配信出席 '+r.dates.length+'日'+(r.winner?'、月間1位':r.prior?'、先月1位':'')+
   (r.dates.length?'。出席日 '+r.dates.join('、')+'日':'。出席はありません')+'。更新 '+when(r.at);
 
+
+const viewDate=iso=>iso.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
+const period=m=>m.length===4?m+'年':month(m);
+const typeFor=m=>m.length===4?'year':'board';
+const kind={key:'attendance',title:'出席',unit:'日'};
+function coveredLabel(m,data){
+  if(m.length!==4)return period(m)+'・JST';
+  const nums=data.covered.map(v=>Number(v.slice(-2))),chunks=[];
+  for(const d of nums){
+    const last=chunks.at(-1);
+    if(last&&last[1]+1===d)last[1]=d;else chunks.push([d,d]);
+  }
+  const range=chunks.map(([a,b])=>a===b?a:a+'〜'+b).join('・');
+  return '集計対象  '+m+'年 '+range+'月'+(nums.length<12?'（一部）':'')+'・JST';
+}
+// The displayed canvas is also the exported PNG. The only assets are local stamp friends.
+async function paintBoard(m,data,metric=kind){
+  const annual=m.length===4,n=Number(m.slice(-2));
+  const seasonal=annual?['年のお祝い','#401e36','#7e3040','#ffde85',1,10]
+    :n===1?['新春','#762b33','#ac523b','#ffe794',1,14]
+    :n===12?['冬の森','#113f3e','#217063','#ffe292',10,1]
+    :n<=2?['雪あかり','#1c3e64','#466691','#c6edff',10,12]
+    :n<=5?['春の花','#672b4c','#ab5475','#ffd3dc',11,7]
+    :n<=8?['夏の空','#123858','#146677','#adf5ed',13,5]
+    :['秋の実り','#553126','#874524','#ffdc93',2,6];
+  const [season,dark,mid,light,a,b]=seasonal;
+  const heroes=await Promise.all([friend(a),friend(b)]);
+  const c=el('canvas',null,'ss-art ss-board'),x=c.getContext('2d',{alpha:false});
+  const font='"Hiragino Sans","Yu Gothic",Meiryo,sans-serif';
+  const style=(px,w=800)=>{x.font=w+' '+px+'px '+font};
+  const measure=(s,px)=>{style(px);return x.measureText(s).width};
+  function wrap(name){
+    let px=50;
+    while(px>40&&measure(name,px)>553)px-=2;
+    const lines=[''];
+    const letters=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(name)].map(v=>v.segment):Array.from(name);
+    for(const l of letters){
+      if(lines.at(-1)&&measure(lines.at(-1)+l,px)>553)lines.push('');
+      lines[lines.length-1]+=l;
+    }
+    return {px,lines,h:Math.max(118,34+lines.length*(px+9))};
+  }
+  const labels=data.rows.map(r=>wrap(r.name)),sum=labels.reduce((v,r)=>v+r.h+10,0);
+  const width=1080,height=492+sum;
+  if(height>7800)throw Error('height');
+  c.width=width;c.height=height;
+  function box(l,t,w,h,r,fill,stroke='',sw=2){
+    x.beginPath();if(x.roundRect)x.roundRect(l,t,w,h,r);else x.rect(l,t,w,h);
+    x.fillStyle=fill;x.fill();if(stroke){x.lineWidth=sw;x.strokeStyle=stroke;x.stroke()}
+  }
+  function ink(s,l,t,px,color,align='center',max=990,weight=800){
+    style(px,weight);x.textAlign=align;x.textBaseline='middle';x.fillStyle=color;x.fillText(s,l,t,max);
+  }
+  function circle(l,t,r,col){x.beginPath();x.arc(l,t,r,0,2*Math.PI);x.fillStyle=col;x.fill()}
+  function sparkle(l,t,r,col){
+    x.beginPath();
+    for(let i=0;i<8;i++){const u=i%2?.31*r:r;x.lineTo(l+Math.sin(i*Math.PI/4)*u,t-Math.cos(i*Math.PI/4)*u)}
+    x.closePath();x.fillStyle=col;x.fill();
+  }
+  function medal(l,t,index){
+    const main=['#ffcf55','#c3d6eb','#efa572'][index],edge=['#985910','#435b7b','#824020'][index];
+    x.fillStyle=['#bd3a37','#457ba6','#b45132'][index];
+    x.beginPath();x.moveTo(l-31,t-39);x.lineTo(l-10,t-39);x.lineTo(l,t-20);x.lineTo(l+10,t-39);x.lineTo(l+31,t-39);x.lineTo(l+9,t+6);x.lineTo(l-9,t+6);x.fill();
+    circle(l,t+12,34,edge);circle(l,t+10,31,main);circle(l,t+10,25,'#fff6da');
+    ink(String(index+1),l,t+11,39,edge);sparkle(l+26,t-13,9,'#fffde9');
+  }
+  const bg=x.createLinearGradient(0,0,0,height);bg.addColorStop(0,mid);bg.addColorStop(.24,dark);bg.addColorStop(1,'#16253c');
+  box(0,0,width,height,0,bg);box(15,15,1050,height-30,37,'rgba(0,0,0,0)',light,3);
+  const ticks=annual?18:10;
+  for(let i=0;i<ticks;i++){
+    const l=48+(i*183)%955,t=42+(i*47)%205;
+    if(l>196&&l<878)continue;
+    sparkle(l,t,7+i%3*3,light);
+  }
+  for(const [j,img]of heroes.entries()){
+    const center=j?942:138;
+    circle(center,152,90,light);circle(center,152,83,'#fffaf0');
+    if(img){
+      const scale=145/Math.max(img.naturalWidth,img.naturalHeight);
+      const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+      x.drawImage(img,center-w/2,152-h/2,w,h);
+    }else ink('柚',center,154,75,dark);
+    sparkle(center+(j?-69:69),90,16,'#fff5b8');
+  }
+  box(327,42,426,55,28,'#182538',light);
+  ink(annual?'年間  •  柚胡椒の秘密基地':season+'  •  柚胡椒の秘密基地',540,71,29,light,'center',389);
+  ink(period(m),540,148,60,light,'center',590);
+  ink(metric.title+'ランキング',540,221,61,'#fffef5','center',595);
+  ink(coveredLabel(m,data),540,292,32,'#fff8df','center',954,700);
+  let y=335;
+  for(const [i,row]of data.rows.entries()){
+    const {px,h,lines}=labels[i],cy=y+h/2;
+    const edge=['#ffd25f','#b3c9e1','#f6b889'][i]||'#41526b';
+    const fill=['#fff3cc','#eaf2fd','#ffead9'][i]||'#273a52';
+    box(39,y,1002,h,23,fill,edge,i<3?4:2);
+    if(i<3)medal(100,cy,i);
+    else ink(String(i+1),100,cy+2,50,'#fff9e8');
+    ink('位',158,cy+3,29,i<3?'#624522':'#e6eefa');
+    for(const [k,line]of lines.entries())ink(line,201,cy+(k-(lines.length-1)/2)*(px+9)+2,px,i<3?'#172d42':'#fffef9','left',553);
+    box(782,cy-38,231,76,38,['#935006','#375b81','#8d4026'][i]||'#ac3037');
+    ink(row.total+metric.unit,897,cy+3,48,'#fff9d9','center',196);
+    y+=h+10;
+  }
+  ink('HP掲載に同意した方の上位10人  •  配信の順位とは異なる場合があります',540,y+38,27,'#fff8e0','center',980,700);
+  ink('更新  '+when(data.at),540,y+92,30,light,'center',880,700);
+  c.setAttribute('role','img');
+  c.setAttribute('aria-label',period(m)+'の'+metric.title+'ランキング。'+coveredLabel(m,data)+'。'+data.rows.map((v,i)=>(i+1)+'位 '+v.name+' '+v.total+metric.unit).join('、'));
+  return c;
+}
+
 let current=null,sequence=0,triggered=false;
 function clear(){
   if(current){
@@ -126,7 +236,7 @@ function mount(csrf,expires){
   const s=current={csrf,expiry:expires,box,tab:'card',month:null,settings:null,href:null};
   const owns=()=>s===current;
   picture.src=artPath(1);picture.width=50;picture.height=50;picture.alt='';
-  titles.append(el('strong','配信出席スタンプ'),el('small','カードと出席ランキング'));
+  titles.append(el('strong','配信出席スタンプ'),el('small','マイカード・月別と年間の出席ランキング'));
   head.append(picture,titles);box.append(head,body);
   const badge=el('p','配信での出席記録です。HP来場スタンプとは別に集計します。','ss-intro');
   const tabs=el('div',null,'ss-tabs'),tabsByName={};
@@ -171,6 +281,24 @@ function mount(csrf,expires){
   }
   function picker(months){
     const nav=el('div',null,'ss-months');
+    if(s.tab==='board'){
+      const view=el('div',null,'ss-months ss-periods');
+      for(const [annual,label]of [[false,'月別'],[true,'年間']]){
+        const b=button(label,()=>{if(!!s.year!==annual){s.year=annual;load(false)}});
+        b.dataset.scope=annual?'year':'month';b.setAttribute('aria-pressed',String(!!s.year===annual));view.append(b)
+      }
+      info.append(view);
+      if(s.year){
+        const years=[...new Set(months.map(m=>m.slice(0,4)))];
+        if(!years.includes(s.chosen))s.chosen=years[0];
+        const label=el('label','対象年（JST）'),select=el('select');select.id='ss-year';
+        for(const y of years)select.append(new Option(y+'年',y));
+        select.value=s.chosen;select.onchange=()=>{if(select.value!==s.chosen){s.chosen=select.value;load(false)}};
+        label.append(select);nav.append(label);info.append(nav);
+        info.append(note('直近12か月に残っている月別の出席日数を年ごとに合計します。記録のない月は含みません。'));
+        return s.chosen;
+      }
+    }
     if(!months.includes(s.month))s.month=months[0];
     const choose=m=>{if(s.month!==m){s.month=m;load(false)}};
     if(s.tab==='card'){
@@ -183,57 +311,65 @@ function mount(csrf,expires){
       for(const [i,m]of months.entries())select.append(new Option(month(m)+(i===0?'（今月）':i===1?'（先月）':''),m));
       select.value=s.month;select.onchange=()=>choose(select.value);label.append(select);nav.append(label)
     }
-    info.append(nav);
+    info.append(nav);return s.month;
   }
   function settings(data){
     const form=el('form',null,'ss-form');
     const explain=el('div',null,'ss-current');
-    explain.append(el('strong','現在の設定'),note('本人用カード　'+(data.card?month(data.card)+'から':'オフ')),
-       note('ランキング掲載　'+(data.rank?month(data.rank)+'から':'オフ')));
+    explain.append(el('strong','現在の設定'),note('本人用カード　'+(data.card?viewDate(data.card)+'から':'オフ')),
+       note('ランキング掲載　'+(data.rank?viewDate(data.rank)+'から':'オフ')));
     if(data.expires)explain.append(note('同意期限　'+when(data.expires)));
     form.append(explain);
     if(data.active){
       form.append(el('h3','利用したい項目を選択'),
-        note('同意は保存から365日間有効です。配信終了後の同期から反映します。開始月は日本時間です。'),
+        note('同意は保存から365日間有効です。配信側で現在の公開可否を確認したあと、対象の配信終了時に反映します。日付は日本時間です。'),
         note('同意を取り消すとHP上の記録を削除します。復旧履歴には最長7日残る場合があります。'));
       const choices={};
       for(const [id,title,copy] of [
         ['card','自分のカードを同期する','今月と先月の出席日・月間1位の印・更新日時をHPに保存します。確認とPNG保存はログインした本人だけです。'],
-        ['rank','ランキングに掲載する','月別の合計日数・同点時の順序と更新日時を今月から11か月前まで保存します。上位10人のマイページ表示名・順位・日数を、ログインした方に公開します。出席日は公開しません。']
+        ['rank','ランキングに掲載する','月別の合計日数・同点時の順序と更新日時を今月から11か月前まで保存します。月別・年間の上位10人の表示名・順位・日数を、ログインした方が見てPNG保存できます。保存済み画像は回収できません。個別の日付は掲載しません。']
       ]){
         const row=el('fieldset'),label=el('label',null,'ss-check'),check=el('input'),select=el('select');
         check.type='checkbox';check.checked=!!data[id];check.id='ss-'+id;
         label.append(check,document.createTextNode(title));
-        select.setAttribute('aria-label',title+' 開始月');select.id=check.id+'-from';
-        select.append(new Option('開始する月を選択',''));
+        select.setAttribute('aria-label',title+' 開始日');select.id=check.id+'-from';
+        select.append(new Option('開始日を選択',''));
         if(data[id])select.append(new Option('現在の範囲を維持',data[id]));
-        for(const [m,l] of [[data.next,'来月から'],[data.months[0],'今月から'],[data.months[1],'先月から']]){
-          if(m!==data[id])select.append(new Option(l,m));
-        }
+        const options=new Map([[data.tomorrow,'明日から（同意前を含まない）']]);
+        if(!options.has(data.next+'-01'))options.set(data.next+'-01','来月から');
+        for(const [i,m] of data.months.slice(0,2).entries())options.set(m+'-01',(i?'先月':'今月')+'の初日から（過去分あり）');
+        for(const [v,l]of options)if(v!==data[id])select.append(new Option(l,v));
+        const past=el('label',null,'ss-check'),extra=el('input');
+        extra.type='checkbox';extra.id=check.id+'-past';past.append(extra,document.createTextNode('同意前の記録も、選んだ日からこの項目に限って許可します'));
+        const retro=()=>check.checked&&!!select.value&&select.value!==data[id]&&select.value<data.tomorrow;
         select.value=data[id]||'';select.disabled=!check.checked;
-        check.onchange=()=>{select.disabled=!check.checked;if(!check.checked)select.value='';update()};
-        select.onchange=()=>update();
         const detail=note('');
-        const describe=()=>{detail.textContent=!select.value?'':select.value===data[id]?
-          month(data[id])+'からの設定を維持します。':month(select.value)+(select.value===data.next?'から。過去分は同期しません。':'の初日から、同意前の分も同期します。')};
-        select.addEventListener('change',describe);check.addEventListener('change',describe);describe();
-        row.append(label,note(copy),select,detail);form.append(row);choices[id]={check,select};
+        const describe=()=>{
+          past.hidden=!retro();extra.checked=false;
+          detail.textContent=!select.value?'':select.value===data[id]?
+            viewDate(data[id])+'からの設定を維持します。':viewDate(select.value)+(retro()?'から。下の追加同意が必要です。':'以降の出席を対象にします。');
+        };
+        select.onchange=()=>{describe();update()};
+        check.onchange=()=>{select.disabled=!check.checked;if(!check.checked)select.value='';describe();update()};
+        extra.onchange=()=>update();describe();
+        row.append(label,note(copy),select,detail,past);form.append(row);choices[id]={check,select,extra,retro};
       }
       const save=el('button','同意して保存','ss-primary');save.type='submit';
       const status=note(''),update=()=>{
         const a=Object.values(choices);
-        save.disabled=!a.some(v=>v.check.checked)||a.some(v=>v.check.checked&&!v.select.value);
+        save.disabled=!a.some(v=>v.check.checked)||a.some(v=>v.check.checked&&(!v.select.value||(v.retro()&&!v.extra.checked)));
         status.textContent=Object.entries(choices).some(([k,v])=>data[k]&&(!v.check.checked||v.select.value!==data[k]))?
           '範囲を変更した項目は保存時にHPの旧記録を削除します。両方をやめる場合は下の「同意を取り消す」を選んでください。':'';
       };
       update();
       form.append(note('公式HPの保存先はCloudflare D1です。配信PCとは照合用の値で連携し、Twitchの数値ID、名前、チャット本文は送りません。非公開・除外設定を優先し、ROMのみの日は数えません。'),
-        note('今月・先月を選ぶと、同意前を含めて月初から同期します。期間外の記録は表示せず、次の利用確認か同期で削除します。'),status,save);
+        note('明日からの場合、今日までの分は送りません。過去分は本人が追加同意し、配信側も確認できた場合に限ります。期間外の記録は表示せず、次の利用確認か同期で削除します。'),status,save);
       form.onsubmit=e=>{
         e.preventDefault();if(save.disabled)return;
         const selected=id=>choices[id].check.checked?choices[id].select.value:null;
-        mutate({action:'consent',proof:data.proof,policy:'attendance-1',card:selected('card'),rank:selected('rank')},
-          '利用設定を保存しました。次回の配信終了後に同期します。');
+        mutate({action:'consent',proof:data.proof,policy:'attendance-2',card:selected('card'),rank:selected('rank'),
+          pastCard:choices.card.retro()&&choices.card.extra.checked,pastRank:choices.rank.retro()&&choices.rank.extra.checked},
+          '利用設定を保存しました。配信側でも確認できた方から、対象日の配信終了後に同期します。');
       };
     }else if(data.paused){
       form.append(el('h3','同期は停止中です'),
@@ -255,24 +391,30 @@ function mount(csrf,expires){
     hint.textContent='設定を更新しています…';
     try{await request(payload);if(live(id)){s.month=null;await load(true,success)}}catch(e){failed(e,id)}
   }
-  function board(m,data){
-    stage.append(el('h3',month(m)+'の出席ランキング'));
+  async function board(m,data,id){
+    const annual=m.length===4;
+    stage.append(el('h3',period(m)+'の出席ランキング'));
     if(!data.rows.length){
-      message('記録なし','この月に表示できる公開記録はありません。');
+      message('記録なし',s.settings?.synced?'この期間に表示できる掲載同意済みの記録はありません。':'未同期です。掲載できる出席記録が届いていません。');
     }else{
-      const list=el('ol',null,'ss-list');
+      const art=await paintBoard(m,data);if(!live(id))return;
+      const body=el('div',null,'ss-result ss-board-wrap');
+      const details=el('details',null,'ss-names'),list=el('ol',null,'ss-list');
+      details.append(el('summary','順位を文字で確認'));
       data.rows.forEach(({name,total},i)=>{
         const li=el('li'),label=el('bdi',name);
         li.append(el('span',String(i+1)+'位'),label,el('strong',total+'日'));list.append(li);
       });
-      stage.append(list,note('更新 '+when(data.at)));
+      details.append(list);body.append(art,details,note(coveredLabel(m,data)+'　更新 '+when(data.at)));
+      body.append(pngTools(m,art,data,id,true));stage.append(body);
     }
-    stage.append(note('公開に同意した方の上位10人です。同じ日数なら、その月の初参加が早い順です。'));
+    stage.append(note('掲載に同意した方の上位10人です。配信画面とは対象や順位が異なる場合があります。'),
+      note(annual?'日数が同じ場合は、最初に対象となった月が早い順、次にその月の掲載順位で並びます。':'同じ日数なら、対象となった最初の出席が早い順です。'));
   }
   async function card(m,data,id){
     const record=data.record;
     if(!record){
-      message('未同期','照合できた出席データが届くと表示されます。配信後にご確認ください。');return
+      message('未同期','本人の同意と配信側の確認がそろい、配信終了後にデータが届くと表示されます。非表示・対象外の場合は同期されません。');return
     }
     const art=await paint(m,record);if(!live(id))return;
     const caption=el('div',null,'ss-caption'),dates=el('details',null,'ss-dates');
@@ -281,29 +423,56 @@ function mount(csrf,expires){
     summary.append(title);dates.append(summary,
       note(record.dates.length?'出席日　'+record.dates.join('、')+'日':'この月の出席は0日です。'));
     caption.append(dates,note('更新 '+when(record.at)));
+    const tools=pngTools(m,art,data,id,false);
+    const result=el('div',null,'ss-result');
+    result.append(art,caption,tools);stage.append(result);
+  }
+  function pngTools(m,art,data,id,ranking){
     const tools=el('div',null,'ss-tools'),preview=el('div',null,'ss-preview');
+    const action=ranking?typeFor(m)+'-png':'png';
+    const fingerprint=v=>JSON.stringify(ranking?[v.month,v.at,v.covered,v.rows]:[v.month,v.record]);
+    const valid=async()=>{
+      const value=await request({action,month:m});
+      if(!live(id))return false;
+      if(key(value.now)!==s.settings?.months[0]||fingerprint(data)!==fingerprint(value)){
+        await load(true,'表示内容が変わりました。最新の記録を確認してください。');return false;
+      }
+      return true;
+    };
     const save=button('画像で保存（PNG）',async()=>{
-      save.disabled=true;hint.textContent='本人のカードを確認しています…';
+      save.disabled=true;hint.textContent=ranking?'掲載許可と最新の順位を確認しています…':'本人のカードを確認しています…';
       try{
-        const value=await request({action:'png',month:m});if(!live(id))return;
-        if(!value.record||value.month!==m||JSON.stringify(record)!==JSON.stringify(value.record))return load(true,'同期内容が変わりました。カードを確認し直してください。');
+        if(!await valid()||!live(id))return;
         const blob=await new Promise(resolve=>art.toBlob(resolve,'image/png'));if(!live(id))return;
         if(!blob||blob.type!=='image/png')throw Error('image');
         const img=el('img'),a=el('a','PNGをダウンロード','ss-primary');
-        s.href=URL.createObjectURL(blob);img.src=a.href=s.href;
-        a.download='yuzu-stamp-'+m+'.png';img.alt=alt(m,record);img.width=art.width;img.height=art.height;
+        s.href=URL.createObjectURL(blob);img.src=s.href;
+        const filename=(ranking?'yuzu-attendance-ranking-':'yuzu-stamp-')+m+'.png';
+        a.setAttribute('role','button');a.tabIndex=0;a.download=filename;
+        const stored=s.href;
+        let saving=false;
+        a.onclick=async e=>{
+          e.preventDefault();if(saving||!live(id)||s.href!==stored)return;
+          saving=true;a.setAttribute('aria-disabled','true');hint.textContent='保存前の確認中…';
+          try{
+            if(!await valid()||!live(id)||s.href!==stored)return;
+            const link=el('a');link.href=stored;link.download=filename;link.hidden=true;
+            preview.append(link);link.click();link.remove();hint.textContent='';
+          }catch(err){failed(err,id)}
+          finally{saving=false;a.removeAttribute('aria-disabled')}
+        };
+        a.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();a.click()}};
+        img.alt=art.getAttribute('aria-label');img.width=art.width;img.height=art.height;
         const close=button('プレビューを閉じる',()=>{
-          clearTimeout(s.previewExpiry);URL.revokeObjectURL(s.href);s.href=null;preview.replaceChildren();save.hidden=false;save.disabled=false;art.hidden=false;save.focus();
+          clearTimeout(s.previewExpiry);URL.revokeObjectURL(stored);s.href=null;preview.replaceChildren();save.hidden=false;save.disabled=false;art.hidden=false;save.focus();
         },'ss-link');
         preview.append(a,note('iPhoneでは下の画像を長押しして「写真に保存」も選べます。共有端末では保存先にご注意ください。'),img,close);
         art.hidden=true;save.hidden=true;hint.textContent='';a.focus({preventScroll:true});
-        s.previewExpiry=setTimeout(()=>{if(live(id)&&s.href){close.click();hint.textContent='保存用プレビューの期限が切れました。必要な場合はもう一度開いてください。'}},60000);
+        s.previewExpiry=setTimeout(()=>{if(live(id)&&s.href===stored){close.click();hint.textContent='プレビューの期限が切れました。必要な場合はもう一度開いてください。'}},60000);
         preview.scrollIntoView({block:'nearest'});
       }catch(e){failed(e,id)}
     },'ss-primary');
-    tools.append(save,preview);
-    const result=el('div',null,'ss-result');
-    result.append(art,caption,tools);stage.append(result);
+    tools.append(save,preview);return tools;
   }
   function expire(reason){forget();s.settings=null;s.month=null;hint.textContent=reason+'「最新の情報を確認」を押してください。'}
   async function load(again,success=''){
@@ -319,24 +488,23 @@ function mount(csrf,expires){
       if(s.tab==='settings')settings(data);
       else if(data.paused){
         const isCard=s.tab==='card';
-        picker(data.months.slice(0,isCard?2:12));
-        const title=month(s.month)+'（JST）・'+((data.card||data.rank)?'同期停止中':'未同期');
+        const keyPeriod=picker(data.months.slice(0,isCard?2:12));
+        const title=period(keyPeriod)+'（JST）・'+((data.card||data.rank)?'同期停止中':'未同期');
         message(title,isCard
           ?'出席カードの同期は停止中です。同期が始まると、ご本人だけが出席日を確認してPNG画像を保存できます。'
           :'ランキングの同期は停止中です。掲載に同意した方の上位10人を、ログインした方だけに表示します。',true);
       }
       else if(!data.active)message('アカウント照合待ち','利用設定で登録状況を確認できます。',true);
       else{
-        picker(data.months.slice(0,s.tab==='board'?12:2));
-        const m=s.month;
-        if(s.tab==='card'&&(!data.card||m<data.card)){
+        const m=picker(data.months.slice(0,s.tab==='board'?12:2));
+        if(s.tab==='card'&&(!data.card||m<data.card.slice(0,7)||data.card>=data.tomorrow)){
           if(!data.card)message('自分の出席をカードに残そう','利用設定から同期を選べます。カードは本人だけが確認でき、ランキングへの掲載は別に選べます。',true);
-          else message('同期の対象外',month(data.card)+'から同期する設定です。',true);
+          else message('同期の対象外',viewDate(data.card)+'から同期する設定です。',true);
         }else{
-          const value=await request({action:s.tab,month:m});if(!live(id))return;
+          const value=await request({action:s.tab==='board'?typeFor(m):'card',month:m});if(!live(id))return;
           if(value.month!==m)throw Error('month');
           if(key(value.now)!==data.months[0]){s.month=null;return expire('月が替わりました。')}
-          if(s.tab==='board')board(m,value);else await card(m,value,id);
+          if(s.tab==='board')await board(m,value,id);else await card(m,value,id);
         }
       }
       if(live(id)){
@@ -345,7 +513,8 @@ function mount(csrf,expires){
         // Never poll. Clear stale personal information locally, including at midnight JST.
         const now=data.now+(performance.now()-s.received);
         const next=Date.parse(data.next+'-01T00:00:00+09:00');
-        const until=Math.min(next,data.expires||Infinity,s.expiry||Infinity,data.now+600000);
+        const tomorrow=Date.parse(data.tomorrow+'T00:00:00+09:00');
+        const until=Math.min(next,tomorrow,data.expires||Infinity,s.expiry||Infinity,data.now+600000);
         const reason=until===next?'月が替わりました。':'表示の有効時間を過ぎました。';
         if(until<=now)return expire(reason);
         clearTimeout(s.timer);
