@@ -17,6 +17,17 @@
     const channel = section.classList.contains('tw') ? 'tw' : 'dc';
     const common = section.querySelector('h2').textContent + ' ' + (channel === 'tw' ? 'Twitch 配信' : 'Discord 雑談・連絡用');
     const rows = Array.from(section.querySelectorAll('li'), row => {
+      if (row.dataset.kind === 'friend') {
+        const info = row.querySelector('.friend-info').textContent + ' ' + common;
+        const choices = Array.from(row.querySelectorAll('.friend-copy'), button => {
+          const code = button.querySelector('code').textContent;
+          const entry = {row, button, code, icon: button.querySelector('use'), terms: norm(code + ' ' + info)};
+          entries.set(button, entry);
+          button.setAttribute('aria-disabled', 'false');
+          return entry;
+        });
+        return {row, choices, count: row.querySelector('.friend-count')};
+      }
       const button = row.querySelector('.copy'), field = row.querySelector('input,select');
       const label = button.querySelector('code'), icon = button.querySelector('use');
       const syntax = row.querySelector('.form-syntax code')?.textContent || label.textContent;
@@ -77,7 +88,7 @@
   let copying = false;
   $('#book').addEventListener('click', async e => {
     const item = entries.get(e.target.closest('button.copy'));
-    if (!item || item.row.hidden || item.row.closest('.section').hidden || copying) return;
+    if (!item || item.button.hidden || item.row.hidden || item.row.closest('.section').hidden || copying) return;
     cancel();
     const code = item.code;
     if (!code) {
@@ -112,7 +123,21 @@
       const valid = (selected === 'all' || selected === s.key) && (place === 'all' || place === s.channel);
       let showing = 0;
       for (const entry of s.rows) {
-        const hit = valid && q.every(word => entry.terms.includes(word));
+        let hit = valid;
+        if (entry.choices) {
+          let matches = 0;
+          for (const item of entry.choices) {
+            const show = valid && q.every(word => item.terms.includes(word));
+            if (item.button.hidden === show) item.button.hidden = !show;
+            if (show) matches++;
+          }
+          hit = matches > 0;
+          const total = entry.choices.length;
+          const text = matches === total ? total + '体' : matches + ' / ' + total + '体';
+          if (hit && entry.count.textContent !== text) entry.count.textContent = text;
+        } else {
+          hit = valid && q.every(word => entry.terms.includes(word));
+        }
         if (entry.row.hidden === hit) entry.row.hidden = !hit;
         if (hit) showing++;
       }
@@ -154,7 +179,18 @@
   });
   const up = $('.to-top');
   up.addEventListener('click', e => { e.preventDefault(); tools.scrollIntoView(); search.focus({preventScroll:true}); });
-  window.addEventListener('pageshow', render);
+  function jumpToFriends() {
+    if (location.hash !== '#friend-title') return;
+    selected = place = 'all';
+    search.value = '';
+    render();
+    $('#friend-title').scrollIntoView({block:'start'});
+  }
+  window.addEventListener('hashchange', jumpToFriends);
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted && location.hash === '#friend-title') jumpToFriends();
+    else render();
+  });
   render();
   document.documentElement.classList.add('js');
 })();

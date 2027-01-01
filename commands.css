@@ -164,3 +164,23 @@ html:not(.js) .copy{user-select:text;-webkit-user-select:text;cursor:text;pointe
  .sites button{font-size:13px}.copy code{font-size:16px}.copy{padding:10px;gap:7px}.badge{padding-inline:7px}
 }
 @media(prefers-reduced-motion:reduce){.copy:active{transform:none}}
+
+.items li[data-kind="friend"]{display:block}
+.friend-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.friend-info strong{font-size:16px;color:var(--gold)}
+.friend-count{color:var(--iris);font-size:13px;white-space:nowrap;font-weight:700}
+.friend-info .description{flex:1 0 100%;padding:0}
+.friend-help{font-size:14px;color:var(--soft);margin:0}
+.friend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,143px),1fr));gap:9px;margin-top:13px}
+.items li[data-kind] .friend-copy{display:block;position:relative;grid-column:auto;grid-row:auto;align-self:stretch;min-width:0;padding:8px 12px 9px;text-align:left;margin-top:0;scroll-margin-block:68px}
+.friend-copy code{display:block;font-size:17px}
+.friend-copy .verb{display:inline-block;width:100%;font-size:13px;letter-spacing:.03em;font-weight:600;color:var(--iris);white-space:pre}
+.friend-copy .copy-hint{position:absolute;right:10px;top:11px}
+.friend-copy .copy-hint .icon{height:16px;width:16px}
+.friend-copy.copied .verb{color:var(--mint)}
+@media(max-width:540px){
+ .friend-grid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .friend-info{gap:4px 8px}.friend-info strong{font-size:15px}
+ .items li[data-kind] .friend-copy{padding:8px 10px 9px}.friend-copy code{font-size:16px}
+}
+@media(max-width:290px){.friend-grid{grid-template-columns:1fr}}
