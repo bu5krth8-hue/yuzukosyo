@@ -67,7 +67,7 @@ h1{font-size:clamp(32px,4.7vw,48px);line-height:1.32;letter-spacing:.03em;margin
 .stamp{display:grid;place-items:center;flex:none;background:var(--wash);border-radius:12px;width:39px;height:39px;color:var(--accent)}
 .stamp .icon{width:23px;height:23px}
 h2{font-size:21px;line-height:1.48;text-wrap:balance}
-.badge{padding:3px 11px;font-weight:700;font-size:13px;line-height:1.6;color:var(--accent);background:var(--wash);border-radius:18px;margin-left:auto}
+.badge{white-space:nowrap;padding:3px 11px;font-weight:700;font-size:13px;line-height:1.6;color:var(--accent);background:var(--wash);border-radius:18px;margin-left:auto}
 .note,.guide-foot p{font-size:15px;line-height:1.75;color:#d4cbe6;margin:11px 0 16px}
 .items li{display:grid;grid-template-columns:minmax(220px,42%) 1fr;gap:9px 20px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .items li:last-child{padding-bottom:0}
