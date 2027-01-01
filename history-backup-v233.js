@@ -76,7 +76,7 @@ function setupHistoryFileBackup() {
   const status = panel.querySelector(".stamp-backup-status");
   const help = document.createElement("p");
   help.className = "history-backup-help";
-  help.textContent = "サイトデータを消す前に「履歴をファイルに保存」。消えたら「保存した履歴を戻す」で、そのファイルを選んでね。新しいファイルには、お気に入り・読書しおり・軽量表示の設定も含みます。引き継ぎ用の来場確認はファイルにのみ含まれます。復元リンクは端末分のスタンプとくじ用です。";
+  help.textContent = "サイトデータを消す前に「履歴をファイルに保存」。消えたら「保存した履歴を戻す」で、そのファイルを選んでね。新しいファイルには、お気に入り・読書しおり・軽量表示の設定も含みます。引き継ぎ用の来場確認はファイルにのみ含まれます。ファイルと復元リンクのくじは端末分の通常くじだけです。ログイン中に引いた履歴を追加・削除することはありません。";
   const actions = document.createElement("div");
   actions.className = "history-file-actions";
   const save = document.createElement("button");
@@ -99,7 +99,7 @@ function setupHistoryFileBackup() {
    try {
     if (file.size > 512000) throw new Error("履歴ファイルのサイズが大きすぎます。秘密基地で保存した.jsonファイルを選んでください。");
     const plan = prepareHistoryFileRestore(await file.text());
-    if (!window.confirm(`保存した履歴を追加しますか？\n新しく戻せるスタンプ：${plan.addedStamps}日分\n新しく戻せるくじ：${plan.addedDraws}件\n現在の履歴と同じ日のくじ結果は、そのまま残します。`)) {
+    if (!window.confirm(`保存した履歴をこの端末に追加しますか？\n新しく戻せるスタンプ：${plan.addedStamps}日分\n新しく戻せるくじ：${plan.addedDraws}件\n現在の履歴と同じ日のくじ結果は、そのまま残します。`)) {
      if (status) status.textContent = "復元をキャンセルしました。現在の履歴はそのままです。";
      return;
     }
@@ -108,7 +108,7 @@ function setupHistoryFileBackup() {
     refreshDailyOmikujiStateFromHistory();
     refreshVisitStampViewsForCurrentDay({force:true});document.dispatchEvent(new Event("yuzu:local-restored"));
     setupOmikujiHistoryPage();
-    if (status) status.textContent = `復元しました。スタンプ${plan.dates.length}日分・くじ${plan.entries.length}件。現在の履歴と合体して保存しました。`;
+    if (status) status.textContent = `復元しました。スタンプ${plan.dates.length}日分・くじ${plan.entries.length}件。この端末の記録に追加しました。`;
    } catch (error) {
     if (status) status.textContent = error instanceof SyntaxError ? "ファイルを読み取れませんでした。秘密基地で保存した.jsonファイルを選んでください。" : error.message;
    } finally { picker.value = ""; restore.disabled = false; }

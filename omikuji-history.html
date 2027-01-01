@@ -20,7 +20,7 @@
 <script>try{document.documentElement.dataset.lightMode=localStorage.getItem("yuzuLightModeV1")==="true"?"on":"off"}catch(e){}</script>
 <link rel="stylesheet" href="town-home.css?v=265"><link rel="stylesheet" href="stamp-friends.css?v=15">
 <link rel="stylesheet" href="/history-fold.css?v=1">
-</head>
+<link rel="stylesheet" href="/fortune-book.css?v=322a"></head>
 <body>
 <div class="cursor-light" id="cursorLight">
 </div>
@@ -40,67 +40,51 @@
 </div>
 </header>
 <a class="skip-link" href="#omikujiHistoryPage">本文へ移動</a><main class="page sub-page omikuji-history-page" id="omikujiHistoryPage" tabindex="-1"><nav class="site-breadcrumbs" aria-label="現在地"><a href="index.html">🏠 ホーム</a><span aria-hidden="true">›</span><span aria-current="page">🔮 柚胡椒くじ履歴</span></nav>
-<section class="hero sub-hero">
-<p class="eyebrow">- OMIKUJI HISTORY -</p>
-<h1 class="sub-page-title">🔮 柚胡椒くじ履歴</h1>
-<p class="catchcopy">あの日のくじ、覚えてる？ 新しい日付から順に開いてみてね</p>
-</section>
-<section class="cards omikuji-history-info-section" aria-label="柚胡椒くじ履歴の説明">
-<article class="card omikuji-history-info-card">
-<p class="section-kicker">STORAGE INFO</p>
-<h2>📌 保存について</h2>
-<p>この端末・このブラウザ・同じURLで引いた「今日の柚胡椒くじ」を、自動で履歴に保存します。保存期間は出席表と同じく、約24ヶ月分です。</p>
+<section id="fortuneBook" aria-labelledby="fortuneTitle">
+<div class="fortune-title"><h1 id="fortuneTitle">柚胡椒くじ履歴</h1><a href="/account">マイページへ</a></div>
+<article class="card omikuji-history-info-card" aria-label="くじの手帳">
+<div class="fortune-note"><p id="fortuneNotice" role="status" aria-live="polite">保存先を確認しています…</p><button class="mini-btn" type="button" id="fortuneRetry" title="ログインと最新の結果を読み直します。新たには引きません。" hidden>記録を再確認</button></div>
+<div id="fortuneSwitch" role="group" aria-label="くじの種類" hidden>
+<button id="fortune-daily" type="button" aria-pressed="true" title="ログイン中に引いた通常くじの履歴を表示">通常くじ</button>
+<button id="fortune-secret" type="button" aria-pressed="false" title="隠し部屋で引いた限定くじの履歴を表示">限定くじ</button>
+</div>
+<div class="fortune-stats" aria-labelledby="fortuneStatsTitle">
+<h2 id="fortuneStatsTitle" class="fortune-assist">くじの記録</h2>
+<span>保存 <strong id="omikujiHistoryTotal">—</strong> 件</span>
+<span id="fortuneRare">レア <strong id="omikujiHistoryRareTotal">—</strong> 件</span>
+<span id="fortuneLimit">過去730日</span>
+<span class="fortune-last">最新 <strong id="omikujiHistoryLatest">—</strong></span>
+</div></article>
+<article class="card omikuji-history-list-card" aria-labelledby="fortuneListTitle">
+<h2 id="fortuneListTitle">くじの履歴</h2>
+<p id="fortuneListHelp">新しい日付から順に開けます。</p>
+<p class="omikuji-history-empty" id="omikujiHistoryEmpty" hidden>まだ履歴がありません。トップページで今日の柚胡椒くじを引くと、ここに保存されます。</p>
+<div class="omikuji-history-list" id="omikujiHistoryList">
+</div>
+<button class="mini-btn" id="fortuneMore" hidden type="button" title="このページで過去の結果をさらに20件まで表示">さらに見る</button>
+<div class="fortune-links"><a class="mini-btn" id="fortuneGo" href="/#omikuji">今日のくじを引く</a></div>
+</article>
+<article class="card fortune-manage" aria-label="履歴の保存と削除">
+<h2>記録を残すには</h2>
 <div class="history-save">
-<p>くじ履歴はこの端末だけに保存されます。</p>
-<details class="history-fold">
+<p>柚RPGにログインして引いた結果は、同じアカウントで再ログインすると戻ります。日付と結果を各くじで過去730日分表示します。日付は日本時間です。</p>
+<details class="history-fold" id="deviceBackup">
 <summary>端末の履歴を保存・復元する</summary>
 <div class="stamp-backup-panel stamp-backup-history">
-<p>サイトデータを消す前に、端末分のスタンプとくじ履歴を保存できます。復元リンクは自分だけが見られる場所に控え、戻すときに開いてください。今の履歴に追加されます。</p>
+<p>サイトデータを消す前に、端末分のスタンプと通常くじ履歴を保存できます。復元リンクは自分だけが見られる場所に控え、戻すときに開いてください。今の端末分に追加されます。アカウントのくじは変わりません。</p>
 <button class="mini-btn stamp-backup-copy-btn" type="button" data-stamp-backup-copy>復元リンクをコピー →</button>
 <p class="stamp-backup-status" aria-live="polite">
 </p>
 </div>
 </details>
 </div>
+<p class="fortune-policy">ログイン中は各くじを1日1回。履歴を削除しても、今日の分は明日まで引き直せません。端末の記録を戻しても、アカウントから削除した結果は戻りません。</p>
+<div class="fortune-erase"><button id="fortuneClear" hidden type="button">履歴を削除</button></div>
 </article>
 </section>
-<section class="cards omikuji-history-info-section" aria-label="柚胡椒くじ履歴の状況">
-<article class="card omikuji-history-info-card">
-<p class="section-kicker">STATUS</p>
-<h2>📊 柚胡椒くじ履歴状況</h2>
-<div class="stamp-status-row">
-<div class="stamp-status-pill">保存件数 <strong id="omikujiHistoryTotal">0</strong> 件</div>
-<div class="stamp-status-pill">レア結果 <strong id="omikujiHistoryRareTotal">0</strong> 件</div>
-<div class="stamp-status-pill">最新 <strong id="omikujiHistoryLatest">まだなし</strong>
-</div>
-<div class="stamp-status-pill">保存期間 <strong>約24ヶ月</strong>
-</div>
-</div>
-</article>
-</section>
-<section class="cards omikuji-history-list-section" aria-label="柚胡椒くじ履歴一覧">
-<article class="card omikuji-history-list-card">
-<div class="stamp-history-list-head">
-<p class="section-kicker">HISTORY</p>
-<h2>📜 柚胡椒くじ履歴一覧</h2>
-<p>上の方ほど新しい日付です。各行を押すと、ひとこと・配信運・ゲーム運・コメント運を開けます。</p>
-</div>
-<p class="omikuji-history-empty" id="omikujiHistoryEmpty">まだ履歴がありません。トップページで今日の柚胡椒くじを引くと、ここに保存されます。</p>
-<div class="omikuji-history-list" id="omikujiHistoryList">
-</div>
-</article>
-</section>
-<section class="cards room-detail-section">
-<article class="card beginner-card">
-<h2>🏠 ホームに戻る</h2>
-<p>トップページへ戻ると、今日の柚胡椒くじを引けます。</p>
-<a class="mini-btn" href="index.html#omikuji">⬆ 柚胡椒くじへ戻る</a>
-</article>
-</section>
-
 <a class="stamp-hello" href="mascots.html#friend-kumakomugi" aria-label="くまこむぎ「おやつ、一緒に食べよ」くまこむぎの紹介へ"><img src="assets/stamp-friends/kumakomugi.webp" alt="" width="240" height="240" loading="lazy" decoding="async" fetchpriority="low"><span><strong>くまこむぎ</strong><span>おやつ、一緒に食べよ</span></span><span aria-hidden="true">›</span></a>
 </main>
 <footer>
 <p>© 2026 柚胡椒の秘密基地 All Rights Reserved.</p>
-</footer><script src="script.js?v=daily20a" defer></script><script defer src="history-backup-v233.js?v=daily17"></script><script defer src="daily-v235.js?v=238"></script><script defer src="upgrades-v234.js?v=237"></script></body>
+</footer><script defer src="/fortune-book.js?v=322a"></script><script src="script.js?v=fortune322a" defer></script><script defer src="history-backup-v233.js?v=fortune322a"></script><script defer src="daily-v235.js?v=238"></script><script defer src="upgrades-v234.js?v=237"></script></body>
 </html>

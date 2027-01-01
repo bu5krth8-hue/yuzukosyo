@@ -97,6 +97,7 @@ function eligible(data){
  return oldDays(data).filter(d=>d<'2026-12-25'||b?.receipts[d]);
 }
 function clearView(){
+ window.yuzuFortunes?.invalidate();
  window.yuzuRecord=null;window.yuzuStampReady=false;window.yuzuPendingDays=0;
  if(!target)return;
  document.documentElement.dataset.visitBusy='';
@@ -178,7 +179,7 @@ function failure(error){
  const text=error.message==='429'?'アクセスが集中しています。1分ほど待って再同期してください。':
   ['401','403'].includes(error.message)?'ログインの再確認が必要です。再同期してください。':
   '同期できませんでした。日数は未確認です。通信が戻ったら再同期してください。';
- show(null,text,true);
+ show(null,text,true);window.yuzuFortunes?.reset();
 }
 function finish(){
  busy=false;
@@ -186,23 +187,28 @@ function finish(){
 }
 async function refresh(force=false){
  if(busy){if(force)forced=true;return}
- if(!force&&Date.now()-checked<60000&&day===jst()&&(!who?.expiresAt||who.expiresAt>Date.now()))return;
+ if(!force&&Date.now()-checked<60000&&day===jst()&&(!who?.expiresAt||who.expiresAt>Date.now())){
+  if(who)window.yuzuFortunes?.resume(who.csrf,who.expiresAt);
+  return;
+ }
  const n=++epoch;
  busy=true;
  try{
   const b=card?book(true,true):null;
   const user=await api('badge',null,null,await dailyTag(b,jst()).catch(()=>''));
   if(n!==epoch)return;
+  if(who?.csrf!==user.csrf)window.yuzuFortunes?.invalidate();
   if(who?.csrf!==user.csrf&&target){clearView();hint.firstChild.textContent='保存先を確認しています…';$('yuzuMove').hidden=true;$('yuzuWhere').hidden=true}
   who=user;checked=Date.now();day=jst();
   toggle.textContent=user.authenticated?'ログイン中':'ログイン';
-  if(!user.authenticated){close();remember(b,user);show(null);return}
+  if(!user.authenticated){close();remember(b,user);show(null);window.yuzuFortunes?.connect();return}
   if(target||user.renew){
    const data=await api(card||account?'visit':reward?'visit-history':'renew',{},user.csrf);
    if(n!==epoch)return;
    who.expiresAt=data.expiresAt;
    if(target)show(data);
   }
+  window.yuzuFortunes?.connect(who.csrf,who.expiresAt);
  }catch(error){if(n===epoch)failure(error)}
  finally{finish()}
 }
@@ -220,7 +226,7 @@ exit.onclick=async()=>{
  exit.disabled=true;
  try{
   await api('logout',{},who.csrf);
-  ++epoch;announce();location.replace('/account');
+  ++epoch;window.yuzuFortunes?.invalidate();announce();location.replace('/account');
  }catch{$('yuzuNote').textContent='ログアウトを確認できません。再度お試しください。'}
  finally{exit.disabled=false}
 };
@@ -242,6 +248,7 @@ if(target){
    if(data.accepted||days.every(d=>data.days.includes(d)))try{localStorage.setItem(moved,'1')}catch{}
    show(data,data.accepted?'引き継ぎました。':'この端末またはアカウントは引き継ぎ済みです。');
    if(!data.accepted)$('yuzuMove').hidden=true;
+   window.yuzuFortunes?.connect(who.csrf,who.expiresAt);
   }catch(error){
    if(n!==epoch)return;
    failure(error);
@@ -257,6 +264,7 @@ function invalidate(){
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null){invalidate();location.reload()}});
 document.addEventListener('yuzu:auth-changed',()=>{announce();invalidate();refresh(true)});
 document.addEventListener('yuzu:local-restored',()=>refresh(true));
+if(window.yuzuFortunes)document.addEventListener('yuzu:fortune-check',()=>refresh(true));
 window.addEventListener('pageshow',e=>{if(e.persisted){invalidate();location.reload()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 window.addEventListener('focus',()=>refresh());

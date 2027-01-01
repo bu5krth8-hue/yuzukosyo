@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="stamp-friends.css?v=19">
 <style>@media(max-width:760px){#livePanel #liveDetail{min-height:2lh}}</style>
 <link rel="stylesheet" href="/history-fold.css?v=1">
-</head>
+<link rel="stylesheet" href="/fortune-book.css?v=322a"></head>
 <body id="top">
 <div class="cursor-light" id="cursorLight">
 </div>
@@ -147,11 +147,11 @@
 </div>
 <div class="history-save">
 <a class="history-login" href="/account">ログインしてスタンプを保存 →</a>
-<p>履歴を消しても、同じアカウントで再ログインすると同期済みのスタンプは戻ります。<br>未同期分とくじ履歴は端末保存のみです。</p>
+<p>同じ柚RPGアカウントにログインすると、保存済みの来場スタンプとログイン中に引いたくじが戻ります。<br>未ログイン時のくじは端末にだけ残ります。</p>
 <details class="history-fold">
 <summary>端末の履歴を保存・復元する</summary>
 <div class="stamp-backup-panel stamp-backup-history">
-<p>サイトデータを消す前に、端末分のスタンプとくじ履歴を保存できます。復元リンクは自分だけが見られる場所に控え、戻すときに開いてください。今の履歴に追加されます。</p>
+<p>サイトデータを消す前に、端末分のスタンプと通常くじ履歴を保存できます。復元リンクは自分だけが見られる場所に控え、戻すときに開いてください。今の端末分に追加されます。アカウントのくじは変わりません。</p>
 <button class="mini-btn stamp-backup-copy-btn" data-stamp-backup-copy="" type="button">復元リンクをコピー →</button>
 <p aria-live="polite" class="stamp-backup-status">
 </p>
@@ -177,10 +177,10 @@
 <details class="home-fold" id="homeFortune"><summary><strong>🔮 柚胡椒くじ</strong><span id="todayFortuneSummary" role="status">確認中…</span></summary><div class="home-fold-body"><article class="card daily-word-card omikuji-card" id="omikuji">
 <div class="daily-word-link omikuji-inner">
 <h2>🔮 今日の柚胡椒くじ</h2>
-<p class="daily-word-note">今日の運勢とひとことをお届け🔮 くじは1端末で1日1回、次に引けるのは明日だよ</p>
+<p class="daily-word-note">1日1回。柚RPGにログインして引くと、同じアカウントで結果が戻るよ。</p><div class="fortune-note"><p id="fortuneNotice" role="status" aria-live="polite">保存先を確認しています…</p><button class="mini-btn" type="button" id="fortuneRetry" title="ログインと最新の結果を読み直します。新たには引きません。" hidden>記録を再確認</button></div>
 <div aria-live="polite" class="daily-word-box omikuji-box" id="omikujiBox">
 <div class="omikuji-ready" id="omikujiReady"><img alt="たぬちゃん" class="omikuji-mascot" decoding="async" fetchpriority="low" height="74" loading="lazy" src="assets/stamp-friends/tanu.webp" width="96"/>
-<p>今日の柚胡椒くじを準備中…</p>
+<p>今日の運勢を見てみよう</p>
 </div>
 <div class="omikuji-result" hidden="" id="omikujiResult">
 <p class="omikuji-label">今日の運勢</p>
@@ -193,11 +193,11 @@
 <div><dt>コメント運</dt><dd id="omikujiChat">-</dd>
 </div></dl>
 </div>
-</div><button class="omikuji-button" id="omikujiButton" type="button">今日の柚胡椒くじを引く</button>
+</div><button class="omikuji-button" id="omikujiButton" disabled aria-describedby="fortuneNotice" type="button">今日の柚胡椒くじを引く</button>
 <div class="omikuji-share-row"><button aria-disabled="true" class="omikuji-share-btn sns-share-btn" disabled="" id="omikujiShareButton" type="button">柚胡椒くじ画像をSNSに投稿 →</button><button aria-disabled="true" class="omikuji-save-btn" disabled="" id="omikujiSaveButton" type="button">柚胡椒くじ画像を保存 →</button>
 </div>
 <a class="omikuji-history-switch mini-btn" href="omikuji-history.html">柚胡椒くじ履歴を見る →</a>
-<p class="sns-share-note">SNS投稿は共有画面を開きます。画像保存は保存ボタンを使ってください。結果は履歴にも保存されます。</p>
+<p class="sns-share-note">SNS投稿は共有画面を開きます。画像保存は保存ボタンを使ってください。画像を保存しても、ここから自動で投稿はしません。</p>
 </div>
 </article></div></details>
 <div class="today-base-grid"><a href="novel.html" id="todayNovelLink"><strong>📖 小説の最新話</strong><span id="todayNovelSummary">公開状況を確認中…</span></a><a href="#schedule"><strong>🔔 配信予定</strong><span id="todayScheduleSummary">確認中…</span></a></div>
@@ -223,5 +223,5 @@
 <div aria-live="polite" class="secret-toast" hidden="" id="secretToast" role="status"><strong id="secretToastTitle">隠しメッセージ</strong><span id="secretToastText">よくここが分かったねΣ（・□・；）
 君はもう立派な柚胡椒ファミリーや！！
 これからもよろしくね♪</span>
-</div><script defer="" src="script.js?v=daily20a"></script><script defer="" src="stats-counter.js?v=237"></script><script defer src="history-backup-v233.js?v=daily17"></script><script defer src="daily-v235.js?v=daily17"></script><script defer src="upgrades-v234.js?v=237"></script><script type="module" src="town-home.js?v=311"></script><script src="home-simple.js?v=home1218" defer></script></body>
+</div><script defer src="/fortune-book.js?v=322a"></script><script defer="" src="script.js?v=fortune322a"></script><script defer="" src="stats-counter.js?v=237"></script><script defer src="history-backup-v233.js?v=fortune322a"></script><script defer src="daily-v235.js?v=fortune322a"></script><script defer src="upgrades-v234.js?v=237"></script><script type="module" src="town-home.js?v=311"></script><script src="home-simple.js?v=home1218" defer></script></body>
 </html>

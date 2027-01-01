@@ -780,17 +780,7 @@ function lockDailyOmikujiButton(button, index) {
  return true;
 }
 function refreshDailyOmikujiStateFromHistory() {
- const button = document.getElementById("omikujiButton");
- const box = document.getElementById("omikujiBox");
- if (!button) return false;
- const todayKey = getTodayKey();
- const index = getDailyOmikujiIndexForDate(todayKey);
- if (!Number.isInteger(index)) return false;
- if (box) {
-  box.classList.remove("omikuji-drawing");
-  box.classList.add("omikuji-reveal");
- }
- return lockDailyOmikujiButton(button, index);
+ window.yuzuFortunes?.local();
 }
 function recordOmikujiHistory(dateKey, index) {
  const item = getOmikujiItemByIndex(index);
@@ -814,7 +804,7 @@ function formatDateKeyWithWeekdayJa(dateKey) {
  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日（${weekdays[date.getDay()]}）`;
 }
-function renderOmikujiHistoryList(entries) {
+function renderOmikujiHistoryList(entries, end=entries.length, secret=false, start=0) {
  const list = document.getElementById("omikujiHistoryList");
  const empty = document.getElementById("omikujiHistoryEmpty");
  const total = document.getElementById("omikujiHistoryTotal");
@@ -824,13 +814,13 @@ function renderOmikujiHistoryList(entries) {
  if (rareTotal) rareTotal.textContent = String(entries.filter((entry) => entry.rare).length);
  if (latest) latest.textContent = entries[0] ? formatDateKeyWithWeekdayJa(entries[0].date) : "まだなし";
  if (!list) return;
- list.innerHTML = "";
+ if (!start) list.replaceChildren();
  if (!entries.length) {
   if (empty) empty.hidden = false;
   return;
  }
  if (empty) empty.hidden = true;
- entries.forEach((entry, index) => {
+ entries.slice(start,end).forEach(entry => {
   const details = document.createElement("details");
   details.className = "omikuji-history-item";
   const summary = document.createElement("summary");
@@ -857,15 +847,14 @@ function renderOmikujiHistoryList(entries) {
    row.append(dt, dd);
    dl.appendChild(row);
   });
-  body.append(comment, dl);
+  body.append(comment);
+  if(!secret)body.append(dl);
   details.append(summary, body);
   list.appendChild(details);
  });
 }
 function setupOmikujiHistoryPage() {
- const list = document.getElementById("omikujiHistoryList");
- if (!list) return;
- renderOmikujiHistoryList(loadOmikujiHistory());
+ if(document.getElementById("omikujiHistoryList"))window.yuzuFortunes?.local();
 }
 function createOmikujiBackupData(entries) {
  const months = {};
@@ -1009,8 +998,7 @@ function createOmikujiShareCanvas(item) {
  return canvas;
 }
 function getTodayOmikujiItem() {
- const index = getDailyOmikujiIndexForDate(getTodayKey());
- return Number.isInteger(index) ? getOmikujiItemByIndex(index) : null;
+ return window.yuzuFortunes?.current()||null;
 }
 function updateOmikujiShareButtonState() {
  const shareButton = document.getElementById("omikujiShareButton");
@@ -1038,11 +1026,13 @@ function setupOmikujiShareButton() {
    updateOmikujiShareButtonState();
    return;
   }
+  const requestVersion = window.yuzuFortunes.version();
   const canvas = createOmikujiShareCanvas(item);
   const blob = canvas ? await canvasToPngBlob(canvas) : null;
+  if(requestVersion !== window.yuzuFortunes.version() || item !== getTodayOmikujiItem())return;
   await shareImageOnly(
    blob,
-   `yuzukosyo-omikuji-${getTodayKey()}.png`,
+   `yuzukosyo-omikuji-${window.yuzuFortunes.day()}.png`,
    `今日の柚胡椒くじを引いたよ！\n運勢：${item.fortune}\n配信運：${item.stream}\nゲーム運：${item.game}\nコメント運：${item.chat}`,
    "今日の柚胡椒くじ"
   );
@@ -1058,50 +1048,13 @@ function setupOmikujiSaveButton() {
    updateOmikujiShareButtonState();
    return;
   }
+  const requestVersion = window.yuzuFortunes.version();
   const canvas = createOmikujiShareCanvas(item);
   const blob = canvas ? await canvasToPngBlob(canvas) : null;
-  downloadBlobFile(blob, `yuzukosyo-omikuji-${getTodayKey()}.png`);
+  if(requestVersion !== window.yuzuFortunes.version() || item !== getTodayOmikujiItem())return;
+  downloadBlobFile(blob, `yuzukosyo-omikuji-${window.yuzuFortunes.day()}.png`);
  });
 }
-function setupDailyOmikuji() {
- const button = document.getElementById("omikujiButton");
- const box = document.getElementById("omikujiBox");
- if (!button || !box) return;
- const todayKey = getTodayKey();
- const savedIndex = getDailyOmikujiIndexForDate(todayKey);
- if (Number.isInteger(savedIndex)) {
-  recordOmikujiHistory(todayKey, savedIndex);
-  box.classList.add("omikuji-reveal");
-  lockDailyOmikujiButton(button, savedIndex);
- }
- button.addEventListener("click", () => {
-  const lockedIndex = getDailyOmikujiIndexForDate(todayKey);
-  if (Number.isInteger(lockedIndex)) {
-   recordOmikujiHistory(todayKey, lockedIndex);
-   box.classList.remove("omikuji-drawing");
-   box.classList.add("omikuji-reveal");
-   lockDailyOmikujiButton(button, lockedIndex);
-   return;
-  }
-
-  const index = pickWeightedOmikujiIndex();
-  saveDailyOmikujiRecord(todayKey, index);
-  recordOmikujiHistory(todayKey, index);
-  button.disabled = true;
-  button.setAttribute("aria-disabled", "true");
-  button.textContent = "占い中…";
-  box.classList.remove("omikuji-reveal", "omikuji-drawing");
-  void box.offsetWidth;
-  box.classList.add("omikuji-drawing");
-  window.setTimeout(() => {
-   box.classList.remove("omikuji-drawing", "omikuji-reveal");
-   void box.offsetWidth;
-   box.classList.add("omikuji-reveal");
-   lockDailyOmikujiButton(button, index);
-  }, 520);
- });
-}
-
 const VISIT_STAMP_STORAGE_KEY = "yuzukosyoVisitStampsV1";
 const VISIT_STAMP_BACKUP_PARAM = "stampBackup";
 const VISIT_STAMP_HISTORY_MONTHS = 24;
@@ -2120,7 +2073,6 @@ function setupSecretInteractions() {
 }
 
 
-setupDailyOmikuji();
 setupOmikujiShareButton();
 setupOmikujiSaveButton();
 processVisitStampBackupFromLocation();
@@ -2447,8 +2399,9 @@ function getNovelReleaseDateKey(date = new Date()) {
 
 
 (function(){
- const s=document.createElement('script'); s.src='/yuzu-access.js?v=daily17';
+ const s=document.createElement('script'); s.src='/yuzu-access.js?v=fortune322a';
  s.onerror=()=>{
+ window.yuzuFortunes?.reset();
   const target=document.getElementById('visitStamp')||document.getElementById('stampHistoryPage')||document.getElementById('secretRoomLocked');
   if(!target)return;
   const note=document.createElement('p'),retry=document.createElement('button');

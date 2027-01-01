@@ -100,13 +100,11 @@ function normalizeYuzuPreferenceBackup(value) {
     window.yuzuPendingDays ? "端末の未引き継ぎ分あり・開いて確認" :
     window.yuzuRecord ? "アカウント保存済み・連続" + getConsecutiveVisitStreak(new Set(dates),today) + "日" :
     stamped ? '端末のみ・連続' + getConsecutiveVisitStreak(new Set(dates),today) + '日・カードと履歴を見る' : "まだ記録なし・自動で付くスタンプを確認";
-  let draw = getStoredDailyOmikujiIndex(getTodayKey());
-  if (!Number.isInteger(draw)) draw = loadOmikujiHistory().find(entry => entry.date === getTodayKey())?.index;
-  const item = getOmikujiItemByIndex(draw);
-  const drawButton = document.getElementById("omikujiButton");
+  const item = getTodayOmikujiItem();
+    const drawButton = document.getElementById("omikujiButton");
   document.getElementById("todayFortuneSummary").textContent = !canRead && !window.yuzuRecord ? "保存状態を確認できません" :
     drawButton?.textContent.includes("占い中") ? "くじを引いています…" :
-    item ? "引いた！ 結果と履歴を見る" : drawButton?.disabled ? "結果と保存状態を確認" : "まだ・開いてくじを引く";
+    item ? "引いた！ 結果と履歴を見る" : window.yuzuFortunes?.drawn() ? "今日の分は終了・履歴を見る" : drawButton?.disabled ? "結果と保存状態を確認" : "まだ・開いてくじを引く";
   const available = YUZU_NOVEL_EPISODES.filter(e => e.date <= getNovelReleaseDateKey());
   const latest = available[available.length-1], next = YUZU_NOVEL_EPISODES[available.length];
   const novelLink = document.getElementById("todayNovelLink"); novelLink.href = `novel.html#${latest.id}`;
