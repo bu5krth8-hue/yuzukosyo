@@ -269,3 +269,33 @@ body#top .logo-image-wrap::before { filter: none !important; }
   body#top .glow-b { color: var(--theme-accent3,#ef4444); }
   html[data-yuzu-theme="monday"] body#top .glow-a { color: #7c3aed; }
 }
+
+/* The home menu uses the existing two tracks. Keep the player controls full-width. */
+@media (max-width: 760px), (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+  body#top #shortcutMenuLinks > .top-jump-btn,
+  body#top #shortcutMenuLinks #yuzuBgmPanel { grid-column: 1 / -1; }
+  body#top #shortcutMenuLinks > a {
+    text-align: center;
+    text-wrap: balance !important;
+    padding: 7px 5px !important;
+  }
+  body#top #shortcutMenuLinks > a[href="#stream-gear"] {
+    letter-spacing: 0;
+    font-size: clamp(14px, 3.6vw, 15px) !important;
+  }
+  body#top #shortcutMenuLinks #yuzuMusicSeat,
+  body#top #shortcutMenuLinks #yuzuMusicSeat .yuzu-bgm-player { display: contents !important; }
+  body#top #shortcutMenuLinks #yuzuMusicSeat .yuzu-bgm-fab {
+    grid-column: 2;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 48px !important;
+    font-size: 15px !important;
+    transform: none !important;
+  }
+  body#top #shortcutMenuLinks #yuzuBgmPanel select { color-scheme: dark; }
+  body#top #shortcutMenuLinks #yuzuBgmPanel :is(input, select) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
