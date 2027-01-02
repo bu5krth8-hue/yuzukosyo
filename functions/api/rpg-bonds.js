@@ -10,7 +10,7 @@ export function validateBonds(value){
        !Number.isInteger(pair.exp)||pair.exp<1||pair.exp>1500||
        !Array.isArray(pair.counts)||pair.counts.length!==5||
        pair.counts.some(n=>!Number.isInteger(n)||n<0||n>1000000))throw Error('bond_pair');
-    const [a,b]=[pair.a,pair.b].sort(),key=a+':'+b;
+    const a=pair.a<pair.b?pair.a:pair.b,b=a===pair.a?pair.b:pair.a,key=a+':'+b;
     if(seen.has(key))throw Error('bond_duplicate');
     seen.add(key);
     return {a,b,exp:pair.exp,counts:pair.counts};

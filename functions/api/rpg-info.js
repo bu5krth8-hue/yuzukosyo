@@ -26,10 +26,13 @@ export function validate(d){
  if(world.cleared.some((c,i)=>c&&world.exploration[i]!==100)||world.kills.some((k,i)=>k>0&&!world.seen[i]))throw Error('world');
  return {schema:1,capturedAt:new Date(t).toISOString(),players,world,bossKills:array(d.bossKills,500,v=>num(v)),...(d.nemesis===undefined?{}:{nemesis:validateNemesis(d.nemesis)}),...(d.newspaper===undefined?{}:{newspaper:validateNewspaper(d.newspaper)})};
 }
-export function keepPublishedIssue(next, previous){
+export function keepPublishedIssue(next, previous, validatedNews=false){
  const latest=paper=>readIssues({configured:true,data:paper??null}).latest;
  // Keep a single completed issue in the existing snapshot when the rolling history expires.
  try{
+  // Validated events already have canonical day, lengths, IDs, and order.
+  // A nonblank completion is sufficient for readIssues to produce a current issue.
+  if(validatedNews&&next.newspaper?.events?.some(e=>(e.kind==='attendance'||e.kind==='ranking')&&e.headline.trim()&&e.text.trim()))return;
   if(latest(next.newspaper))return;
   const prior=latest(previous?.newspaper)||latest(previous?.lastPublished);
   if(!prior)return;
@@ -37,7 +40,17 @@ export function keepPublishedIssue(next, previous){
   next.lastPublished={schema:1,startedAt:prior.issuedAt,events};
  }catch{/* A legacy article with invalid data must not stop the existing upload. */}
 }
-export async function readBody(request,max=MAX){if(Number(request.headers.get('Content-Length')||0)>max)throw Error('large');const reader=request.body?.getReader();if(!reader)throw Error('body');let length=0,chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>max){await reader.cancel();throw Error('large');}chunks.push(value);}const bytes=new Uint8Array(length);let i=0;for(const c of chunks){bytes.set(c,i);i+=c.length;}return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
+// Compare canonical validated arrays without allocating two large JSON strings.
+export function sameBonds(old,pairs){
+ if(!Array.isArray(old)||old.length!==pairs.length)return false;
+ for(let i=0;i<pairs.length;i++){
+  const a=old[i],b=pairs[i];
+  if(!a||Object.keys(a).length!==4||a.a!==b.a||a.b!==b.b||a.exp!==b.exp||!Array.isArray(a.counts)||a.counts.length!==5)return false;
+  for(let j=0;j<5;j++)if(a.counts[j]!==b.counts[j])return false;
+ }
+ return true;
+}
+export async function readBody(request,max=MAX){if(Number(request.headers.get('Content-Length')||0)>max)throw Error('large');const reader=request.body?.getReader();if(!reader)throw Error('body');let length=0,chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>max){await reader.cancel();throw Error('large');}chunks.push(value);}const bytes=chunks.length===1?chunks[0]:new Uint8Array(length);if(chunks.length!==1){let i=0;for(const c of chunks){bytes.set(c,i);i+=c.length;}}return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
 export async function onRequest({request,env}){
  if(!env.RPG_TOWN)return json({configured:false,error:'storage_not_configured'},503);
  if(request.method==='GET'){try{
@@ -48,11 +61,11 @@ export async function onRequest({request,env}){
  }catch{return json({error:'storage_unavailable'},503);}}
  if(request.method!=='POST')return json({error:'method'},405);
  if(!await botAuth(request,env))return json({error:'unauthorized'},401);
- try{const input=await readBody(request),d=validate(input);let identities=null;
-  if(input.privateIdentities!==undefined){if(!Array.isArray(input.privateIdentities)||input.privateIdentities.length>d.players.length)throw Error('identities');const ids=new Set(),publicIds=new Set(d.players.map(p=>p.id));identities=input.privateIdentities.map(p=>{if(!publicIds.has(p.id)||ids.has(p.id)||typeof p.login!=='string'||!/^[a-zA-Z0-9_]{1,25}$/.test(p.login))throw Error('identity');ids.add(p.id);return {id:p.id,login:p.login.toLowerCase()};});}
-  let game=null;if(input.privateGame!==undefined){if(!Array.isArray(input.privateGame)||input.privateGame.length!==d.players.length)throw Error('holdings');const ids=new Set(),publicIds=new Set(d.players.map(p=>p.id)),jobs=new Set(PLAY.jobs.map(j=>j.id)),titles=new Set(PLAY.titles.map(t=>t.id));game=input.privateGame.map(p=>{if(!publicIds.has(p.id)||ids.has(p.id)||typeof p.activeJob!=='string'||p.activeJob.length>40||!Array.isArray(p.ownedJobs)||p.ownedJobs.length>PLAY.jobs.length||p.ownedJobs.some(j=>!jobs.has(j))||!Array.isArray(p.ownedTitles)||p.ownedTitles.length>6||p.ownedTitles.some(t=>!titles.has(t)))throw Error('holdings');ids.add(p.id);return {id:p.id,activeJob:p.activeJob,ownedJobs:[...new Set(p.ownedJobs)],ownedTitles:[...new Set(p.ownedTitles)]};});}
+ try{const input=await readBody(request),d=validate(input),publicIds=new Set(d.players.map(p=>p.id));let identities=null;
+  if(input.privateIdentities!==undefined){if(!Array.isArray(input.privateIdentities)||input.privateIdentities.length>d.players.length)throw Error('identities');const ids=new Set();identities=input.privateIdentities.map(p=>{if(!publicIds.has(p.id)||ids.has(p.id)||typeof p.login!=='string'||!/^[a-zA-Z0-9_]{1,25}$/.test(p.login))throw Error('identity');ids.add(p.id);return {id:p.id,login:p.login.toLowerCase()};});}
+  let game=null;if(input.privateGame!==undefined){if(!Array.isArray(input.privateGame)||input.privateGame.length!==d.players.length)throw Error('holdings');const ids=new Set(),jobs=new Set(PLAY.jobs.map(j=>j.id)),titles=new Set(PLAY.titles.map(t=>t.id));game=input.privateGame.map(p=>{if(!publicIds.has(p.id)||ids.has(p.id)||typeof p.activeJob!=='string'||p.activeJob.length>40||!Array.isArray(p.ownedJobs)||p.ownedJobs.length>PLAY.jobs.length||p.ownedJobs.some(j=>!jobs.has(j))||!Array.isArray(p.ownedTitles)||p.ownedTitles.length>6||p.ownedTitles.some(t=>!titles.has(t)))throw Error('holdings');ids.add(p.id);return {id:p.id,activeJob:p.activeJob,ownedJobs:[...new Set(p.ownedJobs)],ownedTitles:[...new Set(p.ownedTitles)]};});}
   const old=await snapshotGet(env,KEY);if(old&&Date.parse(old.capturedAt)>Date.parse(d.capturedAt))return json({error:'older_snapshot'},409);if(input.nemesis===undefined&&old?.nemesis)d.nemesis=old.nemesis;if(input.newspaper===undefined&&old?.newspaper)d.newspaper=old.newspaper;
-  keepPublishedIssue(d,old);const records=[[KEY,d]];
+  keepPublishedIssue(d,old,input.newspaper!==undefined);const records=[[KEY,d]];
   if(identities!==null)records.push(['yuzu_rpg_identity_private_v1',{capturedAt:d.capturedAt,identities}]);
   // Only the exact roster of a previously published battle can use legacy names.
   // Even an omitted private bundle on the first sync must require consent.
@@ -63,20 +76,21 @@ export async function onRequest({request,env}){
     if(e.kind!=='boss')continue;
     const prior=previousBattles.get(e.id);
     if(!prior||e.at!==prior.at||e.bossKey!==prior.bossKey||
-      JSON.stringify(e.names)!==JSON.stringify(prior.names)||
+      (!Array.isArray(e.names)||e.names.length!==prior.names.length||e.names.some((n,i)=>n!==prior.names[i]))||
       Object.hasOwn(input.privateNewsParty||{},e.id)){
       e.hasParty=true;
       e.names=[];
     }
   }
   if(game!==null){
-    const newsParty=battleIndex(input.privateNewsParty,d.newspaper,d.players,new Set(PLAY.jobs.map(j=>j.id)));
+    const newsParty=battleIndex(input.privateNewsParty,d.newspaper,d.players,new Set(PLAY.jobs.map(j=>j.id)),publicIds);
     records.push(['yuzu_rpg_game_private_v1',{capturedAt:d.capturedAt,players:game,newsParty}]);
   }
+  let normalizedBonds;
   if(input.privateBonds!==undefined){
-    const pairs=validateBonds(input.privateBonds);
+    const pairs=normalizedBonds=validateBonds(input.privateBonds);
     const previous=await snapshotGet(env,'yuzu_rpg_bonds_private_v307');
-    if(JSON.stringify(previous?.pairs)!==JSON.stringify(pairs))
+    if(!sameBonds(previous?.pairs,pairs))
       records.push(['yuzu_rpg_bonds_private_v307',{capturedAt:d.capturedAt,pairs}]);
   }
   if(!env.RPG_SUPPORT)return json({error:'storage_not_configured'},503);
@@ -86,7 +100,7 @@ export async function onRequest({request,env}){
   }
   if(!await storeSnapshot(env.RPG_SUPPORT,records,Date.parse(d.capturedAt),d.newspaper?.events))return json({error:'older_snapshot'},409);
   if(env.RPG_STAGE_ENABLED==='1'&&input.privateBonds!==undefined){
-    try{await syncStage(env.RPG_SUPPORT,Date.parse(d.capturedAt),validateBonds(input.privateBonds),ticket)}catch{/* missing heartbeat disables only stage effects */}
+    try{await syncStage(env.RPG_SUPPORT,Date.parse(d.capturedAt),normalizedBonds,ticket)}catch{/* missing heartbeat disables only stage effects */}
   }
   let result={ok:true};
   if(request.headers.get('X-Yuzu-Calls')==='1'&&!request.headers.has('Origin')&&!request.headers.has('Cookie')&&identities){
