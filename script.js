@@ -552,6 +552,71 @@ const omikujiItems = [
   weight: 1
  }
 ];
+// Append only. The stored daily index and the shared catalogue id are different.
+// 001–014 keep the definitions above. 015–018 stay in the members' secret room.
+// [catalogue id, fortune, advice, friend, asset, accent, stream, game, chat]
+const extraOmikuji = [
+ ["fortune-019","大凶","忘れ物を確認してから出発しよう！","へろばら","herobara","#384869","開始前に音と画面をもう一度確認","回復アイテムを忘れずに","宛先を見てから送ろう"],
+ ["fortune-020","ぴょこ吉","今日は新しいことに一つ挑戦すると吉！","ぴょこまめ","pyokomame","#608e45","初めての企画をちょっとお試し","行ったことのない道へ一歩","初コメは短い挨拶から"],
+ ["fortune-021","へろばら吉","無理せずのんびり過ごすと吉！","へろばら","herobara","#bf9666","まったり雑談がよく似合う日","休憩を挟むと調子が戻る","返事は自分のペースで"],
+ ["fortune-022","爆吉","思い切って笑うと吉！","ばくもち","bakumochi","#b33b37","思わぬハプニングが見どころに","珍プレーも笑って次へ","一緒に笑うと空気が弾む"],
+ ["fortune-023","神回吉","今日の面白い瞬間を覚えておくと吉！","ごりまる","gorimaru","#d4a452","笑った場面の時刻をメモ","ここぞの一手を見逃さずに","好きな場面を言葉にしよう"],
+ ["fortune-024","虹吉","いつもと違う色を選ぶと吉！","くるりん","kururin","#9274b5","小物の色を一つ変えてみよう","いつもと違う衣装で出発","好きな色の絵文字が話の種に"],
+ ["fortune-025","星空吉","夜に空を眺めてみると吉！","ゆきぽん","yukipon","#384869","夜空の話で静かなひと息","夜の景色に寄り道してみよう","今日見た景色をひと言"],
+ ["fortune-026","大福吉","温かい飲み物でひと息つくと吉！","もちゅ","mochu","#b6926a","飲み物を用意してのんびりと","一区切りで手を休めよう","ほっとする話題を一つ"],
+ ["fortune-027","もふ吉","柔らかいものに触れると吉！","もふね","mofune","#c2778c","お気に入りの相棒と一緒に","かわいいおともに出番あり","推しの好きなところを教えて"],
+ ["fortune-028","おやつ吉","好きなおやつでひと休みすると吉！","こめち","komechi","#d7a94e","おやつの話で会話が弾む","小休止のあとの一戦にツキ","地元のお菓子を紹介しよう"],
+ ["fortune-029","焼肉吉","ご飯を楽しむ時間を作ると吉！","ごりまる","gorimaru","#b33b37","今日のごはんが話題の主役","腹ごしらえしてから強敵へ","好きな部位を挙げてみよう"],
+ ["fortune-030","ラーメン吉","熱いものはゆっくり食べると吉！","くまこむぎ","kumakomugi","#c77841","麺の好みで意外な仲間を発見","焦らず一手ずつ進めよう","おすすめの一杯をひと言"],
+ ["fortune-031","お昼寝吉","眠いときは短く休むと吉！","つむねむ","tsumunemu","#426c9e","元気な時間を選んで楽しもう","眠くなったらセーブを忘れずに","無理せず「またね」でひと休み"],
+ ["fortune-032","夜更かし吉","寝る前に時間を確認しよう！","からすん","karasun","#384869","終わりの時間を先に決めよう","あと一戦の前に時計を確認","眠る前の挨拶にツキ"],
+ ["fortune-033","爆笑吉","面白かったことを話すと吉！","ばくもち","bakumochi","#c77841","面白かった話を一つ用意","失敗談が次の作戦のヒントに","笑ったポイントを伝えよう"],
+ ["fortune-034","平和吉","争わず穏やかに過ごすと吉！","ぷかり","pukari","#5598b3","ゆったりした話題が好評","仲間との協力が実を結ぶ","意見が違ったらひと呼吸"],
+ ["fortune-035","友情吉","友達に挨拶してみると吉！","こんちゃん","kon","#c77841","いつもの仲間にも一声を","二人で役割を決めると有利","久しぶりの挨拶も大歓迎"],
+ ["fortune-036","応援吉","頑張る人に一言送ると吉！","たぬちゃん","tanu","#b33b37","頑張った場面をみんなで称えよう","味方の援護で流れを変えよう","「ナイス！」が次の力に"],
+ ["fortune-037","集中吉","一つずつ片付けると吉！","ねじろ","nejiro","#426c9e","話したいことを一つに絞ろう","目の前の目標から順番に","短い質問で会話が深まる"],
+ ["fortune-038","反射神経吉","慌てず深呼吸してから動くと吉！","ぱたりん","patarin","#d7a94e","ひと呼吸置いた返しが光る","相手の動き出しをよく見よう","早さより読みやすさを大切に"],
+ ["fortune-039","逆転吉","失敗したら方法を変えてみると吉！","おにころ","onikoro","#b33b37","予定外の展開を楽しもう","装備を変えると突破口が開く","別の見方をそっと提案"],
+ ["fortune-040","お散歩吉","少し外を歩くと吉！","ぽてる","poteru","#608e45","散歩で見つけた小話が活躍","寄り道で思わぬ発見がありそう","散歩で見かけた花をひと言"],
+ ["fortune-041","温泉吉","ゆっくりお風呂に入ると吉！","かもぷに","kamopuni","#5598b3","肩の力を抜いた雑談が吉","疲れたら拠点でひと休み","おすすめの休み方を教えて"],
+ ["fortune-042","晴天吉","日光を浴びて気分転換すると吉！","はすころ","hasukoro","#d7a94e","明るい挨拶で気持ちよく開始","広い場所で視界を確保","晴れやかなひと言が喜ばれる"],
+ ["fortune-043","桜吉","きれいな景色を探してみると吉！","くまこむぎ","kumakomugi","#c2778c","季節の話で会話が花開く","お気に入りの景色を写真に","最近見つけた小さな春をひと言"],
+ ["fortune-044","迷子吉","出かける前に道を確認しよう！","もぐりん","mogurin","#8f6a4a","話がそれたらお題に戻ろう","地図で目印を決めてから出発","マップ名を添えて質問しよう"],
+ ["fortune-045","寝坊吉","目覚ましを確認しておくと吉！","つむねむ","tsumunemu","#426c9e","予定の時刻をもう一度確認","遊ぶ前にタイマーをセット","途中参加も気軽に挨拶を"],
+ ["fortune-046","空回り吉","頑張りすぎたら力を抜こう！","へろばら","herobara","#bf9666","無理に盛り上げず間を楽しもう","一度立ち止まると道が見える","言葉に迷ったら短く素直に"],
+ ["fortune-047","ドタバタ吉","急ぐ時ほど足元に気をつけよう！","ぱたりん","patarin","#c77841","慌てたらまず深呼吸","足元の仕掛けをよく見よう","連投を控えて一つずつ"],
+ ["fortune-048","うっかり吉","送信前にもう一度読み返そう！","くるりん","kururin","#d7a94e","タイトルの誤字をチェック","決定前に選んだ項目を確認","名前と変換を見直そう"],
+ ["fortune-049","宇宙吉","気になったことを調べると吉！","ぷくじら","pukujira","#384869","素朴な疑問が新しい話題に","図鑑で気になるものを調べよう","「どうして？」から話が広がる"],
+ ["fortune-050","柚胡椒大明神吉","好きなことを全力で楽しむと吉！","たぬちゃん","tanu","#d4a452","大好きな企画を思い切り楽しもう","得意技を披露する好機","とっておきの推しを語ろう"]
+].map(([catalogueId,fortune,comment,character,art,accent,stream,game,chat]) =>
+ ({catalogueId,fortune,comment,character,art,accent,stream,game,chat}));
+omikujiItems.push(...extraOmikuji);
+const dailyPool = {ordinary:50,rare:21,count:46};
+
+function fortunePortrait(container,item){
+ const img = document.createElement("img");
+ img.alt = ""; img.width = 120; img.height = 120;
+ img.loading = "lazy"; img.decoding = "async"; img.fetchPriority = "low";
+ img.addEventListener("error", () => {img.hidden = true}, {once:true});
+ img.src = "/assets/fortune-50/" + item.art + ".webp";
+ const person = document.createElement("span");
+ person.textContent = item.character;
+ container.replaceChildren(img,person);
+}
+function showOmikujiFriend(item){
+ const face = document.getElementById("fortuneFace");
+ const host = document.getElementById("fortuneFriend");
+ if (!face || !host) return;
+ face.classList.toggle("fortune-ticket",!!item?.art);
+ host.hidden = !item?.art;
+ if (host.hidden) {
+  host.replaceChildren();
+  face.style.removeProperty("--ticket-ink");
+  return;
+ }
+ face.style.setProperty("--ticket-ink",item.accent);
+ fortunePortrait(host,item);
+}
 function showOmikujiResult(item) {
  const ready = document.getElementById("omikujiReady");
  const result = document.getElementById("omikujiResult");
@@ -565,6 +630,7 @@ function showOmikujiResult(item) {
   result.hidden = false;
   result.classList.toggle("is-rare-result", Boolean(item.rare));
  }
+ showOmikujiFriend(item);
  if (fortune) fortune.textContent = item.fortune;
  if (comment) comment.textContent = item.comment;
  if (stream) stream.textContent = item.stream;
@@ -663,14 +729,13 @@ async function shareImageOnly(blob, filename, text, title) {
  return false;
 }
 function pickWeightedOmikujiIndex() {
- const totalWeight = omikujiItems.reduce((sum, item) => sum + (Number(item.weight) > 0 ? Number(item.weight) : 10), 0);
- let random = Math.random() * totalWeight;
- for (let i = 0; i < omikujiItems.length; i += 1) {
-  const weight = Number(omikujiItems[i].weight) > 0 ? Number(omikujiItems[i].weight) : 10;
-  random -= weight;
-  if (random <= 0) return i;
- }
- return Math.max(0, omikujiItems.length - 1);
+ // The 4 rare results retain the original chance of 1 in 104 each.
+ const {ordinary,rare,count}=dailyPool;
+ const slot=Math.floor(Math.random()*((count-4)*ordinary+4*rare));
+ const rareStart=10*ordinary,extraStart=rareStart+4*rare;
+ if(slot<rareStart)return Math.floor(slot/ordinary);
+ if(slot<extraStart)return 10+Math.floor((slot-rareStart)/rare);
+ return 14+Math.floor((slot-extraStart)/ordinary);
 }
 const OMIKUJI_HISTORY_STORAGE_KEY = "yuzukosyoOmikujiHistoryV1";
 const OMIKUJI_DAILY_STORAGE_KEY = "yuzukosyoDailyOmikuji";
@@ -847,6 +912,20 @@ function renderOmikujiHistoryList(entries, end=entries.length, secret=false, sta
    row.append(dt, dd);
    dl.appendChild(row);
   });
+  // A restored device entry can supply text, never an image path.
+  const friend = !secret && (Number.isInteger(entry.index)
+   ? getOmikujiItemByIndex(entry.index) : entry);
+  if (friend?.art) {
+   details.addEventListener("toggle",function reveal(){
+    if (!details.open) return;
+    details.removeEventListener("toggle",reveal);
+    const figure = document.createElement("div");
+    figure.className = "fortune-memory";
+    figure.style.setProperty("--ticket-ink",friend.accent);
+    fortunePortrait(figure,friend);
+    body.prepend(figure);
+   });
+  }
   body.append(comment);
   if(!secret)body.append(dl);
   details.append(summary, body);
@@ -906,7 +985,16 @@ function expandOmikujiBackupData(data) {
  return mergeOmikujiHistoryEntries(entries);
 }
 
-function createOmikujiShareCanvas(item) {
+async function fortuneImageForSave(item) {
+ const img = document.querySelector("#fortuneFriend img");
+ if (!img || img.hidden || img.getAttribute("src") !== "/assets/fortune-50/"+item.art+".webp") return null;
+ if (!img.complete) {
+  img.loading = "eager";
+  try { await img.decode(); } catch { return null; }
+ }
+ return img.naturalWidth && img.isConnected ? img : null;
+}
+function createOmikujiShareCanvas(item,portrait=null) {
  const scale = 2;
  const width = 980;
  const height = 1180;
@@ -958,7 +1046,23 @@ function createOmikujiShareCanvas(item) {
  ctx.shadowBlur = 20;
  ctx.fillStyle = "#ffffff";
  ctx.font = "900 58px -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif";
- ctx.fillText(item.fortune || "-", width / 2, 322);
+ if (item.art) {
+  ctx.save();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#fff3d7";
+  ctx.strokeStyle = item.accent;
+  ctx.lineWidth = 6;
+  drawRoundedRect(ctx,105,210,width-210,190,28);
+  ctx.fill();
+  ctx.stroke();
+  if (portrait) ctx.drawImage(portrait,135,224,162,162);
+  const mid = portrait ? 565 : width / 2;
+  ctx.fillStyle = "#492913";
+  ctx.fillText(item.fortune,mid,305,portrait ? 524 : 680);
+  ctx.font = "800 26px -apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif";
+  ctx.fillText(item.character + " のお告げ",mid,357);
+  ctx.restore();
+ } else ctx.fillText(item.fortune || "-", width / 2, 322);
  ctx.shadowBlur = 0;
  ctx.textAlign = "left";
  ctx.fillStyle = "#f7ecff";
@@ -1027,7 +1131,9 @@ function setupOmikujiShareButton() {
    return;
   }
   const requestVersion = window.yuzuFortunes.version();
-  const canvas = createOmikujiShareCanvas(item);
+  const photo = item.art ? await fortuneImageForSave(item) : null;
+  if(requestVersion !== window.yuzuFortunes.version() || item !== getTodayOmikujiItem())return;
+  const canvas = createOmikujiShareCanvas(item,photo);
   const blob = canvas ? await canvasToPngBlob(canvas) : null;
   if(requestVersion !== window.yuzuFortunes.version() || item !== getTodayOmikujiItem())return;
   await shareImageOnly(
@@ -1049,7 +1155,9 @@ function setupOmikujiSaveButton() {
    return;
   }
   const requestVersion = window.yuzuFortunes.version();
-  const canvas = createOmikujiShareCanvas(item);
+  const photo = item.art ? await fortuneImageForSave(item) : null;
+  if(requestVersion !== window.yuzuFortunes.version() || item !== getTodayOmikujiItem())return;
+  const canvas = createOmikujiShareCanvas(item,photo);
   const blob = canvas ? await canvasToPngBlob(canvas) : null;
   if(requestVersion !== window.yuzuFortunes.version() || item !== getTodayOmikujiItem())return;
   downloadBlobFile(blob, `yuzukosyo-omikuji-${window.yuzuFortunes.day()}.png`);

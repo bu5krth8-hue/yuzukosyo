@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="stamp-friends.css?v=19">
 <style>@media(max-width:760px){#livePanel #liveDetail{min-height:2lh}}</style>
 <link rel="stylesheet" href="/history-fold.css?v=1">
-<link rel="stylesheet" href="/fortune-book.css?v=322a"></head>
+<link rel="stylesheet" href="/fortune-book.css?v=50a"></head>
 <body id="top">
 <div class="cursor-light" id="cursorLight">
 </div>
@@ -178,15 +178,16 @@
 <details class="home-fold" id="homeFortune"><summary><strong>🔮 柚胡椒くじ</strong><span id="todayFortuneSummary" role="status">確認中…</span></summary><div class="home-fold-body"><article class="card daily-word-card omikuji-card" id="omikuji">
 <div class="daily-word-link omikuji-inner">
 <h2>🔮 今日の柚胡椒くじ</h2>
-<p class="daily-word-note">1日1回。柚RPGにログインして引くと、同じアカウントで結果が戻るよ。</p><div class="fortune-note"><p id="fortuneNotice" role="status" aria-live="polite">保存先を確認しています…</p><button class="mini-btn" type="button" id="fortuneRetry" title="ログインと最新の結果を読み直します。新たには引きません。" hidden>記録を再確認</button></div>
+<p class="daily-word-note">1日1回、全46種。柚RPGにログインして引くと、同じアカウントで結果が戻るよ。</p><div class="fortune-note"><p id="fortuneNotice" role="status" aria-live="polite">保存先を確認しています…</p><button class="mini-btn" type="button" id="fortuneRetry" title="ログインと最新の結果を読み直します。新たには引きません。" hidden>記録を再確認</button></div>
 <div aria-live="polite" class="daily-word-box omikuji-box" id="omikujiBox">
 <div class="omikuji-ready" id="omikujiReady"><img alt="たぬちゃん" class="omikuji-mascot" decoding="async" fetchpriority="low" height="74" loading="lazy" src="assets/stamp-friends/tanu.webp" width="96"/>
 <p>今日の運勢を見てみよう</p>
 </div>
 <div class="omikuji-result" hidden="" id="omikujiResult">
+<div id="fortuneFace"><div id="fortuneFriend" hidden></div>
 <p class="omikuji-label">今日の運勢</p>
 <p class="omikuji-fortune" id="omikujiFortune">-</p>
-<p class="omikuji-comment" id="omikujiComment">-</p><dl class="omikuji-detail">
+<p class="omikuji-comment" id="omikujiComment">-</p></div><dl class="omikuji-detail">
 <div><dt>配信運</dt><dd id="omikujiStream">-</dd>
 </div>
 <div><dt>ゲーム運</dt><dd id="omikujiGame">-</dd>
@@ -199,6 +200,7 @@
 </div>
 <a class="omikuji-history-switch mini-btn" href="omikuji-history.html">柚胡椒くじ履歴を見る →</a>
 <p class="sns-share-note">SNS投稿は共有画面を開きます。画像保存は保存ボタンを使ってください。画像を保存しても、ここから自動で投稿はしません。</p>
+<details class="fortune-odds"><summary>くじの種類と確率</summary><p>通常42種はそれぞれ50/2184（約2.29%）、レア4種はこれまでどおりそれぞれ1/104（約0.96%）だよ。</p><p>20日連続で来場すると引ける限定くじは別のくじで、4種がそれぞれ25%。</p></details>
 </div>
 </article></div></details>
 <div class="today-base-grid"><a href="novel.html" id="todayNovelLink"><strong>📖 小説の最新話</strong><span id="todayNovelSummary">公開状況を確認中…</span></a><a href="#schedule"><strong>🔔 配信予定</strong><span id="todayScheduleSummary">確認中…</span></a></div>
@@ -224,5 +226,5 @@
 <div aria-live="polite" class="secret-toast" hidden="" id="secretToast" role="status"><strong id="secretToastTitle">隠しメッセージ</strong><span id="secretToastText">よくここが分かったねΣ（・□・；）
 君はもう立派な柚胡椒ファミリーや！！
 これからもよろしくね♪</span>
-</div><script defer src="/fortune-book.js?v=322a"></script><script defer="" src="script.js?v=fortune322a"></script><script defer="" src="stats-counter.js?v=237"></script><script defer src="history-backup-v233.js?v=fortune322a"></script><script defer src="daily-v235.js?v=fortune322a"></script><script defer src="upgrades-v234.js?v=237"></script><script type="module" src="town-home.js?v=311"></script><script src="home-simple.js?v=287ee6dd15" defer></script></body>
+</div><script defer src="/fortune-book.js?v=50a"></script><script defer="" src="script.js?v=fortune50a"></script><script defer="" src="stats-counter.js?v=237"></script><script defer src="history-backup-v233.js?v=fortune322a"></script><script defer src="daily-v235.js?v=fortune322a"></script><script defer src="upgrades-v234.js?v=237"></script><script type="module" src="town-home.js?v=311"></script><script src="home-simple.js?v=287ee6dd15" defer></script></body>
 </html>

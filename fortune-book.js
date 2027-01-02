@@ -50,6 +50,7 @@ comment: "見えないところで運が動く日。静かな一言や、ふと�
    box.classList.remove('omikuji-drawing','omikuji-reveal','is-drawn');
    $(prefix+'Ready').hidden=false;$(prefix+'Result').hidden=true;
    $(prefix+'Result').classList.remove('is-rare-result');
+   if(!secret&&typeof showOmikujiFriend==='function')showOmikujiFriend(null);
    for(const id of ['Fortune','Comment','Stream','Game','Chat'])if($(prefix+id))$(prefix+id).textContent='';
    if(!secret&&typeof updateOmikujiShareButtonState==='function')updateOmikujiShareButtonState();
   }

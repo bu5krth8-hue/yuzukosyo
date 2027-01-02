@@ -14,14 +14,21 @@ const fields={today:'action,kind',history:'action,kind',draw:'action,day,kind',c
 const ownerSQL=`SELECT s.public_id FROM rpg_account_sessions s
  JOIN rpg_accounts a ON a.public_id=s.public_id AND a.version=s.version AND a.active=1
  WHERE s.token_hash=? AND s.public_id=? AND s.csrf=? AND s.expires_at>?`;
-const expiry="CASE WHEN result IS NULL THEN day ELSE date(day,'+729 days') END";
+// Index 0–13 and the four secret results stay in the original column.
+const valueSQL='COALESCE(result,extended_result)';
+const expiry="CASE WHEN result IS NULL AND extended_result IS NULL THEN day ELSE date(day,'+729 days') END";
 const readySQL='(SELECT COUNT(*) FROM rpg_visit_days WHERE public_id=('+ownerSQL+') AND day BETWEEN ? AND ?) = 20';
+// The original rare chance is 1/104 per rare item. The other 42 share the rest.
+// All three ranges map to the same stable daily indexes used by script.js.
+const dailyPool={ordinary:50,rare:21,count:46};
 function pick(kind){
- // Same catalogue order and weights as the existing guest draws, including the four rare items.
  if(kind==='secret')return Math.floor(Math.random()*4);
- const n=Math.random()*104;
- for(let i=0;i<10;i++)if(n<=(i+1)*10)return i;
- return n<=101?10:n<=102?11:n<=103?12:13;
+ const {ordinary,rare,count}=dailyPool;
+ const slot=Math.floor(Math.random()*((count-4)*ordinary+4*rare));
+ const rareStart=10*ordinary,extraStart=rareStart+4*rare;
+ if(slot<rareStart)return Math.floor(slot/ordinary);
+ if(slot<extraStart)return 10+Math.floor((slot-rareStart)/rare);
+ return 14+Math.floor((slot-extraStart)/ordinary);
 }
 const version=(s,kind,today,rows)=>hash(JSON.stringify(['fortune-v1',s.token_hash,kind,today,rows]));
 
@@ -47,8 +54,8 @@ export async function onRequest({request,env}){
   if(mutating&&day!==today)return deny(409);
   const q=(sql,...args)=>db.prepare(sql).bind(...args);
   const auth=()=>[s.token_hash,s.public_id,s.csrf,Date.now()];
-  const book=()=>q('SELECT day,result FROM rpg_omikuji_days WHERE owner=('+ownerSQL+
-   ') AND kind=? AND day BETWEEN ? AND ? AND result IS NOT NULL ORDER BY day DESC LIMIT 730',...auth(),kind,lo,today);
+  const book=()=>q('SELECT day,'+valueSQL+' AS result FROM rpg_omikuji_days WHERE owner=('+ownerSQL+
+   ') AND kind=? AND day BETWEEN ? AND ? AND '+valueSQL+' IS NOT NULL ORDER BY day DESC LIMIT 730',...auth(),kind,lo,today);
   let clearToday=false;
   if(mutating){
    const bucket=Math.floor(now/60000);
@@ -68,19 +75,20 @@ export async function onRequest({request,env}){
   const ops=[q(ownerSQL,...auth())];
   if(action==='draw'){
    const guard=kind==='secret'?' AND '+readySQL:'';
-   ops.push(q(`INSERT INTO rpg_omikuji_days(owner,kind,day,result)
-    SELECT public_id,?,?,? FROM (`+ownerSQL+') WHERE 1'+guard+
-    ' ON CONFLICT(owner,kind,day) DO NOTHING',kind,today,pick(kind),...auth(),
+   const result=pick(kind);
+   ops.push(q(`INSERT INTO rpg_omikuji_days(owner,kind,day,result,extended_result)
+    SELECT public_id,?,?,?,? FROM (`+ownerSQL+') WHERE 1'+guard+
+    ' ON CONFLICT(owner,kind,day) DO NOTHING',kind,today,result<14?result:null,result>=14?result:null,...auth(),
     ...(kind==='secret'?[...auth(),dayKey(now-19*DAY),today]:[])));
    // Indexed, bounded cleanup only during a draw. Reads never perform maintenance.
    ops.push(q('DELETE FROM rpg_omikuji_days WHERE rowid IN (SELECT rowid FROM rpg_omikuji_days WHERE '+
     expiry+'<? ORDER BY '+expiry+' LIMIT 32) AND EXISTS ('+ownerSQL+')',today,...auth()));
   }else if(action==='clear'){
    ops.push(q('DELETE FROM rpg_omikuji_days WHERE owner=('+ownerSQL+') AND kind=? AND day<?',...auth(),kind,today));
-   if(clearToday)ops.push(q('UPDATE rpg_omikuji_days SET result=NULL WHERE owner=('+ownerSQL+') AND kind=? AND day=?',...auth(),kind,today));
+   if(clearToday)ops.push(q('UPDATE rpg_omikuji_days SET result=NULL,extended_result=NULL WHERE owner=('+ownerSQL+') AND kind=? AND day=?',...auth(),kind,today));
   }
   const history=action==='history'||action==='clear';
-  ops.push(history?book():q('SELECT result FROM rpg_omikuji_days WHERE owner=('+ownerSQL+') AND kind=? AND day=?',...auth(),kind,today));
+  ops.push(history?book():q('SELECT '+valueSQL+' AS result FROM rpg_omikuji_days WHERE owner=('+ownerSQL+') AND kind=? AND day=?',...auth(),kind,today));
   const ret=await db.batch(ops);
   if(!ret[0].results.length)return deny(401);
   const rows=ret.at(-1).results;

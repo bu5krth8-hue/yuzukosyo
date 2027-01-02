@@ -80,3 +80,54 @@
  #fortuneBook .omikuji-history-item summary{column-gap:.35rem}
  #fortuneBook .omikuji-history-item summary:after{padding:4px 7px}
 }
+
+/* New results alone use the character's paper slip. The original results keep their colours. */
+#fortuneFace:not(.fortune-ticket){display:contents}
+#fortuneFriend[hidden],#fortuneFace img[hidden],.fortune-memory img[hidden]{display:none!important}
+#omikujiResult .fortune-ticket{
+ position:relative;isolation:isolate;box-sizing:border-box;display:grid;
+ grid-template-columns:clamp(106px,24%,162px) minmax(0,1fr);
+ grid-template-areas:"friend label" "friend title" "friend advice";align-items:center;
+ row-gap:.35rem;column-gap:clamp(12px,3vw,28px);margin:0 auto 1rem;
+ width:min(100%,680px);padding:clamp(14px,3.1vw,24px);
+ border:4px solid var(--ticket-ink);border-radius:20px;
+ background:#fff4d8;color:#482812;text-align:left;
+ box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #bc985d85,0 5px 16px #12092344;
+ text-shadow:none
+}
+.fortune-ticket::after{
+ content:"✦";position:absolute;inset:12px 16px auto auto;
+ font:700 20px/1 system-ui;color:var(--ticket-ink);pointer-events:none
+}
+#omikujiResult .fortune-ticket p{margin:0!important;letter-spacing:normal;text-shadow:none!important;color:#492913!important;text-align:left}
+#omikujiResult .fortune-ticket .omikuji-label{grid-area:label;align-self:end;font-weight:800;letter-spacing:.12em;color:#765122!important;line-height:1.5!important}
+#omikujiResult .fortune-ticket .omikuji-fortune{grid-area:title;line-height:1.28!important;font-size:clamp(26px,4.9vw,42px)!important;overflow-wrap:anywhere}
+#omikujiResult .fortune-ticket .omikuji-comment{grid-area:advice;align-self:start;font-size:clamp(16px,2.1vw,19px)!important;font-weight:700;line-height:1.65!important;line-break:strict;text-wrap:pretty}
+#fortuneFriend,.fortune-memory{display:flex;align-items:center;gap:.25rem}
+#fortuneFriend{grid-area:friend;flex-direction:column;justify-content:center;min-width:0}
+#fortuneFriend img,.fortune-memory img{display:block;aspect-ratio:1;height:auto;object-fit:contain;margin:0;max-width:100%;filter:none}
+#fortuneFriend img{width:min(100%,132px)}
+#fortuneFriend span,.fortune-memory span{font-size:14px;font-weight:800;line-height:1.45;color:#543319;letter-spacing:.04em;text-align:center;text-shadow:none}
+.fortune-memory{border-left:4px solid var(--ticket-ink);background:#fff4d8;border-radius:12px;margin:.8rem 0 .35rem;padding:.3rem .9rem;gap:.8rem;width:fit-content;max-width:100%}
+.fortune-memory img{width:72px}
+@media(max-width:620px){
+ #omikujiResult .fortune-ticket{grid-template-columns:1fr;grid-template-areas:"label" "title" "friend" "advice";justify-items:center;padding:16px 12px;row-gap:5px}
+ #omikujiResult .fortune-ticket p{text-align:center}
+ #omikujiResult .fortune-ticket .omikuji-fortune{font-size:clamp(20px,6.25vw,32px)!important}
+ #omikujiResult .fortune-ticket .omikuji-comment{padding-top:8px;border-top:1px solid #9f753a66;text-wrap:balance}
+ #fortuneFriend img{width:clamp(88px,27vw,118px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #omikujiResult .fortune-ticket p{animation:none!important}
+}
+
+#omikuji details.fortune-odds{max-width:35rem;margin:10px auto 0;font-size:.925rem;line-height:1.7;text-align:start}
+#omikuji .fortune-odds summary{cursor:pointer;padding:10px 4px;min-height:44px;font-weight:700;text-align:center}
+#omikuji .fortune-odds p{margin:0 0 .4em}
+
+@media(max-width:390px){
+ #omikuji .omikuji-inner:has(.fortune-ticket){padding-inline:10px}
+ #omikujiBox:has(.fortune-ticket){padding-inline:8px}
+ #omikujiResult .fortune-ticket{padding-inline:10px}
+ #omikujiResult .fortune-ticket::after{font-size:15px;inset:12px 12px auto auto}
+}
